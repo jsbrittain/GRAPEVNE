@@ -221,8 +221,77 @@ const GetFolders = (root_folder: string): Array<string> => {
     .map((f) => f.name);
 };
 
+const GetLocalModulesV2 = (
+  root_folder: string,
+  manifest: Record<string, unknown>,
+): Array<Record<string, unknown>> => {
+  const modules: Array<Record<string, unknown>> = [];
+  const entries = (manifest.modules ?? []) as Array<Record<string, unknown>>;
+  for (const item of entries) {
+    const modulePath = String(item.path ?? '');
+    const moduleDir = path.join(root_folder, modulePath);
+    const moduleFile = path.join(moduleDir, 'module.yaml');
+    if (!modulePath || !fs.existsSync(moduleFile)) continue;
+    let module: Record<string, unknown>;
+    try {
+      module = yaml.load(fs.readFileSync(moduleFile, 'utf8')) as Record<string, unknown>;
+    } catch {
+      continue;
+    }
+    const params = (module.params ?? {}) as Record<string, unknown>;
+    const defaultsFile = params.defaults;
+    let values: Record<string, unknown> = {};
+    if (typeof defaultsFile === 'string') {
+      const defaultsPath = path.join(moduleDir, defaultsFile);
+      if (fs.existsSync(defaultsPath)) {
+        try {
+          values = (yaml.load(fs.readFileSync(defaultsPath, 'utf8')) as Record<string, unknown>) ?? {};
+        } catch {
+          values = {};
+        }
+      }
+    }
+    const ports = (module.ports ?? []) as Record<string, unknown>[];
+    const outputs = (module.outputs ?? []) as Record<string, unknown>[];
+    const entrypoint = String(module.entrypoint ?? 'workflow/Snakefile');
+    const parts = modulePath.split('/');
+    modules.push({
+      name: module.name,
+      title: module.title,
+      version: module.version,
+      type: ports.length ? 'module' : 'source',
+      org: parts.length > 1 ? parts[1] : String(manifest.name ?? 'local'),
+      repo: {
+        type: 'local',
+        listing_type: 'DirectoryListing',
+        url: root_folder,
+      },
+      source: {
+        type: 'local',
+        repo: manifest.name,
+        manifest_version: 2,
+        path: modulePath,
+        ref: { kind: 'branch', value: 'main' },
+      },
+      ports,
+      outputs,
+      config: {
+        snakefile: path.join(moduleDir, entrypoint),
+        config: { ...values, ports },
+      },
+    });
+  }
+  return modules;
+};
+
 const GetLocalModules = (root_folder: string): Array<Record<string, unknown>> => {
-  // static return for now
+  const manifest_file = path.join(path.resolve(root_folder), 'grapevne.repo.yaml');
+  if (fs.existsSync(manifest_file)) {
+    const manifest = yaml.load(fs.readFileSync(manifest_file, 'utf8')) as Record<string, unknown>;
+    return GetLocalModulesV2(path.resolve(root_folder), manifest);
+  }
+
+  // Legacy v1 layout
   const path_base = path.join(path.resolve(root_folder), 'workflows');
 
   // Get list of local filesystem directories in path

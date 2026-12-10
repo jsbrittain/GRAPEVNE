@@ -95,7 +95,7 @@
 | TD-070 | P1 | dependency/runtime | Open | 0 | Dormant `grapevne` dependency and runtime `pip install` |
 | TD-071 | P2 | product/legacy | Decided | 0 | No declared support/deprecation policy for a no-user reset |
 | TD-072 | P1 | architecture/packaging | Open | 3 | Legacy Python builder/runner and PyInstaller sidecar remain shipped |
-| TD-073 | P1 | UI/migration | Open | 3 | UI still emits v1 graphs; no v2 module repository/cache |
+| TD-073 | P1 | UI/migration | In progress | 3 | Remote v2 repository/cache and full scene editing remain |
 
 ---
 
@@ -1332,7 +1332,7 @@ Snakemake/conda execution.
 **Tests:** golden output parity against the Python builder; no Python process or
 PyInstaller binary in the packaged app; Snakemake CLI adapter tests.
 
-### TD-073 — UI still emits v1 graphs; no v2 module repository/cache
+### TD-073 — Remote v2 repository/cache and full scene editing remain
 
 **Status:** Open · **Evidence:** Inspection (migration blocker) · **Stage:** 3
 
@@ -1342,21 +1342,19 @@ PyInstaller binary in the packaged app; Snakemake CLI adapter tests.
 `electron-app/src/web.ts`, `electron-app/src/handles.ts`.
 
 **Problem:** The TypeScript core consumes v2 scenes and v2 repositories
-(`grapevne.repo.yaml`/`module.yaml`). The UI still discovers and emits v1 module
-descriptors (`{name,type,config:{snakefile,config}}`) and saved scenes are v1.
-There is also no published v2 module repository or remote module cache, so
-switching discovery to v2 would leave the default remote repository empty and
-remote builds unresolved.
+(`grapevne.repo.yaml`/`module.yaml`). Local v2 discovery and core build are now
+wired into Electron for `examples/v2-repo`, but the default remote repository is
+still v1, saved scenes are still v1, and the UI graph is still adapted to v1
+module descriptors. Full scene editing and remote builds need a remote v2
+repository/cache.
 
 **Fix:** Before replacing the Python builder:
 
-1. Create or migrate a v2 reference module repository.
+1. Create or migrate a remote v2 reference module repository.
 2. Add remote v2 repository fetch/cache support to the core.
-3. Migrate UI discovery to v2 manifests/module metadata.
-4. Migrate graph serialization and scene save/load to v2 (inline config or
-   scene-local config files).
-5. Route build/lock through the TS core, then remove the Python builder/runner
-   and PyInstaller.
+3. Complete UI graph/scene editing and save/load in v2.
+4. Route remaining remote/v1 paths through the core, then remove the Python
+   builder/runner and PyInstaller.
 
 **Tests:** v2 repository discovery; scene v1→v2 conversion; build parity for
 flat/composite scenes; packaged app has no Python application process.

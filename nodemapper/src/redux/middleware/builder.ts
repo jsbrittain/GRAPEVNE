@@ -344,6 +344,34 @@ interface IBuildAs {
   workflow_alerts: Query;
 }
 
+const GraphPayload = (nodes: Node[], edges: Edge[]) => {
+  const app = BuilderEngine.Instance;
+  const build_nodes = nodes.filter((node) => node.type !== 'group');
+  const repo_roots = [
+    ...new Set(
+      build_nodes
+        .map((node) => {
+          const entry = node.data.config as Record<string, unknown>;
+          return entry.source && entry.repo
+            ? (entry.repo as Record<string, unknown>).url
+            : undefined;
+        })
+        .filter((value): value is string => typeof value === 'string'),
+    ),
+  ];
+  const is_v2 =
+    build_nodes.length > 0 &&
+    build_nodes.every((node) => {
+      const entry = node.data.config as Record<string, unknown>;
+      return entry.source !== undefined;
+    }) &&
+    repo_roots.length === 1;
+  return {
+    content: is_v2 ? app.GetSceneJSON(nodes, edges) : app.GetModuleListJSON(nodes, edges),
+    repoRoot: is_v2 ? repo_roots[0] : undefined,
+  };
+};
+
 const BuildAs = async ({
   query_name,
   builder_api_fcn,
@@ -362,11 +390,13 @@ const BuildAs = async ({
   dispatchString(builderUpdateStatusText('Building workflow...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
+  const payload = GraphPayload(nodes, edges);
   const query: Query = {
     query: query_name,
     data: {
       format: 'Snakefile',
-      content: app.GetModuleListJSON(nodes, edges),
+      content: payload.content,
+      repoRoot: payload.repoRoot,
       targets: app.GetLeafNodeNames(nodes, edges),
       build_path: build_path,
       args: snakemake_args,
@@ -378,9 +408,7 @@ const BuildAs = async ({
     },
   };
   const callback = (result) => {
-    // Module can be built in-place, or returned as a zip file
     if (result['zip']) {
-      // Download returned content as file
       const filename = 'build.zip';
       const element = document.createElement('a');
       element.setAttribute(
@@ -393,16 +421,11 @@ const BuildAs = async ({
       element.click();
       document.body.removeChild(element);
     } else {
-      // Local repository has been updated - refresh module list
       dispatchString(builderGetRemoteModules());
     }
-    // Report success (this should be returned by the backend, but that is currently
-    // set-up to return the [binary] zip file); console.logs are important for
-    // post-build tests
     console.log({ query: query['query'], returncode: 0 });
-    // Update status
     dispatchBool(builderBuildInProgress(false));
-    dispatchString(builderUpdateStatusText('')); // Idle
+    dispatchString(builderUpdateStatusText(''));
   };
   callback(await builder_api_fcn(query));
 };
@@ -433,11 +456,13 @@ const BuildAndRun = async ({
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
+  const payload = GraphPayload(nodes, edges);
   const query: Query = {
     query: 'builder/build-and-run',
     data: {
       format: 'Snakefile',
-      content: app.GetModuleListJSON(nodes, edges),
+      content: payload.content,
+      repoRoot: payload.repoRoot,
       targets: app.GetLeafNodeNames(nodes, edges),
       args: snakemake_args,
       backend: snakemake_backend,
@@ -485,11 +510,13 @@ const BuildAndRunToModule = async ({
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
+  const payload = GraphPayload(nodes, edges);
   const query: Query = {
     query: 'builder/build-and-run',
     data: {
       format: 'Snakefile',
-      content: app.GetModuleListJSON(nodes, edges),
+      content: payload.content,
+      repoRoot: payload.repoRoot,
       targets: [nodename],
       args: snakemake_args,
       backend: snakemake_backend,

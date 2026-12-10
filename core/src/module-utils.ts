@@ -50,9 +50,11 @@ export function readValues(
   if (module.paramsDefaults) {
     Object.assign(values, readYamlObject(join(moduleDir, module.paramsDefaults)));
   }
-  if (node.config) {
+  if (typeof node.config === "string") {
     const sceneDir = scene.path ? dirname(scene.path) : process.cwd();
     Object.assign(values, readYamlObject(resolve(sceneDir, node.config)));
+  } else if (node.config && typeof node.config === "object") {
+    Object.assign(values, node.config);
   }
   if (module.paramsSchema) {
     const schemaPath = join(moduleDir, module.paramsSchema);

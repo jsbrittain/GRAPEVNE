@@ -237,7 +237,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `nodemapper`: `yarn build` | webpack compiled successfully |
 | `nodemapper`: `tsc --noEmit` | **fails** on `node_modules` typings (no `skipLibCheck`) |
 | `nodemapper`: `yarn madge` | **no-op**: “Processed 0 files” |
-| `electron-app`: `yarn test` | 10 passed |
+| `electron-app`: `yarn test` | 11 passed |
 | `electron-app`: `yarn build` | passed |
 | `electron-app`: `yarn lint` | **no-op**: every file is ignored by the config |
 | `electron-app`: post-build E2E | not run in this review (needs packaged app + chromedriver) |

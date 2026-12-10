@@ -17,6 +17,14 @@ RUNNER_OS=${RUNNER_OS:-$(uname)}
 source .venv/bin/activate || source ".venv\\Scripts\\activate" || true
 uv pip install --force-reinstall .
 
+# Build the TypeScript core package used by the Electron main process
+pushd ../core
+corepack enable || true
+yarn install --immutable
+yarn build
+popd
+rm -rf node_modules/grapevne-core
+
 # compile python code to binary for deployment
 uv run pyinstaller  \
     --name pyrunner \

@@ -73,7 +73,10 @@ export function expandScene(
         ...child,
         id: prefixed(node.id, child.id),
         parentId: child.parentId ? prefixed(node.id, child.parentId) : undefined,
-        config: child.config ? resolve(embeddedDir, child.config) : undefined,
+        config:
+          typeof child.config === "string"
+            ? resolve(embeddedDir, child.config)
+            : child.config,
       });
     }
     for (const group of embedded.groups) {
