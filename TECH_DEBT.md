@@ -1083,7 +1083,9 @@ affordances for branch/tag/commit selection. Keep the commit-pinned default.
 **Problem:** The runner depends on Snakemake 8 internals and unbounded storage
 plugin versions. The reset targets Snakemake v9, with v8 as a temporary
 fallback; v7 is unsupported. Plugins can cause dependency conflicts because they
-are not pinned with the core, and v9 may require further adaptation.
+are not pinned with the core, and v9 may require further adaptation. Snakemake
+8's `datrie` dependency also fails to build on current Python 3.13/Ubuntu
+runners, which is currently breaking legacy electron-app/post-build CI.
 
 **Fix:** Define a support matrix (**v9 target, v8 transition, v7 unsupported**),
 pin Snakemake and plugins together, isolate version-specific workarounds behind

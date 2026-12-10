@@ -6,9 +6,7 @@ on:
 jobs:
   eslint:
     name: Run eslint scanning
-    # Temporary: snakemake 8's datrie dependency does not build on the newer
-    # ubuntu-latest GCC. The reset moves to Snakemake v9 (TD-057).
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: electron-app
