@@ -83,11 +83,15 @@ Key external contracts:
 | `electron-app` | `src/main.ts` | ~2.4k lines TS + Python sidecar | Electron window, IPC, module discovery, module generator, Git/HTTP bridging, process management. |
 | `builder` | `builder/builder/builder.py` | ~1.1k lines | Workflow model, namespace/port linking, config/Snakefile serialisation, local/remote module packaging. |
 | `runner` | `runner/runner/runner.py` | ~1.6k lines | Snakemake build/lint/DAG/run/tokenize, Git operations, output deletion. |
+| `core` | `core/src/grapevne_core/` | ~0.6k lines (skeleton) | v2 schema/model/repository validation and `gvne` CLI. |
+| `schema` | `schema/*.schema.json` | 4 schemas | v2 module, scene, repository and lockfile contracts. |
 | `pyrunner` (inside `electron-app`) | `src/pyrunner/__main__.py`, `pyrunner.py` | ~0.5k lines | JSON query dispatcher; PyInstaller target bundled into the app. |
 | `docs` | `docs/index.md` | ~85 files | Sphinx/MyST user guide and tutorials. |
 
 There is no shared Python package metadata file at the root, no Yarn workspace,
 and no root task runner. Each component is installed and tested independently.
+`core` is the new headless path; `builder`/`runner` remain the legacy path until
+the core reaches build/run parity.
 
 ## 4. Process and deployment model
 
@@ -441,6 +445,11 @@ format, and module repositories may be redesigned for it. That keeps the option
 of an adjacent direction (CI/notebook/web) open and removes the dependency on a
 single unmaintained Python package. See [`MIGRATION_PATH.md`](MIGRATION_PATH.md)
 for the target layout, compatibility rules and phased path.
+
+**Implementation status (2026-12-10):** the v2 JSON Schemas and the
+`core/` + `gvne` validation/CLI skeleton are in place; local repository
+discovery and schema/model validation are tested. Build/run/lock/migrate and the
+execution adapter remain next-phase.
 
 ## 11. Glossary
 

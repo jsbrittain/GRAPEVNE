@@ -752,20 +752,17 @@ env-less module.
 ## 10. Recommended next steps
 
 The direction is approved (core-first, v2 only, module repos redesignable,
-0.5.0 pre-release, v9 target/v8 fallback). RFC-draft status:
+0.5.0 pre-release, v9 target/v8 fallback). RFC status:
 
-1. Record the support policy in `AGENTS.md`/TD-071 (done; §2.1).
-2. Inventory the `grapevne` API surface and write the vendor/replace design
-   (TD-070); remove the runtime install in Phase 1.
-3. Review/accept [`rfc/0001-contract-v2.md`](rfc/0001-contract-v2.md) (module,
-   scene, lock and config contract).
-4. Review/accept
-   [`rfc/0002-module-repository-v2.md`](rfc/0002-module-repository-v2.md)
-   (manifest/layout/converter).
-5. Review/accept [`rfc/0003-core-cli-service.md`](rfc/0003-core-cli-service.md)
-   (core, CLI, protocol, execution adapter and v9 parity gate).
-6. Add golden output fixtures from the current app before changing anything.
-7. Only then start Phase 1 implementation as small PRs.
+1. Support policy recorded in `AGENTS.md`/TD-071 (done; §2.1).
+2. `grapevne` inventory/vendor design tracked by TD-070.
+3. RFC-0001 (contract v2) — **accepted**; schemas and core model skeleton landed.
+4. RFC-0002 (module repository v2) — **accepted**; local discovery skeleton
+   landed.
+5. RFC-0003 (core/CLI/service) — **accepted**; CLI/validation skeleton landed;
+   build/run/lock/migrate remain next-phase.
+6. Add golden output fixtures and complete the build/execution adapter.
+7. Continue Phase 1 with small PRs.
 
 **Do not start with:** Electron/React upgrades, a TypeScript rewrite of the
 builder, an unadapted Snakemake v9 switch, or a database-backed dashboard. Those
