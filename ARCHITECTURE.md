@@ -122,8 +122,8 @@ sequenceDiagram
    `nodemapper`, and builds the webpack bundle into `nodemapper/dist`.
 2. `electron-forge` packages `electron-app`, copying `nodemapper/dist` into the
    app bundle via the `packageAfterCopy` hook.
-3. The TypeScript core and its `schema/`/`runtime/` assets are included under
-   `node_modules/grapevne-core` (as a file dependency).
+3. The TypeScript core and its `schema/`/`runtime/` assets are copied into
+   `app/core/` by the `packageAfterCopy` hook.
 4. `node-pty` provides the integrated terminal, with a single shell process
    created at Electron startup. Snakemake/conda are external runtimes.
 
@@ -293,7 +293,7 @@ rule name. Cycles are not detected.
 ```mermaid
 flowchart LR
   subgraph TS
-    C[core tsc + schema/runtime] --> G[grapevne-core package]
+    C[core tsc + schema/runtime] --> G[app/core assets]
     A[electron-app tsc] --> E[Electron bundle]
     N[nodemapper webpack] --> W[dist/bundle.js]
   end
