@@ -1,5 +1,4 @@
 """JSON Schema loading and validation."""
-
 from __future__ import annotations
 
 import json
