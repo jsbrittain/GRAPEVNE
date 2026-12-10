@@ -5,10 +5,10 @@ GRAPEVNE consists of several components, each of which is responsible for a diff
 - `nodemapper`: graphical front-end for the GRAPEVNE Builder/Runner services
 - `builder`: Python library of build-related routines (legacy during the reset)
 - `runner`: Python library of run-related routines (legacy during the reset)
-- `core`: TypeScript/Node v2 core (schema/model/repository validation, flat/composite build, lockfile, Node Git, Snakemake CLI adapter, `gvne` CLI); local v2 Electron discovery/build/run/scene support done, remote v2/cache next
+- `core`: TypeScript/Node v2 core (schema/model/repository validation, remote fetch/cache, flat/composite build, lockfile, Node Git, Snakemake CLI adapter, `gvne` CLI); local and remote v2 Electron discovery/build/run/scene support done
 - `schema`: v2 JSON Schema sources
 
-Users interact with GRAPEVNE as an electron-app through the front-end (`nodemapper`) service, which passes queries to the backend (`electron-app`). These queries are either handled in node.js (such as web retrieval code), or passed to a Python backend that is generated (and packaged) within the electron app using `pyinstaller`. The `pyinstaller` interface (`electron-app/src/python/pyrunner.py`) is responsible for handling these queries and passing them on to the appropriate Python library (`builder` or `runner`). These libraries handle most of the workflow logic, such as producing connected workflows etc., although there is also some (lightweight) logic in the `nodemapper` front-end. Snakemake workflows are launched from the `runner` library by passing command-line arguments into the imported `snakemake.main` function (or by spawning a subprocess if the 'system' launcher is selected).
+Users interact with GRAPEVNE as an electron-app through the front-end (`nodemapper`) service, which passes queries to the backend (`electron-app`). V2 discovery, build, remote fetch/cache and scene handling use the TypeScript core; v1 remote repositories still pass through the legacy Python backend generated with `pyinstaller`. Snakemake v2 execution uses the Node CLI adapter; the legacy runner remains for v1/fallback paths.
 
 ## Dev container
 
@@ -30,13 +30,19 @@ export GRAPEVNE_DEV_REPO="$PWD/.local/v2-repo"
 
 Launch `electron-app` with that environment variable set; the app appends it to
 the repository list on startup. You can also add it manually under Settings →
-Repositories as a local repository. Local v2 repositories use the TypeScript
-core for discovery, build and run; v1 remote repositories still use the legacy
-Python fallback during the reset.
+Repositories as a local repository. Local and remote v2 repositories use the TypeScript
+core for discovery, build, remote fetch/cache and run. The default remote
+repository is `jsbrittain/grapevne-modules`; v1 remote repositories still use
+the legacy Python fallback during the reset.
 
 `GRAPEVNE_DEV_REPO` is read in the Electron preload script, so set it before
 starting `electron-app` (or before launching the packaged binary). Remove the
 entry in Settings if you no longer want it.
+
+Remote v2 modules are cached under `~/.cache/grapevne/repos` (override with
+`GRAPEVNE_CACHE_DIR`). Branch/tag references are resolved to a commit before
+download, so caches are immutable per commit. Set `GRAPEVNE_GITHUB_TOKEN` to
+raise GitHub API rate limits when resolving refs.
 
 ## Building the application
 

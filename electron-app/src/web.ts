@@ -335,10 +335,104 @@ const GetLocalModules = (root_folder: string): Array<Record<string, unknown>> =>
   return modules;
 };
 
+const GetRawGithubFile = async (url: string): Promise<string | null> => {
+  try {
+    const response = await axios.get(url, { responseType: 'text' });
+    return typeof response.data === 'string' ? response.data : null;
+  } catch {
+    return null;
+  }
+};
+
+const GetRemoteModulesGithubV2 = async (
+  repo: string,
+  branch = 'main',
+): Promise<Record<string, unknown>[] | null> => {
+  const base = ['https://raw.githubusercontent.com', repo, branch].join('/');
+  const manifest_text = await GetRawGithubFile(`${base}/grapevne.repo.yaml`);
+  if (!manifest_text) return null;
+
+  let manifest: Record<string, unknown>;
+  try {
+    manifest = yaml.load(manifest_text) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  if (manifest.schema_version !== 2 || !Array.isArray(manifest.modules)) return null;
+
+  const modules: Array<Record<string, unknown>> = [];
+  for (const item of manifest.modules as Array<Record<string, unknown>>) {
+    const module_path = String(item.path ?? '');
+    if (!module_path) continue;
+    const module_text = await GetRawGithubFile(`${base}/${module_path}/module.yaml`);
+    if (!module_text) continue;
+    let module: Record<string, unknown>;
+    try {
+      module = yaml.load(module_text) as Record<string, unknown>;
+    } catch {
+      continue;
+    }
+
+    const params = (module.params ?? {}) as Record<string, unknown>;
+    let values: Record<string, unknown> = {};
+    if (typeof params.defaults === 'string') {
+      const defaults_text = await GetRawGithubFile(
+        `${base}/${module_path}/${params.defaults}`,
+      );
+      if (defaults_text) {
+        try {
+          values = (yaml.load(defaults_text) as Record<string, unknown>) ?? {};
+        } catch {
+          values = {};
+        }
+      }
+    }
+
+    const ports = (module.ports ?? []) as Record<string, unknown>[];
+    const outputs = (module.outputs ?? []) as Record<string, unknown>[];
+    const entrypoint = String(module.entrypoint ?? 'workflow/Snakefile');
+    const parts = module_path.split('/');
+    modules.push({
+      name: module.name,
+      title: module.title,
+      version: module.version,
+      description: module.description,
+      docstring: module.description,
+      type: ports.length ? 'module' : 'source',
+      org: parts.length > 1 ? parts[1] : repo,
+      repo: {
+        type: 'github',
+        listing_type: 'DirectoryListing',
+        url: repo,
+      },
+      source: {
+        type: 'github',
+        repo,
+        manifest_version: 2,
+        path: module_path,
+        ref: { kind: 'branch', value: branch },
+      },
+      ports,
+      outputs,
+      config: {
+        snakefile: {
+          function: 'github',
+          args: [repo],
+          kwargs: { path: `${module_path}/${entrypoint}`, branch },
+        },
+        config: { ...values, ports },
+      },
+    });
+  }
+  return modules;
+};
+
 const GetRemoteModulesGithub = async (
   repo: string,
   listing_type: string,
 ): Promise<Record<string, unknown>[]> => {
+  const v2 = await GetRemoteModulesGithubV2(repo);
+  if (v2) return v2;
   switch (listing_type) {
     case 'DirectoryListing':
       return GetRemoteModulesGithubDirectoryListing(repo);
@@ -694,6 +788,7 @@ export {
   GetModuleDocstring,
   GetModulesList,
   GetRemoteModulesGithubDirectoryListing,
+  GetRemoteModulesGithubV2,
   ParseDocstring,
   getConfigFilenameFromSnakefile,
 };
@@ -707,6 +802,7 @@ module.exports = {
   GetModuleConfigFilesList,
   getConfigFilenameFromSnakefile,
   GetRemoteModulesGithubDirectoryListing,
+  GetRemoteModulesGithubV2,
   BackwardsCompatibility,
 };
 export default module.exports;

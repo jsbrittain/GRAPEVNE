@@ -95,7 +95,7 @@
 | TD-070 | P1 | dependency/runtime | Open | 0 | Dormant `grapevne` dependency and runtime `pip install` |
 | TD-071 | P2 | product/legacy | Decided | 0 | No declared support/deprecation policy for a no-user reset |
 | TD-072 | P1 | architecture/packaging | Open | 3 | Legacy Python builder/runner and PyInstaller sidecar remain shipped |
-| TD-073 | P1 | UI/migration | In progress | 3 | Remote v2 repository/cache and full scene editing remain |
+| TD-073 | P1 | UI/migration | In progress | 3 | Finish v2-native module editing |
 
 ---
 
@@ -1332,7 +1332,7 @@ Snakemake/conda execution.
 **Tests:** golden output parity against the Python builder; no Python process or
 PyInstaller binary in the packaged app; Snakemake CLI adapter tests.
 
-### TD-073 — Remote v2 repository/cache remain; finish v2 editing
+### TD-073 — Finish v2-native module editing
 
 **Status:** In progress · **Evidence:** Inspection (migration blocker) · **Stage:** 3
 
@@ -1342,25 +1342,24 @@ PyInstaller binary in the packaged app; Snakemake CLI adapter tests.
 `electron-app/src/web.ts`, `electron-app/src/handles.ts`.
 
 **Problem:** The TypeScript core consumes v2 scenes and v2 repositories
-(`grapevne.repo.yaml`/`module.yaml`). Local v2 discovery, core build,
-Node Snakemake build-and-run, and v2 scene save/load now work for
-`examples/v2-repo`. The default remote repository is still v1, remote v2
-fetch/cache is missing, and the UI graph is still adapted to v1 module
-descriptors internally. Full module editing and remote builds need a remote v2
-repository/cache.
+(`grapevne.repo.yaml`/`module.yaml`). Local and remote v2 discovery, core build,
+Node Snakemake build-and-run, remote fetch/cache, and v2 scene save/load now
+work. The remaining gap is module editing: the graph still adapts v2 module
+descriptors to the legacy nested shape internally, and there is no v1 scene
+importer yet.
 
-**Fix:** Before replacing the Python builder:
+**Remaining work:**
 
-1. Create or migrate a remote v2 reference module repository.
-2. Add remote v2 repository fetch/cache support to the core.
-3. Finish module editing on the v2 descriptor (the graph still adapts it to the
-   legacy nested shape) and add a v1 scene importer.
-4. Route remaining remote/v1 paths through the core, then remove the Python
+1. Finish module/config editing on the v2 descriptor instead of the adapted
+   legacy nested shape.
+2. Add a one-way v1 scene importer.
+3. Route remaining remote/v1 paths through the core, then remove the Python
    builder/runner and PyInstaller.
 
-**Tests:** v2 repository discovery; v2 scene save/load round-trip; core package
-schema/runtime resolution; build parity for flat/composite scenes; remote v2
-cache; packaged app has no Python application process.
+**Tests:** local/remote v2 repository discovery; remote fetch/cache/commit
+resolution; v2 scene save/load round-trip; core package schema/runtime
+resolution; build parity for flat/composite scenes; packaged app has no Python
+application process.
 
 ---
 

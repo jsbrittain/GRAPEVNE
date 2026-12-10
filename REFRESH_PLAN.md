@@ -239,8 +239,10 @@ compatibility shims.
 **Objective:** Port the application core to TypeScript; reduce Python to the
 Snakemake execution runtime.
 
-**Prerequisite (TD-073):** create or migrate a v2 module repository and add
-remote v2 fetch/cache before switching UI discovery and graph serialization.
+**Prerequisite (TD-073):** the v2 module repository
+(`jsbrittain/grapevne-modules`), remote fetch/cache and v2 discovery are in
+place. Finish v2-native module editing before switching off the legacy Python
+paths.
 
 ### Work packages
 

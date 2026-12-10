@@ -26,3 +26,5 @@ export type {
 export { loadModule, loadRepository, loadScene, moduleDirectory } from "./model.js";
 export { SCHEMA_VERSION, loadSchema, schemaDir, validateAgainstSchema, validateDocument } from "./schema.js";
 export type { SchemaName } from "./schema.js";
+export type { RemoteRepositoryOptions } from "./remote.js";
+export { cacheRoot, codeloadUrl, fetchRemoteRepository, remoteCacheDir } from "./remote.js";
