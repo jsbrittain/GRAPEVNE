@@ -15,6 +15,7 @@ Usage in a module Snakefile:
         output: gvne.output("out", "result.csv")
         params: threshold = gvne.param("threshold")
 """
+
 from __future__ import annotations
 
 import os
