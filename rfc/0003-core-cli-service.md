@@ -1,6 +1,7 @@
 # RFC-0003 — Core, CLI and Service
 
-- **Status:** Accepted (2026-12-10)
+- **Status:** Superseded by RFC-0004 (2026-12-10)
+- **Superseded by:** [`0004-node-core-snakemake-cli.md`](0004-node-core-snakemake-cli.md)
 - **Date:** 2026-12-10
 - **Decision record:** [`../MIGRATION_PATH.md`](../MIGRATION_PATH.md) §0
 - **Related:** [`0001-contract-v2.md`](0001-contract-v2.md),

@@ -29,7 +29,7 @@ core. It is **not** managed by a root workspace.
 | `electron-app/` | TypeScript / Electron 37 | Desktop shell, IPC handlers, GitHub/local module discovery, new-module generator, Python sidecar launcher. |
 | `builder/` | Python 3.12+ | Legacy converter from the UI's module graph into a Snakemake workflow and packaged modules. |
 | `runner/` | Python 3.12+ | Legacy Snakemake invocation/DAG/lint/run wrapper and Git operations. |
-| `core/` | Python 3.12+ | New headless core: v2 schema/model/repository validation and `gvne` CLI. |
+| `core/` | Python (reference) | Temporary v2 schema/model/validation reference; target is a TypeScript/Node core. |
 | `schema/` | JSON Schema | v2 contract sources for modules, scenes, repositories and lockfiles. |
 | `docs/` | Markdown / Sphinx | User and developer documentation, published on Read the Docs. |
 
@@ -78,11 +78,13 @@ constraint: breaking changes are allowed if they are documented and accompanied
 by a one-way importer for existing modules/scenes. There is no need to maintain
 two live formats or two execution paths indefinitely.
 
-**Chosen direction (2026-12-10):** a **core-first reset** — extract a headless
-schema/build/validate/run core and CLI, with the Electron/React app as one
-client. **Schema/scene v2 is the only supported format**; v1 is import-only.
-**Module repositories may be redesigned** for v2; the old layout is not a
-permanent contract.
+**Chosen direction (2026-12-10):** a **Node-first core reset** — the
+application core (schema/build/validate/repo/Git) moves to TypeScript/Node, with
+the Electron/React app as one client. **Python is limited to the Snakemake/conda
+execution runtime** and is invoked via the CLI; PyInstaller and the Python
+application sidecar are removed (ADR-0007). **Schema/scene v2 is the only
+supported format**; v1 is import-only. **Module repositories may be redesigned**
+for v2; the old layout is not a permanent contract.
 
 The `grapevne` PyPI dependency is dormant in parallel. Recent work is expected
 to refresh it, but the repository must not depend on that. The recommended hedge
@@ -102,7 +104,7 @@ is a headless, schema-first core with `grapevne` behind an optional adapter; see
 │       ├── snakemake_runner/snakefile.py  # Snakemake wrapper (~671 lines)
 │       ├── github/github.py               # GitPython wrapper (~466 lines)
 │       └── TokenizeFile.py                # Snakefile tokenizer
-├── core/                     # new headless core package + tests
+├── core/                     # temporary Python reference; target TS core
 │   └── src/grapevne_core/    # schema/model/repositories/cli
 ├── schema/                   # v2 JSON Schema sources
 ├── adr/                      # accepted architecture decisions
@@ -206,7 +208,7 @@ cd electron-app && yarn start     # Electron connects to :5001
 # Python components (from each component directory)
 cd builder && ./run_tests.sh      # uv sync, install, ruff, pytest
 cd runner  && ./run_tests.sh      # same; installs ../builder editable
-cd core    && ./run_tests.sh      # v2 schema/model/repository/CLI tests
+cd core    && ./run_tests.sh      # Python reference: v2 schema/model/CLI tests
 
 # TypeScript components (from each component directory)
 cd nodemapper   && yarn lint && yarn test && yarn build
@@ -224,7 +226,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `builder`: `ruff check builder` | passed |
 | `runner`: `pytest` | 33 passed, 1 skipped |
 | `runner`: `ruff check runner` | passed |
-| `core`: `pytest` | 12 passed |
+| `core`: `pytest` (Python reference) | 12 passed |
 | `core`: `ruff check` / `ruff format --check` | passed |
 | `nodemapper`: `yarn lint` | 0 errors, 41 warnings |
 | `nodemapper`: `yarn test` | 3 passed (2 suites) |
@@ -255,8 +257,9 @@ Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 
 | Change | Start here |
 | --- | --- |
-| v2 contract/schema | `schema/`, `core/src/grapevne_core/model.py` |
-| Headless build/validate/CLI | `core/src/grapevne_core/` |
+| v2 contract/schema | `schema/` |
+| Target TypeScript core | `core/` (to be ported; Python current is reference) |
+| Headless build/validate/CLI (reference) | `core/src/grapevne_core/` |
 | Legacy workflow graph → Snakefile/config | `builder/builder/builder.py` (`Model`, `Module`) |
 | Ports/namespaces/link resolution | `builder/builder/builder.py`, external `grapevne.defs` |
 | Remote module download/packaging | `builder/builder/builder.py` (`PackageModule_*`) |
@@ -291,6 +294,10 @@ identical (`TD-019`).
   but they must be recorded in `MIGRATION_PATH.md`/`TECH_DEBT.md` and come with a
   one-way legacy importer where file formats change. **v2 is the only supported
   write format.** Do not add new indefinite dual-format or dual-runtime paths.
+- **Python boundary**: do not add new application logic to `builder`, `runner`
+  or `core`. The target application core is TypeScript/Node; Python is limited
+  to the Snakemake/conda execution runtime and is invoked via the CLI. Do not add
+  new PyInstaller/pyrunner code.
 - **Docs**: MyST Markdown under `docs/`, Sphinx book theme. Update user docs
   when UI behaviour changes.
 - **Pre-commit** (`.pre-commit-config.yaml`): whitespace/EOF/YAML checks, Ruff,
@@ -325,9 +332,10 @@ identical (`TD-019`).
    grapevne` when the package is missing. Treat this as both a reproducibility
    and supply-chain risk; see `TD-070`. Do not rely on the dormant package being
    available or unchanged.
-6. **The sidecar is one-shot.** Every `ProcessQuery` starts a fresh PyInstaller
-   binary. Startup latency is significant and stdout is the only response
-   channel; a stray `print()` can corrupt the JSON response. Keep stdout clean.
+6. **The sidecar is being removed.** Currently every `ProcessQuery` starts a
+   fresh PyInstaller binary; startup latency is significant and stdout is the
+   only response channel. ADR-0007 replaces this with a TypeScript core and
+   `snakemake` CLI execution. Do not extend the sidecar or stdout protocol.
 7. **The UI is a web bundle inside Electron.** `index.html` is built by webpack
    and copied into the Electron app by an electron-forge hook. If you change
    `nodemapper` output paths, update `forge.config.ts`.

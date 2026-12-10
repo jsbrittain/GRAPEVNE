@@ -10,20 +10,30 @@
 > [`ARCHITECTURE.md`](ARCHITECTURE.md) for the current system, and
 > [`rfc/`](rfc/README.md) for the contract/repository/core design records.
 > Accepted decisions are recorded in [`adr/`](adr/README.md).
+>
+> **Amendment 2026-12-10:** [ADR-0007](adr/0007-node-first-core-python-execution-runtime.md)
+> and [RFC-0004](rfc/0004-node-core-snakemake-cli.md) supersede the
+> Python-application-core aspects of this plan. The target application core is
+> **TypeScript/Node**; Python is limited to the **Snakemake/conda execution
+> runtime** and is invoked through the CLI. Where older sections below say
+> “Python core” or “Python sidecar”, read the amended direction: TypeScript core,
+> no PyInstaller, Python runtime only.
 
 ## 0. Decision record
 
 | Date | Decision | Status |
 | --- | --- | --- |
-| 2026-12-10 | Adopt a **core-first reset**: extract a headless schema/build/validate/run core; the desktop UI becomes one client. | Approved |
+| 2026-12-10 | Initial core-first reset: headless core, UI as one client. Superseded by the Node-first decision below. | Superseded by ADR-0007 |
 | 2026-12-10 | **Schema/scene v2 is the only supported format.** v1 is import-only via a best-effort one-way migration tool; no dual writer or indefinite dual runtime. | Approved |
 | 2026-12-10 | **Module repositories may be redesigned** for v2. Existing repos can be migrated or replaced; the old layout is not a permanent contract. | Approved |
 | 2026-12-10 | Treat `grapevne` as an optional/dormant dependency; own the contract locally and remove runtime installation. | Approved |
 | 2026-12-10 | Develop and test on `origin` (`jsbrittain/GRAPEVNE`); keep `upstream` read-only and merge upstream only after the complete reset is accepted. | Approved |
 | 2026-12-10 | First reset release is **0.5.0 (pre-release)**. Target **Snakemake v9** with **v8 as fallback**; v7 unsupported. v9 is default only after the parity gate. | Approved |
+| 2026-12-10 | **Node-first application core**: TypeScript/Node owns build/validate/repo/Git; Python is limited to the Snakemake/conda execution runtime and invoked via CLI. Remove PyInstaller/pyrunner. | Approved (ADR-0007) |
 
-Implementation has not started; `TECH_DEBT.md` tracks the work. Each decision is
-also recorded in [`adr/`](adr/README.md) (ADR-0001–0006).
+Implementation has started: the v2 schemas and a temporary Python validation
+reference exist. The Node-first core port is next; `TECH_DEBT.md` tracks the
+work. Each decision is also recorded in [`adr/`](adr/README.md) (ADR-0001–0007).
 
 ### 0.1 Repository workflow
 
@@ -56,6 +66,7 @@ open upstream items all point at the same structural limits:
 | Monitoring and dashboards | #111, #255 | Execution is a stdout stream; there are no structured run events or history. |
 | Extensibility | #290, #306, #213, #278 | Execution is hard-wired to Snakemake; UI and config models are closed to new parameter types and file browsing. |
 | Local reproducibility/robustness | #397, #16 | Repository/config state is path- and name-based, with implicit defaults rather than explicit contracts. |
+| Packaging/Python footprint | PyInstaller/pyrunner | Application logic is written in Python and frozen, even where TypeScript would do; Snakemake is imported rather than invoked as a CLI. |
 
 These are not independent bugs. They are symptoms of three missing seams:
 
@@ -69,10 +80,10 @@ These are not independent bugs. They are symptoms of three missing seams:
 The direction is now decided; the remaining assumptions are implementation
 constraints.
 
-1. **Core-first reset (decided).** Extract a headless Python core (schema,
-   module model, build/validate, execution adapters, CLI). The Electron app and
-   React UI become one client. This is not a full language rewrite; it is a
-   boundary and ownership change.
+1. **Node-first reset (decided; ADR-0007).** Build a headless
+   **TypeScript/Node** core (schema, module model, build/validate, execution
+   adapter, CLI) and make the Electron/React app one client. Python remains only
+   as the Snakemake/conda execution runtime.
 2. **v2 only (decided).** JSON Schema/scene v2 is the only supported format.
    v1 is handled by a best-effort, one-way migration tool. There is no dual
    writer and no indefinite dual runtime.
@@ -110,8 +121,8 @@ narrower than “everything must keep working forever”.
   replaced**; they are not a permanent schema constraint.
 - The app remains local-first. A headless core may be usable in CI/notebooks,
   but this is not a move to a hosted service.
-- The Python sidecar can remain in place during the transition; the core-first
-  layout exposes the same functions through a CLI/library instead.
+- The Python runtime is limited to Snakemake/conda execution. The application
+  core is TypeScript/Node; there is no Python application sidecar.
 
 ### 2.1 Legacy policy (decided)
 
@@ -132,41 +143,38 @@ flowchart LR
     Client[Typed IPC client]
   end
 
-  subgraph Desktop[Electron main / local daemon]
+  subgraph Desktop[Electron main + Node/TypeScript core]
     Router[Request router + schema validation]
     Registry[Module registry + cache]
     Lock[Project lockfile]
-    Build[Build service]
-    Exec[Execution service]
-    Events[Run event bus + history]
-    Settings[Settings/secrets]
-  end
-
-  subgraph Core[Python core]
     Model[Contract model]
     Serializer[Snakefile/config serializer]
-    Adapter[Execution adapter]
-    Git[Git/repository adapter]
-    CLI[Headless CLI/library]
+    Adapter[Execution adapter / CLI spawn]
+    Git[Git adapter]
+    Events[Run event bus + history]
+    Settings[Settings/secrets]
     Legacy[Legacy v1 importer]
+  end
+
+  subgraph Runtime[Python execution runtime]
+    Snakemake[Snakemake v9/v8 CLI]
+    Conda[Conda/mamba environments]
   end
 
   UI --> Client --> Router
   Router --> Registry
-  Router --> Build
-  Router --> Exec
+  Router --> Model
+  Router --> Adapter
   Router --> Events
   Router --> Settings
   Registry --> Lock
-  Build --> Model --> Serializer
-  Exec --> Adapter
-  CLI --> Model
-  Legacy --> Model
-  Adapter --> SM8[Snakemake 8]
-  Adapter --> SM9[Snakemake 9]
-  Adapter -. future .-> WMS[Foreign WMS handover]
+  Model --> Serializer
   Git --> Registry
-  Exec --> Events
+  Legacy --> Model
+  Adapter --> Snakemake
+  Snakemake --> Conda
+  Adapter -. future .-> WMS[Foreign WMS handover]
+  Adapter --> Events
   Events --> UI
 ```
 
@@ -180,29 +188,31 @@ A versioned JSON Schema becomes the single source of truth for:
 - scene/module descriptors,
 - build/lock artifacts.
 
-Generated TypeScript types and Python models are derived from the schema (or
-validated against it) so the UI, builder and runner cannot drift. The schema
-also **replaces the parts of `grapevne.defs` currently imported by the builder**
-and becomes the local source of truth if the package stays dormant.
+Generated TypeScript types (and optional non-shipped Python reference
+validators) are derived from the schema (or validated against it) so the UI and
+core cannot drift. The schema also **replaces the parts of `grapevne.defs`
+currently imported by the builder** and becomes the local source of truth if the
+package stays dormant.
 
-A headless core (library + CLI) exposes the same contract so the UI is one
-client among possible adjacent surfaces. The legacy importer is a small,
-isolated module that reads v1 config/scene/module descriptors and converts them
-to v2; it is not a second runtime.
+A headless TypeScript core (library + `gvne` CLI) exposes the same contract so
+the UI is one client among possible adjacent surfaces. The legacy importer is a
+small, isolated module that reads v1 config/scene/module descriptors and
+converts them to v2; it is not a second runtime.
 
 ### 3.2 Service layer
 
-Replace the one-shot “spawn PyInstaller per query” model with a **long-lived
-local service** that speaks a typed, versioned protocol (JSON-RPC 2.0 over
-stdio is a good fit). The protocol supports:
+Replace the one-shot “spawn PyInstaller per query” model with a **Node/TypeScript
+core** running in the Electron main process (or a child Node process if
+isolation is needed). The core exposes a typed, versioned API and optional IPC
+protocol:
 
 - request IDs, cancellation and timeouts,
 - progress/event notifications,
 - batch operations (e.g. load module list + metadata),
-- a version handshake between Electron and the sidecar,
-- a fallback one-shot mode for debugging.
+- version negotiation for the UI,
+- a one-shot CLI/debug mode.
 
-This also removes the stdout-as-protocol fragility and amortises startup cost.
+There is no Python application service or JSON dispatcher.
 
 ### 3.3 Execution layer
 
@@ -217,7 +227,9 @@ cancel(run_id)
 status(run_id)
 ```
 
-Implement `SnakemakeAdapter` for v8 first, then v9 behind a capability probe.
+The adapter invokes the **`snakemake` CLI** from the Python execution runtime
+using argv arrays; it does not import Snakemake or use private APIs. Implement
+the adapter for v8 first as a fallback, then v9 behind a capability probe.
 Foreign workflow systems are handled later through Snakemake’s `handover`
 directive rather than a second orchestrator.
 
@@ -240,27 +252,32 @@ GRAPEVNE/
 ├── schema/                 # JSON Schema sources + generated types (generated/ ignored)
 │   ├── module.schema.json
 │   ├── scene.schema.json
-│   └── repo.schema.json
-├── core/                   # headless Python package + CLI
-│   └── src/grapevne_core/
+│   ├── repo.schema.json
+│   └── lock.schema.json
+├── core/                   # TypeScript/Node core package + gvne CLI
+│   └── src/
 │       ├── model/          # nodes, ports, optionality, links
 │       ├── build/          # graph -> Snakefile/config
 │       ├── validate/       # schema + graph validation
-│       ├── execute/        # Snakemake adapter, run events
+│       ├── execute/        # Snakemake CLI adapter, run events
 │       ├── repositories/   # GitHub/local repo + cache/lock
-│       └── cli.py
+│       └── git/            # Node Git adapter
 ├── apps/
 │   ├── desktop/            # current electron-app (Electron main/preload/IPC)
 │   └── ui/                 # current nodemapper (React shell)
+├── runtime/                # Miniforge/Snakemake provisioning scripts
+├── reference/
+│   └── python-core/        # temporary Python reference, not shipped
 ├── tools/
 │   └── migrate-v1/         # one-way v1 module/scene/repo converter
 └── tests/
     └── fixtures/           # flat, multi-port, hierarchical, alerts, legacy
 ```
 
-Names are provisional; preserve the existing directories until the core/CLI
-parity tests pass. The important change is that `core/` and `schema/` own the
-contract, and `apps/` are consumers.
+Names are provisional. The current Python `core/` is a reference implementation
+for porting; the target TypeScript core replaces it. `schema/` owns the
+contract; `apps/` are consumers; `runtime/` provisions the Python execution
+dependency.
 
 ### 3.6 Module repository v2 (redesignable)
 
@@ -351,37 +368,41 @@ existing modules/scenes during migration; there is no dual writer.
 
 | Option | Pros | Cons | Recommendation |
 | --- | --- | --- | --- |
-| Keep one-shot sidecar | Simple, isolated crashes | High latency, no cancellation/events, stdout protocol | Keep as fallback |
-| Long-lived Python daemon (JSON-RPC) | Fast, typed, cancellable, event stream; reuses builder/runner | Lifecycle/cleanup complexity | **Adopt** |
-| Headless Python core + CLI, UI as a client | Reusable in CI/notebooks; decouples UI from core; supports adjacent direction; simplifies eventual shell replacement | Requires extracting a clean API and packaging a CLI | **Adopt in parallel** |
-| Port all core logic to TypeScript | One runtime, no sidecar | Reimplements `grapevne`/Snakemake logic, high risk | Not now; reassess after D1/D3 |
+| Keep one-shot PyInstaller sidecar | Simple isolation | High latency, no cancellation/events, stdout protocol, packaging fragility | Remove |
+| Long-lived Python daemon | Reuses Python core | Keeps Python application footprint and PyInstaller/runtime complexity | Reject |
+| **Node/TypeScript core in Electron main** | One language for app logic; fast; no PyInstaller; Python only for execution | Requires porting builder/model/Git | **Adopt** |
+| Headless Node core + CLI, UI as a client | Reusable in CI/notebooks; decouples UI; supports adjacent direction | Requires extracting a clean API | **Adopt in parallel** |
+| Port Snakemake itself to TS | One runtime | Reimplements Snakemake/conda; infeasible | Reject |
 
-**Decision (approved):** core-first reset. Extract the headless core and CLI,
-daemonise it behind a typed JSON-RPC boundary, and route the existing UI through
-it. Do not rewrite the core in TypeScript. Use a strangler pattern: the current
-one-shot sidecar remains a fallback until the daemon/CLI parity tests pass.
+**Decision (approved; ADR-0007):** move the application core to TypeScript/Node.
+Do not keep a Python application daemon or PyInstaller sidecar. Use a strangler
+pattern: the legacy Python builder/runner remains until the TypeScript core and
+Snakemake CLI adapter reach parity, then it is removed from the shipped app.
+Python remains only as the Snakemake/conda execution runtime.
 
 ### D2b — Product surface (decided)
 
 | Direction | Description | Status |
 | --- | --- | --- |
 | In-place refresh | Keep the Electron app, modernise internals. | Rejected for this reset |
-| **Core-first reset** | Extract the headless core; rebuild the desktop UI on it; allow CLI/CI/notebook clients. | **Chosen** |
+| **Node-first reset** | Build the TypeScript core; rebuild the desktop UI on it; allow CLI/CI/notebook clients. | **Chosen** |
 | UI pivot | Replace Electron with Tauri or a web/local-server UI. | Deferred until the core/API is stable |
-| Narrowing | Drop the GUI; ship schema/build/validate CLI and module tooling. | Remains possible; core-first preserves the option |
+| Narrowing | Drop the GUI; ship schema/build/validate CLI and module tooling. | Remains possible; Node-first core preserves the option |
 
-The migration phases below are written for the core-first reset. The UI pivot or
+The migration phases below are written for the Node-first reset. The UI pivot or
 narrowing options reuse the same contract/service/execution work, so no effort
 is wasted.
 
 ### D3 — Execution backend
 
 **Decision:** adapter interface + capability probe. **Target Snakemake v9; keep
-v8 as a temporary fallback; v7 is unsupported.** v9 becomes the default only
-after the full build/run/lint/container and multi-OS parity suite passes. Pin
-Snakemake and all storage plugins together. If v9 parity is not ready for
-`0.5.0`, ship v8 default + v9 opt-in and finish in `0.5.x`. Foreign WMS only via
-`handover` after the adapter is stable.
+v8 as a temporary fallback; v7 is unsupported.** The adapter invokes the
+`snakemake` CLI from the Python execution runtime; it does not import Snakemake
+or use private APIs. v9 becomes the default only after the full build/run/lint/
+container and multi-OS parity suite passes. Pin Snakemake and all storage
+plugins together. If v9 parity is not ready for `0.5.0`, ship v8 default + v9
+opt-in and finish in `0.5.x`. Foreign WMS only via `handover` after the adapter
+is stable.
 
 ### D4 — Module identity and versioning
 
@@ -410,25 +431,26 @@ locally. Keep raw logs for debugging.
 
 ### D7 — Runtime packaging
 
-**Decision:** do not change packaging in the same phase as the daemon. Evaluate
-`uv`-managed CPython + `python-build-standalone` or `pixi`/`rattler` only after
-the service boundary is stable. Keep Miniforge pinned and checksummed in the
-meantime.
+**Decision:** remove PyInstaller entirely. The app ships no Python application
+package or sidecar. Ship/provision a **Python execution runtime** only for
+Snakemake/conda (Miniforge, `pixi`, or a prebuilt micromamba env; evaluate the
+smallest reproducible option). Keep the runtime pinned and checksummed. The
+TypeScript core is bundled with Electron like normal Node code.
 
 ### D8 — Platform and ecosystem options considered
 
 | Option | Assessment | Decision |
 | --- | --- | --- |
-| Keep Electron + React/MUI/React Flow | Existing investment, mature packaging, native terminal/PTY support. Security needs hardening (TD-042). | **Keep as the first client** after the core-first reset. |
+| Keep Electron + React/MUI/React Flow | Existing investment, mature packaging, native terminal/PTY support. Security needs hardening (TD-042). | **Keep as the first client** after the Node-first reset. |
 | Headless core + CLI, UI as one client | Reuses the build/run logic; enables CI/notebook/adjacent products; makes the UI replaceable; removes dependency on one shell. | **Chosen** (see D2). |
 | Move to Tauri (Rust shell) | Smaller bundles and a stricter security model, but a full shell rewrite and new native integrations. No user-facing blocker justifies it now. | Defer; revisit after the core/API and security work. |
 | Web-only application | Loses local filesystem/terminal/conda integration unless a local agent is added; turns a desktop tool into a hosted product. | Reject for now. |
-| Rewrite builder/runner in TypeScript | Removes the sidecar but reimplements `grapevne`/Snakemake semantics and module expansion; high regression risk. | Reject; keep Python core behind a service boundary. |
+| Rewrite builder/runner in TypeScript | Removes the Python app footprint and PyInstaller; reimplements graph/serialisation logic with golden tests. | **Chosen** (ADR-0007); port incrementally with parity fixtures. |
 | GitHub repositories as module source | Simple, already supported, matches `vneyard`; no package registry required. | **Keep**; add optional index/cache, not a hard dependency. |
 | OCI/conda-pack module registry | Better provenance/versioning but adds infrastructure and publishing workflow. | Optional later; lockfile works with GitHub first. |
 | Local-only execution | Matches current product; HPC/cloud execution would need profiles, credentials, remote FS. | Keep local; add Snakemake profile support as an extension, not a rewrite. |
 | SQLite for cache/history | Useful for module cache and run dashboard; not a source-of-truth for user projects. | **Adopt selectively** in Phase 3–5. |
-| Replace PyInstaller/Miniforge with `uv`/`pixi` | Could simplify builds and pin runtimes, but packaging is orthogonal to the contract work. | Evaluate after Phase 3. |
+| Execution runtime: Miniforge vs `pixi`/micromamba | Python is now only needed for Snakemake/conda; choose the smallest reproducible runtime. | Evaluate during Phase D; Miniforge remains interim. |
 
 ### D9 — Ownership of the semantic contract
 
@@ -444,6 +466,8 @@ is **dormant and versioned independently**. The migration should therefore:
 - keep an optional adapter so a **refreshed** `grapevne` can be adopted if it
   provides value;
 - avoid importing private `grapevne` internals;
+- **remove `grapevne` from the application code entirely** (ADR-0006/0007);
+  only legacy generated workflows may include the helper;
 - document the final policy (vendor, replace or adapter) in `AGENTS.md`.
 
 If `grapevne` is revived with a new API, treat it as a new optional integration,
@@ -471,16 +495,17 @@ policy recorded; no ambiguity about what is legacy.
 
 ### Phase 1 — Contract and module repository v2 (one-way import)
 
-1. Stand up the `core/` and `schema/` packages and specify JSON Schema v2 with
-   `schema_version`, `$schema`, ports/optionality, UI hints and
+1. Stand up the TypeScript `core/` package and `schema/` and specify JSON Schema
+   v2 with `schema_version`, `$schema`, ports/optionality, UI hints and
    module/repository metadata; make it the local replacement for the used
    `grapevne.defs` surface.
 2. Specify the v2 module repository layout (`grapevne.repo.yaml` + `module.yaml`
    + config/schema separation).
 3. Add a **one-way v1 converter** for old modules, scenes and repository
    layouts; it is best-effort and not a runtime path.
-4. Generate TypeScript/Python types or validate with a shared schema; add
-   golden tests for v1 conversion and v2 output.
+4. Generate TypeScript types and validate with the shared schema; add golden
+   tests for v1 conversion and v2 output. Any Python reference validators are
+   non-shipped.
 5. Make the module wizard, builder and new modules emit v2 by default; convert
    the `vneyard` fixtures or replace them.
 6. Remove the runtime `grapevne` install and add `schema_version` to scenes and
@@ -495,11 +520,14 @@ strings, numbers, booleans, enums and files; generated workflows perform no
 runtime package installation; at least one redesigned v2 module repository
 works end-to-end.
 
-### Phase 2 — Execution adapter (Snakemake v9 target, v8 fallback)
+### Phase 2 — Execution adapter (Snakemake CLI, v9 target/v8 fallback)
 
-1. Introduce `ExecutionAdapter` around the current Snakemake calls.
-2. Move private-API workarounds into a version-specific module.
-3. Pin Snakemake and storage plugins as a set; add a capability probe.
+1. Introduce a TypeScript `ExecutionAdapter` that spawns `snakemake` with argv
+   arrays (`shell: false`).
+2. Remove the Python Snakemake imports/private-API workarounds; version
+   differences are handled by CLI capabilities.
+3. Pin Snakemake and storage plugins as a set in the execution runtime; add a
+   `snakemake --version` capability probe.
 4. Add a **v9 CI lane** running build/lint/DAG/run, container tests and the
    multi-OS post-build suite; v8 runs the same suite as the fallback.
 5. Surface adapter/version in logs and build metadata.
@@ -510,30 +538,28 @@ works end-to-end.
 for the transition. v7 is unsupported. Rollback: force the v8 adapter.
 
 **Exit (Gate B):** v9 adapter passes the same E2E suite on all supported OSes;
-plugin conflicts are eliminated by a single lockfile; no private API is called
-outside the adapter. If the gate is not met, the fallback path is explicitly
-released and documented.
+plugin conflicts are eliminated by a single lockfile; no Snakemake import or
+private API exists in application code. If the gate is not met, the fallback
+path is explicitly released and documented.
 
-### Phase 3 — Headless core, CLI and long-lived service (protocol v2)
+### Phase 3 — Node core, CLI and UI integration
 
-1. Complete the headless core library/CLI started in Phase 1: load/validate
-   modules, build/validate workflows, run/status, convert legacy artifacts.
-2. Add a daemon mode to the sidecar (JSON-RPC over stdio), keeping the one-shot
-   `ProcessQuery` path.
-3. Define a versioned request/response schema and error model; validate in
-   Electron.
-4. Implement cancellation/timeouts, batch calls and event notifications.
-5. Route one domain at a time (display → runner → builder → newmodule) to the
-   daemon; compare outputs with the one-shot path.
-6. Add a feature flag and a fallback on handshake failure; make the CLI a
-   first-class test client.
+1. Complete the TypeScript core: load/validate modules, build/validate
+   workflows, run/status, convert legacy artifacts.
+2. Expose a typed API to the renderer; keep an optional CLI (`gvne`) for CI and
+   debugging. No Python daemon, PyInstaller or JSON sidecar.
+3. Replace `builderAPI`/`runnerAPI` handlers in Electron with core calls.
+4. Move Git/filesystem operations to Node; remove GitPython.
+5. Implement cancellation/timeouts and run events around the Snakemake CLI.
+6. Route one domain at a time (display → builder → runner → settings) and
+   compare outputs with the legacy path.
 
-**Compatibility:** old channels keep working; both paths share the same Python
-functions. The CLI is additive. Rollback: flag off → one-shot.
+**Compatibility:** legacy handlers remain until the TS core parity tests pass.
+Rollback: switch the feature flag back to the legacy path.
 
-**Exit (Gate C):** daemon and one-shot produce identical results for golden
-fixtures; startup latency improves; cancellation works; no stray processes; the
-core can build/validate a workflow in CI without Electron.
+**Exit (Gate C):** the TS core builds/validates a workflow in CI without
+Electron; UI handlers use the core; no Python application process is spawned;
+cancellation works; no stray processes.
 
 ### Phase 4 — Module identity, lockfile and cache
 
@@ -634,19 +660,18 @@ after review. There is no indefinite dual-writer guarantee.
   both indefinitely.
 - Record the tool version and lockfile path in the scene.
 
-### 6.3 Protocol versioning
+### 6.3 Core/UI API versioning
 
 ```jsonc
-// handshake
-{ "jsonrpc": "2.0", "id": 1, "method": "initialize",
-  "params": { "client": "electron/0.5.0", "protocol": 2 } }
+// handshake (in-process API or optional worker)
+{ "protocol": 2, "client": "ui/0.5.0" }
 // response
-{ "jsonrpc": "2.0", "id": 1,
-  "result": { "protocol": 2, "sidecar": "0.5.0", "capabilities": ["schema-v2", "cancel"] } }
+{ "protocol": 2, "core": "0.5.0", "capabilities": ["schema-v2", "cancel"] }
 ```
 
-If negotiation fails, Electron falls back to one-shot queries and shows a
-non-blocking warning. Protocol v1 stays available for one release cycle.
+If the UI and core versions are incompatible, the app shows a clear error and
+falls back to read-only/legacy paths where possible. There is no Python sidecar
+handshake; the core runs in the Electron main process or a Node worker.
 
 ### 6.4 Lockfile sketch
 
@@ -706,8 +731,8 @@ version throughout the migration:
 | --- | --- |
 | 0 | Golden Snakefile/config fixtures; current unit suites; baseline E2E. |
 | 1 | v1/v2 round-trip; schema validation; UI form generation; module-repo fixtures; generated output comparison. |
-| 2 | Adapter contract tests; v9 default/v8 fallback matrix; plugin lock resolution; container E2E; private-API guard. |
-| 3 | Protocol schema tests; daemon/one-shot parity; cancellation/timeout; process-leak checks. |
+| 2 | Adapter contract tests; v9 default/v8 fallback matrix; plugin lock resolution; container E2E; no Snakemake import guard. |
+| 3 | Core TS/legacy parity; API schema tests; cancellation/timeout; process-leak checks; no Python process spawned. |
 | 4 | Lockfile determinism; clean-machine rebuild; update/diff flow; scene migration. |
 | 5 | Dashboard event tests; file-browser access control; foreign-WMS handover; parameter UI. |
 
@@ -720,11 +745,11 @@ env-less module.
 | Risk | Mitigation |
 | --- | --- |
 | Schema v2 breaks existing modules | One-way importer, fixture matrix, legacy tag; do not maintain a second live writer. |
-| Snakemake 9 changes private APIs | Adapter boundary, pin together, non-blocking CI lane, keep v8 default. |
+| Snakemake 9 changes CLI output/behaviour | Adapter boundary, pin together, non-blocking CI lane, keep v8 fallback. |
 | `grapevne` stays dormant or is revived with a different API | Own the contract locally; vendor the minimal API; keep an optional adapter; remove runtime install. |
-| Product direction changes (adjacent product/UI pivot) | Core-first layout keeps the build/validation engine reusable; UI is a client. |
-| Upstream `main` advances while origin performs the reset | Medium | Medium | Keep upstream read-only and sync at cutover; do not merge partial work; keep the cutover branch rebased. |
-| Daemon lifecycle/leaks/orphans | Supervisor with health check, timeouts, kill-on-exit, fallback to one-shot. |
+| Product direction changes (adjacent product/UI pivot) | Node-first core keeps the build/validation engine reusable; UI is a client. |
+| Upstream `main` advances while origin performs the reset | Keep upstream read-only and sync at cutover; do not merge partial work; keep the cutover branch rebased. |
+| Snakemake process leaks/orphans | Spawn with a supervisor, timeouts, kill-on-exit, cancellation; test process cleanup. |
 | Lockfile makes the UI rigid | Allow “re-resolve” and explicit update; show drift; never silently upgrade. |
 | Scope creep toward a server product | Keep local-only; document non-goals; gate Phase 5. |
 | Migration stalls | Each phase shippable; Gates A–D are release criteria, not prerequisites for all work. |
@@ -751,33 +776,38 @@ env-less module.
 
 ## 10. Recommended next steps
 
-The direction is approved (core-first, v2 only, module repos redesignable,
+The direction is approved (Node-first core, v2 only, module repos redesignable,
 0.5.0 pre-release, v9 target/v8 fallback). RFC status:
 
 1. Support policy recorded in `AGENTS.md`/TD-071 (done; §2.1).
 2. `grapevne` inventory/vendor design tracked by TD-070.
-3. RFC-0001 (contract v2) — **accepted**; schemas and core model skeleton landed.
-4. RFC-0002 (module repository v2) — **accepted**; local discovery skeleton
-   landed.
-5. RFC-0003 (core/CLI/service) — **accepted**; CLI/validation skeleton landed;
-   build/run/lock/migrate remain next-phase.
-6. Add golden output fixtures and complete the build/execution adapter.
-7. Continue Phase 1 with small PRs.
+3. RFC-0001 (contract v2) — **accepted**; schemas and core validation landed.
+4. RFC-0002 (module repository v2) — **accepted**; local discovery landed.
+5. RFC-0003 (Python core/CLI/service) — **superseded** by RFC-0004.
+6. RFC-0004 (Node core + Snakemake CLI) — **accepted**; porting starts next.
+7. Port the builder/model to TypeScript against golden fixtures.
+8. Replace GitPython with Node Git and remove `pyrunner`/PyInstaller.
+9. Implement the Snakemake CLI adapter and v9/v8 parity gate.
 
-**Do not start with:** Electron/React upgrades, a TypeScript rewrite of the
-builder, an unadapted Snakemake v9 switch, or a database-backed dashboard. Those
-are downstream of the contract/service/execution seams.
+The Python `core/` skeleton is a temporary reference implementation only; do not
+grow it further.
+
+**Do not start with:** Electron/React upgrades, an unadapted Snakemake v9
+switch, or a database-backed dashboard. Those are downstream of the core/
+execution seams.
 
 ## 11. Exit criteria for the overall migration
 
 - One versioned module/scene/repository contract (v2) is enforced and documented;
   v1 is import-only.
-- `grapevne` is vendored, replaced or optional; generated workflows do not
+- `grapevne` is not imported by application code; generated workflows do not
   install packages at runtime.
 - Snakemake v9 is the default after the parity gate; v8 remains a documented
   fallback for the transition; v7 is unsupported and plugins are pinned as a set.
-- The core can be used headlessly (library/CLI) and the UI talks to a long-lived
-  service through a typed, versioned protocol with cancellation and events.
+- The application core is TypeScript/Node and can be used headlessly; the UI is
+  one client with cancellation and events.
+- Python is limited to the Snakemake/conda execution runtime; no PyInstaller or
+  Python application sidecar is shipped.
 - Rebuilding a project on another machine reproduces the same module graph via a
   lockfile and a v2 repository manifest.
 - Remote modules have explicit provenance and a consent/security story.

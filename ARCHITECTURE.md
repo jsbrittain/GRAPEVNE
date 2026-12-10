@@ -32,8 +32,10 @@ service. Everything runs locally; GitHub is used only for module distribution.
 - The maintainer reports **no active user base**. Compatibility is a product
   choice; a 1.0-style reset is viable. Existing modules and scenes get a
   best-effort one-way import path, not indefinite dual support.
-- **Chosen direction: core-first reset.** Extract a headless schema/build/
-  validate/run core and CLI; the Electron/React app becomes one client.
+- **Chosen direction: Node-first core reset.** The application core (schema,
+  build, validate, repo, Git) moves to TypeScript/Node; the Electron/React app
+  becomes one client. Python is limited to the Snakemake/conda execution runtime
+  and invoked via the CLI; PyInstaller/pyrunner is removed (ADR-0007).
 - **Schema/scene v2 is the only supported format.** Module repositories may be
   redesigned for v2; the old `workflows/<org>/<type>/<module>` layout is not a
   permanent contract.
@@ -43,7 +45,7 @@ service. Everything runs locally; GitHub is used only for module distribution.
   Recent work is expected to refresh it, but the architecture must not depend on
   upstream releases. The recommended hedge is to own the schema and keep
   `grapevne` behind an adapter/vendored compatibility layer.
-- The core-first layout keeps the platform open to a **new or adjacent
+- The Node-first layout keeps the platform open to a **new or adjacent
   direction** (CLI, CI, notebook, other UI shell) without committing to one
   desktop shell.
 - **Development and testing run on `origin` (`jsbrittain/GRAPEVNE`).** Upstream
@@ -83,15 +85,16 @@ Key external contracts:
 | `electron-app` | `src/main.ts` | ~2.4k lines TS + Python sidecar | Electron window, IPC, module discovery, module generator, Git/HTTP bridging, process management. |
 | `builder` | `builder/builder/builder.py` | ~1.1k lines | Workflow model, namespace/port linking, config/Snakefile serialisation, local/remote module packaging. |
 | `runner` | `runner/runner/runner.py` | ~1.6k lines | Snakemake build/lint/DAG/run/tokenize, Git operations, output deletion. |
-| `core` | `core/src/grapevne_core/` | ~0.6k lines (skeleton) | v2 schema/model/repository validation and `gvne` CLI. |
+| `core` | `core/src/grapevne_core/` | ~0.6k lines (reference) | Temporary Python v2 schema/model/validation and `gvne` CLI; target is TypeScript/Node. |
 | `schema` | `schema/*.schema.json` | 4 schemas | v2 module, scene, repository and lockfile contracts. |
 | `pyrunner` (inside `electron-app`) | `src/pyrunner/__main__.py`, `pyrunner.py` | ~0.5k lines | JSON query dispatcher; PyInstaller target bundled into the app. |
 | `docs` | `docs/index.md` | ~85 files | Sphinx/MyST user guide and tutorials. |
 
 There is no shared Python package metadata file at the root, no Yarn workspace,
 and no root task runner. Each component is installed and tested independently.
-`core` is the new headless path; `builder`/`runner` remain the legacy path until
-the core reaches build/run parity.
+`core` is a temporary Python reference for the v2 contract; the target
+application core is TypeScript/Node. `builder`/`runner` remain the legacy path
+until the Node core and Snakemake CLI adapter reach parity.
 
 ## 4. Process and deployment model
 
@@ -424,32 +427,34 @@ Python type checking (`mypy` is present only as commented-out commands).
    downloads, no HTTP timeouts, private Snakemake API use.
 10. **Bug concentration in workflow alerts and group handling** (see
     `TECH_DEBT.md`): features that are untested and break generated output.
-11. **Legacy policy recorded but not implemented.** The core-first/v2-only
-    direction is decided (TD-071), but the code still assumes old formats and
-    the old module-repository layout until the migration lands.
+11. **Legacy policy recorded but not implemented.** The Node-first/v2-only
+    direction is decided (TD-071), but the code still assumes old formats, the
+    old module-repository layout and a Python application core until the
+    migration lands.
 
 ### Planned architectural direction
 
 The upstream issue backlog (#421 JSON Schema, #399 Snakemake 7/8/9, #388 module
 versioning, #111/#255 monitoring, #290 foreign WMS) cannot be addressed cleanly
 inside the current seams. The proposed response is: a versioned JSON Schema
-contract, a long-lived typed service boundary instead of one-shot sidecar
-queries, an execution adapter that isolates Snakemake versions, and a project
-lockfile for reproducible module revisions. The reset targets **Snakemake v9**
-with v8 as a temporary fallback; v7 is unsupported.
+contract, a **TypeScript/Node core** instead of the Python/PyInstaller sidecar,
+a Snakemake **CLI adapter**, and a project lockfile for reproducible module
+revisions. The reset targets **Snakemake v9** with v8 as a temporary fallback;
+v7 is unsupported.
 
 Because there is no active user base and `grapevne` is dormant, the migration
-**adopts a core-first reset**: extract a headless schema/build/validate/run core
-(library + CLI) and make the desktop UI one client. v2 is the only supported
-format, and module repositories may be redesigned for it. That keeps the option
-of an adjacent direction (CI/notebook/web) open and removes the dependency on a
-single unmaintained Python package. See [`MIGRATION_PATH.md`](MIGRATION_PATH.md)
+**adopts a Node-first core reset**: port the application core to TypeScript,
+make the desktop UI one client, and keep Python only as the Snakemake/conda
+execution runtime. v2 is the only supported format, and module repositories may
+be redesigned for it. That keeps the option of an adjacent direction
+(CI/notebook/web) open and removes the dependency on a single unmaintained
+Python package and on PyInstaller. See [`MIGRATION_PATH.md`](MIGRATION_PATH.md)
 for the target layout, compatibility rules and phased path.
 
-**Implementation status (2026-12-10):** the v2 JSON Schemas and the
-`core/` + `gvne` validation/CLI skeleton are in place; local repository
-discovery and schema/model validation are tested. Build/run/lock/migrate and the
-execution adapter remain next-phase.
+**Implementation status (2026-12-10):** the v2 JSON Schemas and a temporary
+Python `core/` reference (validation/CLI, 12 tests) are in place. The target is a
+TypeScript/Node core; porting, Git replacement, Snakemake CLI execution and
+PyInstaller removal are next. Build/run/lock/migrate remain next-phase.
 
 ## 11. Glossary
 

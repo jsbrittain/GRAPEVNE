@@ -1,8 +1,9 @@
 # ADR-0001 — Core-first reset
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0007
 - **Date:** 2026-12-10
 - **Supersedes:** none
+- **Superseded by:** [`0007-node-first-core-python-execution-runtime.md`](0007-node-first-core-python-execution-runtime.md)
 - **References:** [`../MIGRATION_PATH.md`](../MIGRATION_PATH.md),
   [`../rfc/0003-core-cli-service.md`](../rfc/0003-core-cli-service.md)
 

@@ -94,6 +94,7 @@
 | TD-069 | P2 | repo/PR hygiene | Open | 0 | Stale conflicting Node22win PR #19 |
 | TD-070 | P1 | dependency/runtime | Open | 0 | Dormant `grapevne` dependency and runtime `pip install` |
 | TD-071 | P2 | product/legacy | Decided | 0 | No declared support/deprecation policy for a no-user reset |
+| TD-072 | P1 | architecture/packaging | Open | 3 | Python application core and PyInstaller sidecar remain in the shipped app |
 
 ---
 
@@ -142,7 +143,7 @@
 | PRs #411–#433 (Dependabot/pre-commit) | **TD-068** | Unmerged dependency/security updates; several conflict; #412 has failing checks. |
 | jsbrittain#19 Node22win | **TD-069** | Conflicting and stale; much of the branch is already superseded by #416/macos15. Triage and close. |
 | `grapevne` PyPI (external, no repo issue) | **TD-070** | Treated as dormant; runtime `pip install` and `defs` imports are local risks. |
-| Maintainer direction / no active users | **TD-071** | **Decided:** core-first reset; v2 only; module repos may be redesigned; v1 import-only. |
+| Maintainer direction / no active users | **TD-071** | **Decided:** Node-first reset; v2 only; module repos may be redesigned; v1 import-only. |
 
 **Notable PR/CI observations**
 
@@ -1279,9 +1280,9 @@ upstream cannot be relied on for schema/API fixes. A future refresh of
 
 **Fix (direction approved):** own the minimal contract locally (vendor
 `defs`/helper or move to the schema-first core), remove runtime `pip install`,
-and keep an optional adapter for a revived `grapevne`. Pin/fork only if
-short-term compatibility is needed. Add a test that generated workflows do not
-install packages at runtime.
+and keep an optional adapter for a revived `grapevne`. The application no longer
+imports `grapevne`; only legacy generated workflows may use the helper. Add a
+test that generated workflows do not install packages at runtime.
 
 ### TD-071 — No declared support/deprecation policy for a no-user reset
 
@@ -1289,8 +1290,8 @@ install packages at runtime.
 
 **Decision (2026-12-10):**
 
-- **Core-first reset:** extract a headless schema/build/validate/run core and
-  CLI; the desktop UI becomes one client.
+- **Node-first reset:** move the application core to TypeScript/Node and make
+  the desktop UI one client; Python remains only for Snakemake execution.
 - **v2 only:** schema/scene/module-repository v2 is the only supported write
   format; v1 is import-only via a best-effort one-way converter.
 - **Module repositories may be redesigned** for v2; the old
@@ -1308,6 +1309,27 @@ install packages at runtime.
 [`adr/`](adr/README.md); RFC drafts are in [`rfc/`](rfc/README.md). Remove
 obsolete compatibility branches once the converter is tested and the RFCs are
 accepted.
+
+### TD-072 — Python application core and PyInstaller sidecar remain shipped
+
+**Status:** Open · **Evidence:** Inspection/decision · **Stage:** 3
+
+**Location:** `builder/`, `runner/`, `electron-app/src/pyrunner*`,
+`electron-app/build_deps.sh`, `core/` (Python reference).
+
+**Problem:** The app still ships a Python application core and a PyInstaller
+`pyrunner` sidecar. The sidecar is one-shot, stdout-based, imports Snakemake on
+every builder query, and drags in native/plugin packaging failures. Most
+application logic does not need Python.
+
+**Fix (ADR-0007):** port the model/build/validation/repository/Git logic to
+TypeScript/Node; replace `pyrunner` with direct core calls; spawn `snakemake`
+from the execution runtime; remove `builder`, `runner`, `pyrunner` and the Python
+`core/` from the shipped app after parity. Keep Python only for
+Snakemake/conda execution.
+
+**Tests:** golden output parity against the Python builder; no Python process or
+PyInstaller binary in the packaged app; Snakemake CLI adapter tests.
 
 ---
 

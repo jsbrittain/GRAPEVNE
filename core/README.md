@@ -1,8 +1,11 @@
-# grapevne-core
+# grapevne-core (temporary Python reference)
 
-Headless core for the GRAPEVNE reset. The core owns the v2 schema, module
-model, repository discovery and validation. Build/run adapters are added in
-later phases.
+Headless v2 reference implementation for the GRAPEVNE reset. This package owns
+the v2 schema loading, module model, repository discovery and validation. It is
+**not the target shipped core**: ADR-0007/RFC-0004 move the application core to
+TypeScript/Node, with Python limited to the Snakemake execution runtime. This
+package exists to validate the contract and provide parity fixtures for the
+TypeScript port; it will be removed from the shipped app after parity.
 
 ```bash
 uv sync

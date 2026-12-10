@@ -19,6 +19,8 @@ is a pre-release, not a 1.0 commitment.
   until the reset has been validated.
 - **Snakemake v9 is the target; v8 is a temporary fallback; v7 is unsupported.**
 - Put all version-specific behaviour behind an `ExecutionAdapter`.
+- The adapter invokes the `snakemake` CLI from the execution runtime; it does
+  not import Snakemake into application code (ADR-0007).
 - Pin Snakemake and storage plugins as a set.
 - v9 becomes default **only after the parity gate**:
   build/lint/DAG/list/run/delete-output, groups/hierarchy, config-path variants,
