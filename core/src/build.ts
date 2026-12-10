@@ -37,7 +37,7 @@ function slug(name: string): string {
   return /^[0-9]/.test(value) ? `m_${value}` : value;
 }
 
-function moduleForNode(node: SceneNode, repo: Repository): ModuleMeta {
+export function moduleForNode(node: SceneNode, repo: Repository): ModuleMeta {
   if (node.source.type !== "local") {
     throw new UnsupportedFeature(
       `Node ${node.id}: only local sources are supported by the build skeleton`,
@@ -100,7 +100,7 @@ function readYamlObject(path: string): Record<string, unknown> {
   return parsed;
 }
 
-function readValues(module: ModuleMeta, node: SceneNode, scene: Scene): Record<string, unknown> {
+export function readValues(module: ModuleMeta, node: SceneNode, scene: Scene): Record<string, unknown> {
   const moduleDir = moduleDirectory(module);
   const values: Record<string, unknown> = {};
   if (module.paramsDefaults) {
