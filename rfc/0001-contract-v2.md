@@ -1,6 +1,6 @@
 # RFC-0001 — Contract v2
 
-- **Status:** Draft (for review)
+- **Status:** Accepted (2026-12-10)
 - **Date:** 2026-12-10
 - **Decision record:** [`../MIGRATION_PATH.md`](../MIGRATION_PATH.md) §0
 - **Related:** [`0002-module-repository-v2.md`](0002-module-repository-v2.md),

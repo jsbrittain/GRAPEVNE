@@ -36,6 +36,9 @@ The core-first redesign is being developed and tested on the
 `kraemer-lab/GRAPEVNE` remains read-only until the complete reset is accepted;
 see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
 
+The initial headless core skeleton (`schema/`, `core/`, `gvne` validation CLI)
+is available; see [core/README.md](core/README.md).
+
 ## Have a question?
 
 Check out our [Q&A Board](https://github.com/kraemer-lab/GRAPEVNE/discussions/categories/q-a), it may have already been asked and answered! If not, feel free to ask!

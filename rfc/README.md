@@ -5,9 +5,9 @@ they reach `Accepted`; implementation follows only after acceptance.
 
 | RFC | Title | Status | Scope |
 | --- | --- | --- | --- |
-| [0001](0001-contract-v2.md) | Contract v2 | Draft | JSON Schema, module/scene/lock contracts, v1 conversion |
-| [0002](0002-module-repository-v2.md) | Module Repository v2 | Draft | Repository manifest, module layout, discovery, migration |
-| [0003](0003-core-cli-service.md) | Core, CLI and Service | Draft | Headless core, CLI, JSON-RPC service, Snakemake adapter |
+| [0001](0001-contract-v2.md) | Contract v2 | Accepted | JSON Schema, module/scene/lock contracts, v1 conversion |
+| [0002](0002-module-repository-v2.md) | Module Repository v2 | Accepted | Repository manifest, module layout, discovery, migration |
+| [0003](0003-core-cli-service.md) | Core, CLI and Service | Accepted | Headless core, CLI, JSON-RPC service, Snakemake adapter |
 
 Related records:
 

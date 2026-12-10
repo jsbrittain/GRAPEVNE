@@ -102,10 +102,10 @@ migration may vendor/replace `grapevne` and redesign repositories for v2.
   blockers (TD-051–TD-054).
 - [ ] **S0.13** Add golden-output fixtures for the current builder (flat,
   multi-port, hierarchical, remote, alerts) before any schema work.
-- [ ] **S0.14** Review the detailed `MIGRATION_PATH.md` proposals and the
-  [`rfc/`](rfc/README.md) drafts (schema, module repo, core/CLI, execution
-  adapter, lockfile); the core-first/v2 decisions are accepted in
-  [`adr/`](adr/README.md). Do this before starting Phase 1.
+- [x] **S0.14** Review/accept the detailed `MIGRATION_PATH.md` proposals and
+  the [`rfc/`](rfc/README.md) drafts (schema, module repo, core/CLI, execution
+  adapter, lockfile); recorded as accepted in the RFCs and
+  [`adr/`](adr/README.md).
 - [x] **S0.15** Decide the reset strategy and support matrix (`TD-071`):
   **core-first reset; v2 only; module repositories may be redesigned; v1
   import-only; 0.5.0 pre-release; Snakemake v9 target/v8 fallback.**

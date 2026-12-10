@@ -17,6 +17,8 @@ on:
 jobs:
   docs:
     uses: ./.github/workflows/docs.yml
+  core:
+    uses: ./.github/workflows/core.yml
   nodemapper:
     uses: ./.github/workflows/nodemapper.yml
   electron-app:

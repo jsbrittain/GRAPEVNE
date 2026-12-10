@@ -20,15 +20,17 @@ GRAPEVNE (**Gr**aphical **A**nalytical **P**ipelin**e** De*v*elopme*n*t
 Users drag modules onto a canvas, connect output/input namespaces, and export a
 runnable workflow (or a new composite module) as a zip archive.
 
-The application is split across four independent packages that are **not**
-managed by a root workspace:
+The repository currently contains the legacy application and the new headless
+core. It is **not** managed by a root workspace.
 
 | Path | Language | Role |
 | --- | --- | --- |
 | `nodemapper/` | TypeScript / React 19 / Redux Toolkit / React Flow | The renderer UI (builder canvas, settings, module editor, terminal). |
 | `electron-app/` | TypeScript / Electron 37 | Desktop shell, IPC handlers, GitHub/local module discovery, new-module generator, Python sidecar launcher. |
-| `builder/` | Python 3.12+ | Converts the UI's module graph into a Snakemake workflow (`Snakefile` + `config.yaml`) and packages modules. |
-| `runner/` | Python 3.12+ | Invokes Snakemake, produces DAGs/tokens, lints and launches workflows; Git operations. |
+| `builder/` | Python 3.12+ | Legacy converter from the UI's module graph into a Snakemake workflow and packaged modules. |
+| `runner/` | Python 3.12+ | Legacy Snakemake invocation/DAG/lint/run wrapper and Git operations. |
+| `core/` | Python 3.12+ | New headless core: v2 schema/model/repository validation and `gvne` CLI. |
+| `schema/` | JSON Schema | v2 contract sources for modules, scenes, repositories and lockfiles. |
 | `docs/` | Markdown / Sphinx | User and developer documentation, published on Read the Docs. |
 
 Runtime dependencies that are **not** in this repository:
@@ -95,11 +97,16 @@ is a headless, schema-first core with `grapevne` behind an optional adapter; see
 ├── run.sh                    # launch packaged app via electron-app/run.sh
 ├── builder/                  # Python package + pytest suite
 │   └── builder/builder.py    # core workflow model/serializer (~1,040 lines)
-├── runner/                   # Python package + pytest suite
+├── runner/                   # legacy Python package + pytest suite
 │   └── runner/
 │       ├── snakemake_runner/snakefile.py  # Snakemake wrapper (~671 lines)
 │       ├── github/github.py               # GitPython wrapper (~466 lines)
 │       └── TokenizeFile.py                # Snakefile tokenizer
+├── core/                     # new headless core package + tests
+│   └── src/grapevne_core/    # schema/model/repositories/cli
+├── schema/                   # v2 JSON Schema sources
+├── adr/                      # accepted architecture decisions
+├── rfc/                      # accepted design proposals
 ├── electron-app/
 │   ├── src/main.ts           # Electron main process / IPC registration
 │   ├── src/handles.ts        # IPC handler implementations
@@ -199,6 +206,7 @@ cd electron-app && yarn start     # Electron connects to :5001
 # Python components (from each component directory)
 cd builder && ./run_tests.sh      # uv sync, install, ruff, pytest
 cd runner  && ./run_tests.sh      # same; installs ../builder editable
+cd core    && ./run_tests.sh      # v2 schema/model/repository/CLI tests
 
 # TypeScript components (from each component directory)
 cd nodemapper   && yarn lint && yarn test && yarn build
@@ -216,6 +224,8 @@ cd electron-app && ./run_postbuild_tests.sh
 | `builder`: `ruff check builder` | passed |
 | `runner`: `pytest` | 33 passed, 1 skipped |
 | `runner`: `ruff check runner` | passed |
+| `core`: `pytest` | 12 passed |
+| `core`: `ruff check` / `ruff format --check` | passed |
 | `nodemapper`: `yarn lint` | 0 errors, 41 warnings |
 | `nodemapper`: `yarn test` | 3 passed (2 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
@@ -245,7 +255,9 @@ Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 
 | Change | Start here |
 | --- | --- |
-| Workflow graph → Snakefile/config semantics | `builder/builder/builder.py` (`Model`, `Module`) |
+| v2 contract/schema | `schema/`, `core/src/grapevne_core/model.py` |
+| Headless build/validate/CLI | `core/src/grapevne_core/` |
+| Legacy workflow graph → Snakefile/config | `builder/builder/builder.py` (`Model`, `Module`) |
 | Ports/namespaces/link resolution | `builder/builder/builder.py`, external `grapevne.defs` |
 | Remote module download/packaging | `builder/builder/builder.py` (`PackageModule_*`) |
 | Snakemake invocation / DAG / lint / tokenize | `runner/runner/snakemake_runner/snakefile.py` |
