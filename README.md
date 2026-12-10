@@ -37,8 +37,8 @@ The Node-first redesign is being developed and tested on the
 see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
 
 - `schema/` contains the v2 contract.
-- `core/` currently contains a **temporary Python reference** for validation and
-  CLI parity; the target application core is TypeScript/Node.
+- `core/` is the initial TypeScript/Node core (schema/model/repository
+  validation); build/Git/execution are next-phase.
 - Python will be kept only as the Snakemake/conda execution runtime; PyInstaller
   and the Python application sidecar are being removed (ADR-0007).
 

@@ -1,0 +1,22 @@
+{
+  "name": "grapevne-core",
+  "version": "0.5.0-dev.0",
+  "private": true,
+  "type": "module",
+  "description": "Node/TypeScript core for GRAPEVNE workflows",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "check": "yarn typecheck && yarn test"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.13",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "yarn@4.3.1"
+}

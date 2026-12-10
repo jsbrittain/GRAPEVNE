@@ -17,6 +17,3 @@ repos:
     rev: v3.15.0
     hooks:
       - id: reorder-python-imports
-        # core/ uses Ruff's isort rules and ruff-format; keep the hooks from
-        # fighting over blank-line placement.
-        exclude: ^core/

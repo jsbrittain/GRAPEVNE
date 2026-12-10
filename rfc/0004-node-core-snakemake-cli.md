@@ -49,11 +49,10 @@ schema/                        # canonical v2 JSON Schemas
 apps/desktop/                  # Electron main/preload (target rename of electron-app)
 apps/ui/                       # React UI (target rename of nodemapper)
 runtime/                       # provisioning scripts for Miniforge/Snakemake
-reference/python-core/         # temporary Python reference (not shipped)
 ```
 
-Names are provisional. The current `core/` Python package is a reference for
-porting and is removed from the app after parity.
+Names are provisional. The initial TypeScript core is in place; the legacy
+Python `builder`/`runner` remain until port parity.
 
 ## 5. Core responsibilities
 
@@ -121,7 +120,7 @@ modules; the v2 format should remove the `grapevne` helper and runtime install.
    golden fixtures from the Python `builder`.
 2. Create the `core/` TypeScript package with schema loading/validation.
 3. Port the Python `core/` validation tests to TS.
-4. Keep the Python core as reference only; do not ship it.
+4. Keep the application core in TypeScript; do not add Python app logic.
 
 ### Phase B — Port build/model
 

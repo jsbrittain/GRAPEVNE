@@ -1,29 +1,22 @@
-# grapevne-core (temporary Python reference)
+# grapevne-core (TypeScript)
 
-Headless v2 reference implementation for the GRAPEVNE reset. This package owns
-the v2 schema loading, module model, repository discovery and validation. It is
-**not the target shipped core**: ADR-0007/RFC-0004 move the application core to
-TypeScript/Node, with Python limited to the Snakemake execution runtime. This
-package exists to validate the contract and provide parity fixtures for the
-TypeScript port; it will be removed from the shipped app after parity.
+Node/TypeScript application core for the GRAPEVNE reset. This package owns the
+v2 schema, module/scene/repository models and validation. It replaces the
+temporary Python reference; Python remains only as the Snakemake/conda execution
+runtime.
 
 ```bash
-uv sync
-uv run gvne version
-uv run gvne validate tests/fixtures/repo-v2
-uv run gvne modules list tests/fixtures/repo-v2 --json
-uv run pytest
+yarn install
+yarn typecheck
+yarn test
 ```
 
 Current skeleton scope:
 
-- v2 JSON Schemas (`../schema/`)
+- v2 JSON Schema loading/validation (`../schema/`)
 - `module.yaml`, `grapevne.repo.yaml` and scene validation
 - local repository discovery
-- CLI: `version`, `validate`, `modules list`, `modules get`
+- fixtures for the v2 repository and scene
 
-`build`, `run`, `lock` and `migrate` are reserved for the next phase and
-currently return a clear unsupported-feature error.
-
-Schemas are loaded from `../schema/` in a source checkout. Packaging of the
-schema files is a follow-up item in RFC-0003.
+Build/serialisation, Git, lockfiles, the Snakemake CLI adapter and the v1
+converter are next-phase.
