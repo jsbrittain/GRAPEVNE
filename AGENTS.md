@@ -52,8 +52,9 @@ Runtime dependencies that are **not** in this repository:
   unsupported**. v9 becomes the default only after the parity gate passes.
 - `conda`/`mamba` (Miniforge) is bundled into releases and is required for
   `--use-conda` workflow runs.
-- GitHub's raw-content and REST APIs, plus the default module repository
-  [`kraemer-lab/vneyard`](https://github.com/kraemer-lab/vneyard).
+- GitHub's raw-content and REST APIs, plus the default v2 module repository
+  [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules).
+  The legacy `kraemer-lab/vneyard` repository remains a v1 fallback.
 
 ### Upstream and backlog status (2026-12-10)
 
@@ -156,6 +157,11 @@ is a headless, schema-first core with `grapevne` behind an optional adapter; see
                               Snakemake (v9 target; v8 fallback) + conda/mamba + shell
 ```
 
+**Dual path during the reset.** Local and remote v2 repositories use the
+TypeScript `core/` for discovery, build, remote fetch/cache and scene handling;
+v2 build-and-run uses the Snakemake CLI adapter. Legacy v1 remote repositories
+still use the Python sidecar/builder/runner until removal.
+
 **Query protocol.** The renderer invokes an IPC channel. Most handlers call
 `ProcessQuery`, which spawns the `pyrunner` executable with a single JSON
 argument and reads a JSON response from stdout:
@@ -235,13 +241,13 @@ cd electron-app && ./run_postbuild_tests.sh
 | `runner`: `pytest` | 33 passed, 1 skipped |
 | `runner`: `ruff check runner` | passed |
 | `core`: `yarn typecheck` | passed |
-| `core`: `yarn test` | 21 passed |
+| `core`: `yarn test` | 22 passed |
 | `nodemapper`: `yarn lint` | 0 errors, 41 warnings |
 | `nodemapper`: `yarn test` | 4 passed (3 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
 | `nodemapper`: `tsc --noEmit` | **fails** on `node_modules` typings (no `skipLibCheck`) |
 | `nodemapper`: `yarn madge` | **no-op**: “Processed 0 files” |
-| `electron-app`: `yarn test` | 11 passed |
+| `electron-app`: `yarn test` | 12 passed |
 | `electron-app`: `yarn build` | passed |
 | `electron-app`: `yarn lint` | **no-op**: every file is ignored by the config |
 | `electron-app`: post-build E2E | not run in this review (needs packaged app + chromedriver) |
@@ -424,10 +430,13 @@ upstream later.
 
 ## 10. Useful facts
 
-- Default module repository: `kraemer-lab/vneyard` (set in
-  `nodemapper/src/redux/reducers/settings.ts`). It is a candidate for migration
-  to the v2 repository layout, or replacement.
+- Default module repository: `jsbrittain/grapevne-modules` (set in
+  `nodemapper/src/redux/reducers/settings.ts`). It uses the v2 repository layout;
+  `kraemer-lab/vneyard` is the legacy v1 fallback.
 - Default Snakemake args: `--cores 1 --use-conda` (same file).
+- Remote v2 modules are cached under `~/.cache/grapevne/repos` (override with
+  `GRAPEVNE_CACHE_DIR`); branch/tag refs resolve to a commit before download.
+  Set `GRAPEVNE_GITHUB_TOKEN` for higher GitHub API limits.
 - User settings are persisted with `electron-store` under the key `config`
   (`electron-app/src/handles.ts`).
 - Logs are written to `~/.GRAPEVNE.log` (builder) and `~/GRAPEVNE.log`

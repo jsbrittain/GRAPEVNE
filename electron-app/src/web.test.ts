@@ -1,6 +1,12 @@
+import axios from 'axios';
 import path from 'path';
 
-import { BackwardsCompatibility, GetLocalModules, ParseDocstring } from './web';
+import {
+  BackwardsCompatibility,
+  GetLocalModules,
+  GetRemoteModulesGithubV2,
+  ParseDocstring,
+} from './web';
 
 // ParseDocstring
 
@@ -152,4 +158,62 @@ test('GetLocalModules_v2', () => {
     path: 'modules/Tutorial/copy_run',
   });
   expect(Array.isArray(copyRun.ports)).toBe(true);
+});
+
+
+test('GetRemoteModulesGithubV2', async () => {
+  const base = 'https://raw.githubusercontent.com/jsbrittain/grapevne-modules/main';
+  const responses: Record<string, string> = {
+    [`${base}/grapevne.repo.yaml`]: `schema_version: 2
+name: grapevne-modules
+title: GRAPEVNE v2 modules
+modules:
+  - path: modules/Tutorial/copy_run
+    version: 1.0.0
+`,
+    [`${base}/modules/Tutorial/copy_run/module.yaml`]: `schema_version: 2
+kind: module
+name: copy_run
+title: Copy run
+version: 1.0.0
+ports:
+  - ref: in
+    label: Input
+outputs:
+  - ref: out
+    namespace: out
+params:
+  defaults: config/config.yaml
+entrypoint: workflow/Snakefile
+`,
+    [`${base}/modules/Tutorial/copy_run/config/config.yaml`]: `input: results/in/data.csv
+output: results/out/data.csv
+`,
+  };
+  const spy = jest.spyOn(axios, 'get').mockImplementation((async (url: string) => {
+    if (!responses[url]) throw new Error(`unexpected URL: ${url}`);
+    return { data: responses[url] };
+  }) as never);
+
+  try {
+    const modules = await GetRemoteModulesGithubV2('jsbrittain/grapevne-modules');
+    expect(modules).toHaveLength(1);
+    expect(modules?.[0]).toMatchObject({
+      name: 'copy_run',
+      type: 'module',
+      source: {
+        type: 'github',
+        repo: 'jsbrittain/grapevne-modules',
+        path: 'modules/Tutorial/copy_run',
+      },
+      config: {
+        config: {
+          input: 'results/in/data.csv',
+          output: 'results/out/data.csv',
+        },
+      },
+    });
+  } finally {
+    spy.mockRestore();
+  }
 });

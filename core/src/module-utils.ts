@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 
 import { parse as parseYaml } from "yaml";
 
-import { SchemaValidationError, UnsupportedFeature } from "./errors.js";
+import { SchemaValidationError } from "./errors.js";
 import type { ModuleMeta, Repository, Scene, SceneNode } from "./model.js";
 import { moduleDirectory } from "./model.js";
 import { validateAgainstSchema } from "./schema.js";
@@ -13,11 +13,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function moduleForNode(node: SceneNode, repo: Repository): ModuleMeta {
-  if (node.source.type !== "local") {
-    throw new UnsupportedFeature(
-      `Node ${node.id}: only local sources are supported by the build skeleton`,
-    );
-  }
   const expected = resolve(repo.root, node.source.path);
   const module = repo.modules.find(
     (candidate) => resolve(moduleDirectory(candidate)) === expected,

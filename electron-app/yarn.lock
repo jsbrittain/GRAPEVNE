@@ -5946,11 +5946,12 @@ __metadata:
 
 "grapevne-core@file:../core::locator=GRAPEVNE%40workspace%3A.":
   version: 0.5.0-dev.0
-  resolution: "grapevne-core@file:../core#../core::hash=b4301f&locator=GRAPEVNE%40workspace%3A."
+  resolution: "grapevne-core@file:../core#../core::hash=3247dd&locator=GRAPEVNE%40workspace%3A."
   dependencies:
     ajv: "npm:^8.17.1"
+    jszip: "npm:^3.10.2"
     yaml: "npm:^2.8.1"
-  checksum: 10c0/598894ec1ff13b75ccc78c7c45631f94b31d46083502fa26ebeb70f3556f2f019cefca5daea4d08369560284c180701a65c6b1abafd99a8726429df11eb503c8
+  checksum: 10c0/c63090d72fb3679f055b0ebe6bd68577f7d656905fe9817c8f8334f4bfed5a66977c080ff2f83e8448ec99d4d5faaba24cde7bde8249443a3eae06050454e3b2
   languageName: node
   linkType: hard
 
@@ -7471,6 +7472,18 @@ __metadata:
     readable-stream: "npm:~2.3.6"
     setimmediate: "npm:^1.0.5"
   checksum: 10c0/58e01ec9c4960383fb8b38dd5f67b83ccc1ec215bf74c8a5b32f42b6e5fb79fada5176842a11409c4051b5b94275044851814a31076bf49e1be218d3ef57c863
+  languageName: node
+  linkType: hard
+
+"jszip@npm:^3.10.2":
+  version: 3.10.2
+  resolution: "jszip@npm:3.10.2"
+  dependencies:
+    lie: "npm:~3.3.0"
+    pako: "npm:~1.0.2"
+    readable-stream: "npm:~2.3.6"
+    setimmediate: "npm:^1.0.5"
+  checksum: 10c0/c51b1473062bb7ac81c0c76047d99a2b56a062f2427ac989e28b46b31ecab636a440f137d15ff6320a961b7e1048c802f0bed83a2e10ed0ba9c2cfd84e818bc6
   languageName: node
   linkType: hard
 

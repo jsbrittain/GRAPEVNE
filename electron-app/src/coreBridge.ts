@@ -60,13 +60,28 @@ export const RunV2Snakemake = async (
   return core.runSnakemake(args, { cwd, env: RuntimeEnv(env), onStdout, onStderr });
 };
 
+const RepositoryForScene = async (scene: SceneDocument, repoRoot: string) => {
+  const core = await import('grapevne-core');
+  const remote = (scene.nodes as Array<Record<string, unknown>>)
+    .map((node) => node.source as Record<string, unknown> | undefined)
+    .find((source) => source?.type === 'github');
+  if (remote) {
+    return core.fetchRemoteRepository(
+      String(remote.repo),
+      remote.ref as { kind: 'branch' | 'tag' | 'commit'; value: string },
+    );
+  }
+  return core.loadRepository(repoRoot);
+};
+
 export const BuildV2SceneTo = async (
   scene: SceneDocument,
   repoRoot: string,
   output: string,
 ): Promise<string> => {
   const core = await import('grapevne-core');
-  core.buildScene(scene as never, core.loadRepository(repoRoot), output);
+  const repository = await RepositoryForScene(scene, repoRoot);
+  core.buildScene(scene as never, repository, output);
   return output;
 };
 
@@ -76,7 +91,8 @@ export const BuildV2SceneZip = async (
 ): Promise<{ folder: string; zip: Buffer }> => {
   const core = await import('grapevne-core');
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gvne-build-'));
-  core.buildScene(scene as never, core.loadRepository(repoRoot), folder);
+  const repository = await RepositoryForScene(scene, repoRoot);
+  core.buildScene(scene as never, repository, folder);
   const zip = new JSZip();
   AddFolderToZip(zip, folder);
   return { folder, zip: await zip.generateAsync({ type: 'nodebuffer' }) };
