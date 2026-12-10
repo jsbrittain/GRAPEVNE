@@ -1,0 +1,19 @@
+configfile: "config/config.yaml"
+
+from gvne_helper import Gvne
+
+gvne = Gvne(config)
+
+rule all:
+    input:
+        gvne.output("out", "data.csv")
+
+rule touch:
+    output:
+        gvne.output("out", "data.csv")
+    log:
+        "logs/touch.log"
+    conda:
+        "envs/env.yaml"
+    shell:
+        "touch {output}"

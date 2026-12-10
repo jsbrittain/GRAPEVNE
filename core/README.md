@@ -10,10 +10,10 @@ yarn install
 yarn typecheck
 yarn test
 yarn gvne version
-yarn gvne validate fixtures/repo-v2
-yarn gvne modules list fixtures/repo-v2 --json
-yarn gvne build fixtures/scene-v2.json --repo fixtures/repo-v2 -o /tmp/build
-yarn gvne lock fixtures/scene-v2.json --repo fixtures/repo-v2 -o /tmp/grapevne.lock.json
+yarn gvne validate ../examples/v2-repo
+yarn gvne modules list ../examples/v2-repo --json
+yarn gvne build ../examples/v2-repo/scenes/flat.json --repo ../examples/v2-repo -o /tmp/build
+yarn gvne lock ../examples/v2-repo/scenes/flat.json --repo ../examples/v2-repo -o /tmp/grapevne.lock.json
 yarn gvne probe --json
 ```
 
@@ -29,9 +29,9 @@ Current skeleton scope:
 - Snakemake CLI adapter: probe, lint, DAG, targets, delete-output, run
 - `gvne` CLI: `version`, `validate`, `modules list/get`, `build`, `lock`,
   `probe`, `lint`, `dag`, `targets`, `delete`, `run`
-- fixtures for the v2 repository, scene and flat golden build
+- `../examples/v2-repo` reference modules/scenes/golden output
 
-Hierarchical expansion, v1 conversion and UI integration are next-phase.
+v1 conversion and UI integration are next-phase.
 
 The generated flat fixture workflow is manually verified with
 `snakemake --lint` (Snakemake 8.30.0); warnings are expected for the fixture's

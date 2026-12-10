@@ -12,8 +12,8 @@ import {
   loadScene,
 } from "../src/index.js";
 
-const FIXTURES = fileURLToPath(new URL("../fixtures/", import.meta.url));
-const REPO = join(FIXTURES, "repo-v2");
+const FIXTURES = fileURLToPath(new URL("../../examples/v2-repo/", import.meta.url));
+const REPO = FIXTURES;
 
 test("loads a v2 module", () => {
   const module = loadModule(join(REPO, "modules/Tutorial/copy_run"));
@@ -39,7 +39,7 @@ test("loads a v2 repository", () => {
 });
 
 test("loads a v2 scene", () => {
-  const scene = loadScene(join(FIXTURES, "scene-v2.json"));
+  const scene = loadScene(join(FIXTURES, "scenes/flat.json"));
   assert.equal(scene.nodes.length, 2);
   assert.equal(scene.edges.length, 1);
   assert.equal(scene.nodes[0]?.type, "source");

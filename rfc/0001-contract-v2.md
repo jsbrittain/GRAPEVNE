@@ -201,6 +201,41 @@ Supported initial widgets: `text`, `textarea`, `number`, `slider`, `boolean`,
 `select`, `file`, `folder`, `list`, `key-value`. Unknown widgets fall back to
 text/JSON editing.
 
+### 6.2 Runtime boundary helper
+
+The build injects a reserved `gvne` block into each module's runtime config:
+
+```yaml
+gvne:
+  inputs:
+    in: touch
+  outputs:
+    out: copy_run
+  namespace: copy_run
+```
+
+Module authors use a tiny, dependency-free helper (`runtime/gvne_helper.py`)
+copied into the generated workflow:
+
+```python
+configfile: "config/config.yaml"
+from gvne_helper import Gvne
+gvne = Gvne(config)
+
+rule copy:
+    input: gvne.input("in", "data.csv")
+    output: gvne.output("out", "data.csv")
+    params: threshold = gvne.param("threshold", 0.5)
+```
+
+Rules:
+
+- No `grapevne` import or runtime `pip install`.
+- `gvne.input` returns `None` for an unconnected optional port.
+- `gvne.output` maps the module output ref to its generated namespace.
+- `gvne.param` reads top-level config values; defaults are optional.
+- Standalone runs fall back to `results/<port>/...` and `results/<output>/...`.
+
 ## 7. Scene v2
 
 ```json

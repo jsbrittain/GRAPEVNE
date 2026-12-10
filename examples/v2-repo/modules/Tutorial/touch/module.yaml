@@ -12,3 +12,4 @@ outputs:
 params:
   defaults: config/config.yaml
 entrypoint: workflow/Snakefile
+environment: workflow/envs/env.yaml

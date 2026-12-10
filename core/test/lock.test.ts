@@ -7,15 +7,15 @@ import test from "node:test";
 
 import { loadRepository, loadScene, validateDocument, writeLockfile } from "../src/index.js";
 
-const FIXTURES = fileURLToPath(new URL("../fixtures/", import.meta.url));
+const FIXTURES = fileURLToPath(new URL("../../examples/v2-repo/", import.meta.url));
 
 test("writes a valid local lockfile", () => {
   const output = mkdtempSync(join(tmpdir(), "gvne-lock-"));
   try {
     const path = join(output, "grapevne.lock.json");
     const result = writeLockfile(
-      loadScene(join(FIXTURES, "scene-v2.json")),
-      loadRepository(join(FIXTURES, "repo-v2")),
+      loadScene(join(FIXTURES, "scenes/flat.json")),
+      loadRepository(FIXTURES),
       path,
     );
     assert.equal(result.modules, 2);
