@@ -38,7 +38,8 @@ export const RuntimeEnv = (env: Record<string, string>): NodeJS.ProcessEnv => {
         process.platform === 'win32' ? 'condabin' : 'bin',
       )
     : undefined;
-  const entries = [env[pathVar], base, process.env[pathVar]].filter(
+  const userPath = env[pathVar] ?? env.PATH ?? env.Path;
+  const entries = [userPath, base, process.env[pathVar]].filter(
     (entry): entry is string => typeof entry === 'string' && entry.length > 0,
   );
   return {
