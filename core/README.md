@@ -16,7 +16,11 @@ Current skeleton scope:
 - v2 JSON Schema loading/validation (`../schema/`)
 - `module.yaml`, `grapevne.repo.yaml` and scene validation
 - local repository discovery
+- v2 scene build: copy modules, generate `config.yaml` and `Snakefile`
 - fixtures for the v2 repository and scene
 
-Build/serialisation, Git, lockfiles, the Snakemake CLI adapter and the v1
-converter are next-phase.
+Git, lockfiles, the Snakemake CLI adapter and the v1 converter are next-phase.
+
+The generated flat fixture workflow is manually verified with
+`snakemake --lint` (Snakemake 8.30.0); warnings are expected for the fixture's
+minimal rules.

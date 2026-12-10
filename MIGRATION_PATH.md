@@ -32,9 +32,10 @@
 | 2026-12-10 | **Node-first application core**: TypeScript/Node owns build/validate/repo/Git; Python is limited to the Snakemake/conda execution runtime and invoked via CLI. Remove PyInstaller/pyrunner. | Approved (ADR-0007) |
 
 Implementation has started: the v2 schemas and the initial TypeScript/Node core
-(schema/model/repository validation) exist. Build/Git/execution and PyInstaller
-removal are next; `TECH_DEBT.md` tracks the work. Each decision is also recorded
-in [`adr/`](adr/README.md) (ADR-0001–0007).
+(schema/model/repository validation and flat scene build) exist. Git, lockfile,
+hierarchical expansion and execution adapter work are next; `TECH_DEBT.md` tracks
+the work. Each decision is also recorded in [`adr/`](adr/README.md)
+(ADR-0001–0007).
 
 ### 0.1 Repository workflow
 

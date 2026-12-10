@@ -1,3 +1,5 @@
+export type { BuildResult } from "./build.js";
+export { buildScene } from "./build.js";
 export {
   GrapevneError,
   NotFoundError,
@@ -13,7 +15,9 @@ export type {
   Repository,
   Scene,
   SceneNode,
+  SceneRef,
+  SceneSource,
 } from "./model.js";
 export { loadModule, loadRepository, loadScene, moduleDirectory } from "./model.js";
-export { SCHEMA_VERSION, loadSchema, schemaDir, validateDocument } from "./schema.js";
+export { SCHEMA_VERSION, loadSchema, schemaDir, validateAgainstSchema, validateDocument } from "./schema.js";
 export type { SchemaName } from "./schema.js";

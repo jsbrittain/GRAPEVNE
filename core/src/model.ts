@@ -40,11 +40,24 @@ export interface ModuleMeta {
   path?: string;
 }
 
+export interface SceneRef {
+  kind: "branch" | "tag" | "commit";
+  value: string;
+}
+
+export interface SceneSource {
+  type: "github" | "local";
+  repo: string;
+  manifest_version: number;
+  path: string;
+  ref: SceneRef;
+}
+
 export interface SceneNode {
   id: string;
   type: "module" | "source";
   name: string;
-  source: Record<string, unknown>;
+  source: SceneSource;
   config?: string;
   position?: { x: number; y: number };
   parentId?: string;

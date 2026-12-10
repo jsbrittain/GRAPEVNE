@@ -1,0 +1,15 @@
+configfile: "config/config.yaml"
+
+module touch:
+    snakefile:
+        config["touch"]["snakefile"]
+    config:
+        config["touch"]["config"]
+use rule * from touch exclude _test as touch_*
+
+module copy_run:
+    snakefile:
+        config["copy_run"]["snakefile"]
+    config:
+        config["copy_run"]["config"]
+use rule * from copy_run exclude _test as copy_run_*
