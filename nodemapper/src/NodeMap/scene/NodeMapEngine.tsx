@@ -159,6 +159,7 @@ export default class NodeMapEngine {
     const node = this.getNodeByName(name, nodes);
     if (!node) return false;
     const json = this.getNodePropertiesAsJSON(node);
+    if (json.source) return false;
     if (!json.config) return false;
     if (!json.config['config']) return false;
     const modules = json.config['config'] as Record<string, unknown>;
@@ -217,11 +218,7 @@ export default class NodeMapEngine {
   getNodeInputPortCount(node): number {
     // Return the number of input ports for a given node
     const entry = node.data.config as Record<string, unknown>;
-    if (Array.isArray(entry.ports)) return entry.ports.length;
-    const config = entry.config as Record<string, unknown> | undefined;
-    const moduleConfig = config?.config as Record<string, unknown> | undefined;
-    const ports = moduleConfig?.ports;
-    return Array.isArray(ports) ? ports.length : 0;
+    return Array.isArray(entry.ports) ? entry.ports.length : 0;
   }
 
   public GetModuleListJSON(nodes: Node[], edges: Edge[]): Record<string, unknown>[] {
@@ -310,6 +307,21 @@ export default class NodeMapEngine {
       })),
       groups,
     };
+  }
+
+  public CheckNodeDependencies(node: Node, edges: Edge[]): string {
+    const entry = node.data.config as Record<string, unknown>;
+    const config = entry.config as Record<string, unknown> | undefined;
+    const moduleConfig = config?.config as Record<string, unknown> | undefined;
+    const ports = (entry.ports ?? moduleConfig?.ports ?? []) as Array<Record<string, unknown>>;
+    for (const port of ports) {
+      if (port.optional === true) continue;
+      const ref = String(port.ref ?? '');
+      if (!edges.some((edge) => edge.target === node.id && edge.targetHandle === ref)) {
+        return 'missing';
+      }
+    }
+    return 'ok';
   }
 
   public ExpandNodeByName(

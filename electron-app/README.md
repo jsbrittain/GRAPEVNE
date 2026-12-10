@@ -7,10 +7,10 @@ back into the builder). This permits the construction of hierarchical pipelines.
 The GRAPEVNE builder is distributed for download as a binary executable via
 [github Release](https://github.com/kraemer-lab/GRAPEVNE).
 
-The GRAPEVNE Builder uses `electron` to encapsulate a typescript/Redux-React
-front-end, with a Nodejs/Python backend. The Python backend is first compiled to
-binary using `PyInstaller` and queried as a subprocess. GRAPEVNE bundles `snakemake`
-as part of the install.
+The GRAPEVNE Builder uses `electron` to encapsulate a TypeScript/Redux-React
+front-end, with a TypeScript/Node core for schema, build, repository and scene
+operations. Python is used only for external Snakemake/conda workflow execution;
+the legacy PyInstaller sidecar has been removed.
 
 ## Publishing workflow
 

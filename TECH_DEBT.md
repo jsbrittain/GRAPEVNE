@@ -78,9 +78,9 @@
 | TD-053 | P2 | renderer/model | Open | 3 | Docstrings lost when hierarchical modules expand |
 | TD-054 | P1 | builder/model | Open | 1 | Unconnected input namespaces can remain dangling |
 | TD-055 | P1 | renderer/settings | Open | 1 | Local repository entries are not reliably retained |
-| TD-056 | P2 | module model | Open | 4 | No module versioning, lockfile or update flow |
-| TD-057 | P2 | runner/supply chain | Open | 2/4 | Snakemake v9 target with v8 fallback; no version adapter/plugin pinning |
-| TD-058 | P2 | tests/platform | Open | 2 | Windows multi-module E2E tests are skipped |
+| TD-056 | P2 | module model | Open | 4 | Lockfile exists; module update/version UX remains |
+| TD-057 | P2 | runner/supply chain | Open | 2/4 | External Snakemake v9 parity; v8 sidecar/datrie removed |
+| TD-058 | P2 | tests/platform | Resolved | 2 | Legacy E2E suite retired; v2 coverage tracked by TD-074 |
 | TD-059 | P3 | CI | Open | 0 | Intermittent PR test failures |
 | TD-060 | P3 | packaging | Open | 3 | Renaming the macOS app can break launching |
 | TD-061 | P1 | builder/runner | Open | 1 | Hierarchical leaf target mapping raises `NotImplementedError` |
@@ -92,10 +92,11 @@
 | TD-067 | P3 | governance/docs | Open | 0 | Governance, DPG, survey and example-pipeline backlog |
 | TD-068 | P1 | supply chain | Open | 0 | Security dependency PRs are unreviewed/unmerged |
 | TD-069 | P2 | repo/PR hygiene | Open | 0 | Stale conflicting Node22win PR #19 |
-| TD-070 | P1 | dependency/runtime | Open | 0 | Dormant `grapevne` dependency and runtime `pip install` |
+| TD-070 | P2 | dependency/runtime | Resolved | 0 | `grapevne` is no longer imported or installed at runtime |
 | TD-071 | P2 | product/legacy | Decided | 0 | No declared support/deprecation policy for a no-user reset |
-| TD-072 | P1 | architecture/packaging | Open | 3 | Legacy Python builder/runner and PyInstaller sidecar remain shipped |
-| TD-073 | P1 | UI/migration | In progress | 3 | Finish v2-native module editing |
+| TD-072 | P1 | architecture/packaging | Resolved | 3 | PyInstaller sidecar removed; legacy Python dirs are dev-only |
+| TD-073 | P1 | UI/migration | In progress | 3 | v1 scene importer/editor polish |
+| TD-074 | P2 | tests/UI | Open | 3 | Expand packaged v2 E2E beyond the smoke test |
 
 ---
 
@@ -1079,15 +1080,13 @@ affordances for branch/tag/commit selection. Keep the commit-pinned default.
 **Status:** Open · **Evidence:** Upstream #399, TD-027 · **Stage:** 2/4
 
 **Location:** `runner/pyproject.toml` (`snakemake<9`);
-`electron-app/pyproject.toml` (storage plugins `>=`);
-`runner/.../snakefile.py:37-63`.
+`runner/.../snakefile.py:37-63`; `core/src/execute.ts` (external CLI adapter).
 
-**Problem:** The runner depends on Snakemake 8 internals and unbounded storage
-plugin versions. The reset targets Snakemake v9, with v8 as a temporary
-fallback; v7 is unsupported. Plugins can cause dependency conflicts because they
-are not pinned with the core, and v9 may require further adaptation. Snakemake
-8's `datrie` dependency also fails to build on current Python 3.13/Ubuntu
-runners, which is currently breaking legacy electron-app/post-build CI.
+**Problem:** The legacy runner depends on Snakemake 8 internals and unbounded
+storage plugin versions. The shipped application now invokes the external
+Snakemake CLI and no longer packages the Python sidecar, so the `datrie`/Python
+3.13 build failure no longer affects the app build. The v9 target still needs
+parity testing and plugin pinning for externally provisioned runtimes.
 
 **Fix:** Define a support matrix (**v9 target, v8 transition, v7 unsupported**),
 pin Snakemake and plugins together, isolate version-specific workarounds behind
@@ -1098,16 +1097,15 @@ boundary should absorb a revived `grapevne` (TD-070).
 
 ### TD-058 — Windows multi-module E2E tests are skipped
 
-**Status:** Open · **Evidence:** Upstream #356, TD-050 · **Stage:** 2
+**Status:** Resolved · **Evidence:** Upstream #356, TD-050 · **Stage:** 2
 
 **Location:** `electron-app/postbuild_tests/modules.test.ts`.
 
-**Problem:** Multi-module connection tests are skipped on Windows because the
-generated connector element is missing, leaving stray ports. The suite passes
-only because the failing cases do not run.
+**Problem:** The legacy multi-module connection tests were skipped on Windows
+because the generated connector element was missing, leaving stray ports.
 
-**Fix:** Fix connector generation/transport, re-enable the tests on Windows, and
-make the skip explicit and reported (never silently green).
+**Resolution:** The v1 post-build suite is retired and no longer run. The
+packaged smoke test is cross-platform; full v2 E2E coverage is tracked by TD-074.
 
 ### TD-059 — Intermittent PR test failures
 
@@ -1265,12 +1263,11 @@ close the stale PR with a note. Do not merge it wholesale.
 
 ### TD-070 — Dormant `grapevne` dependency and runtime `pip install`
 
-**Status:** Open · **Evidence:** Maintainer report + Inspection · **Stage:** 0/1
+**Status:** Resolved · **Evidence:** Maintainer report + Inspection · **Stage:** 0/1
 
-**Location:** `builder/pyproject.toml`, `runner/pyproject.toml`,
-`electron-app/pyproject.toml`; `builder/builder/grapevne_helper.py:4-25`;
-`builder/builder/builder.py` (`grapevne.defs` imports);
-`runner/.../snakefile.py` (helper usage).
+**Location:** `builder/pyproject.toml`, `runner/pyproject.toml` (legacy,
+not shipped); `builder/builder/grapevne_helper.py`;
+`builder/builder/builder.py`; `runner/.../snakefile.py`.
 
 **Problem:** The external `grapevne` package is treated as dormant for planning.
 It supplies core `Module`/`Port`/`Snakefile` definitions and an injected helper
@@ -1279,11 +1276,11 @@ runtime**. That is a reproducibility and supply-chain risk, and an unmaintained
 upstream cannot be relied on for schema/API fixes. A future refresh of
 `grapevne` may change the contract.
 
-**Fix (direction approved):** own the minimal contract locally (vendor
-`defs`/helper or move to the schema-first core), remove runtime `pip install`,
-and keep an optional adapter for a revived `grapevne`. The application no longer
-imports `grapevne`; only legacy generated workflows may use the helper. Add a
-test that generated workflows do not install packages at runtime.
+**Resolution:** The v2 core owns the contract and generates workflows with the
+dependency-free `runtime/gvne_helper.py`; it does not import or install
+`grapevne`. The legacy Python packages still reference it for historical tests,
+but they are no longer shipped. A generated-workflow test asserts the helper is
+copied and no runtime install is performed.
 
 ### TD-071 — No declared support/deprecation policy for a no-user reset
 
@@ -1311,28 +1308,28 @@ test that generated workflows do not install packages at runtime.
 obsolete compatibility branches once the converter is tested and the RFCs are
 accepted.
 
-### TD-072 — Legacy Python builder/runner and PyInstaller sidecar remain shipped
+### TD-072 — Remove the legacy Python application sidecar
 
-**Status:** Open · **Evidence:** Inspection/decision · **Stage:** 3
+**Status:** Resolved · **Evidence:** Inspection/decision · **Stage:** 3
 
 **Location:** `builder/`, `runner/`, `electron-app/src/pyrunner*`,
 `electron-app/build_deps.sh`.
 
-**Problem:** The app still ships the legacy Python builder/runner and a
-PyInstaller `pyrunner` sidecar. The sidecar is one-shot, stdout-based, imports
-Snakemake on every builder query, and drags in native/plugin packaging failures.
-Most application logic does not need Python.
+**Problem:** The app shipped the legacy Python builder/runner and a PyInstaller
+`pyrunner` sidecar. The sidecar was one-shot, stdout-based, imported Snakemake
+on every builder query, and dragged in native/plugin packaging failures.
 
-**Fix (ADR-0007):** port the model/build/validation/repository/Git logic to
-TypeScript/Node (the new `core/`); replace `pyrunner` with direct core calls;
-spawn `snakemake` from the execution runtime; remove `builder`, `runner` and
-`pyrunner` from the shipped app after parity. Keep Python only for
-Snakemake/conda execution.
+**Resolution:** The Electron app now calls the TypeScript core directly, runs
+Snakemake through the CLI adapter, resolves folder/Git/build queries in Node, and
+packages no Python application code. `builder/` and `runner/` remain in the repo
+for history/tests only; `electron-app/pyproject.toml`, `uv.lock`, `pyrunner` and
+the PyInstaller build steps were removed. `./build.sh` succeeds without Python
+application dependencies.
 
-**Tests:** golden output parity against the Python builder; no Python process or
-PyInstaller binary in the packaged app; Snakemake CLI adapter tests.
+**Tests:** core tests; Electron build/unit tests; packaged-app smoke test; check
+that the packaged app contains no `pyrunner`/PyInstaller binary.
 
-### TD-073 — Finish v2-native module editing
+### TD-073 — v1 scene importer and editor polish
 
 **Status:** In progress · **Evidence:** Inspection (migration blocker) · **Stage:** 3
 
@@ -1341,25 +1338,43 @@ PyInstaller binary in the packaged app; Snakemake CLI adapter tests.
 `nodemapper/src/redux/middleware/builder.ts`,
 `electron-app/src/web.ts`, `electron-app/src/handles.ts`.
 
-**Problem:** The TypeScript core consumes v2 scenes and v2 repositories
-(`grapevne.repo.yaml`/`module.yaml`). Local and remote v2 discovery, core build,
-Node Snakemake build-and-run, remote fetch/cache, and v2 scene save/load now
-work. The remaining gap is module editing: the graph still adapts v2 module
-descriptors to the legacy nested shape internally, and there is no v1 scene
-importer yet.
+**Problem:** Local and remote v2 discovery, core build, Node Snakemake
+build-and-run, remote fetch/cache, lockfiles and v2 scene save/load now work.
+The graph and parameter editor use the v2 descriptor (`ports`, `outputs`,
+`config.config` values). There is no one-way importer for old v1 scenes, and the
+editor/link UI still needs polish.
 
 **Remaining work:**
 
-1. Finish module/config editing on the v2 descriptor instead of the adapted
-   legacy nested shape.
-2. Add a one-way v1 scene importer.
-3. Route remaining remote/v1 paths through the core, then remove the Python
-   builder/runner and PyInstaller.
+1. Add a one-way v1 scene importer for users with old saved scenes.
+2. Update the new-module wizard to emit `module.yaml` v2 rather than the
+   legacy `workflows/` layout.
+3. Polish parameter linking, composite-module editing and validation UX.
+4. Expand packaged E2E coverage for v2 build/scene round-trip.
 
 **Tests:** local/remote v2 repository discovery; remote fetch/cache/commit
 resolution; v2 scene save/load round-trip; core package schema/runtime
 resolution; build parity for flat/composite scenes; packaged app has no Python
 application process.
+
+### TD-074 — Legacy post-build E2E suite replaced by minimal v2 smoke test
+
+**Status:** Open · **Evidence:** Inspection · **Stage:** 3
+
+**Location:** `electron-app/postbuild_tests/`, `electron-app/package.json`,
+`.github/workflows/postbuildchecks.yml`.
+
+**Problem:** The original Selenium suite exercises v1 modules and the removed
+Python sidecar. It cannot run against the v2-only application. The current
+post-build job runs a minimal v2 smoke test that verifies the default remote
+repository and module list.
+
+**Fix:** Add packaged-app v2 tests covering drag/drop, connection, build,
+build-and-run and scene save/load. Keep the smoke test as the fast gate until
+then.
+
+**Tests:** packaged app builds; remote v2 module list loads; v2 build and scene
+round-trip succeed.
 
 ---
 

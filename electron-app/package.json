@@ -6,18 +6,18 @@
   "scripts": {
     "start": "electron-forge start -- --no-sandbox",
     "lint": "eslint src/**/*.{ts,tsx}",
-    "build": "tsc",
+    "build": "yarn build:core && yarn clean && tsc",
     "test": "jest ./src",
-    "postbuild-tests": "jest --runInBand ./postbuild_tests",
-    "postbuild-tests-no-containers": "jest --runInBand ./postbuild_tests --no-containers",
+    "postbuild-tests": "jest --runInBand ./postbuild_tests/smoke.test.ts",
+    "postbuild-tests-no-containers": "jest --runInBand ./postbuild_tests/smoke.test.ts --no-containers",
     "format": "prettier --write 'src/**/*.{ts,tsx,js}' 'postbuild_tests/*.{ts,tsx,js}'",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "publish": "electron-forge publish",
     "build:core": "cd ../core && yarn install --immutable && yarn build",
     "sync:core": "rm -rf node_modules/grapevne-core && yarn install",
-    "prestart": "yarn build:core && yarn sync:core",
-    "prebuild": "yarn build:core"
+    "prestart": "yarn build:core && yarn sync:core && tsc",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
   },
   "prettier": {
     "printWidth": 100,

@@ -78,10 +78,14 @@ export const BuildV2SceneTo = async (
   scene: SceneDocument,
   repoRoot: string,
   output: string,
+  withLockfile = true,
 ): Promise<string> => {
   const core = await import('grapevne-core');
   const repository = await RepositoryForScene(scene, repoRoot);
   core.buildScene(scene as never, repository, output);
+  if (withLockfile) {
+    core.writeLockfile(scene as never, repository, path.join(output, 'grapevne.lock.json'));
+  }
   return output;
 };
 
@@ -93,6 +97,7 @@ export const BuildV2SceneZip = async (
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gvne-build-'));
   const repository = await RepositoryForScene(scene, repoRoot);
   core.buildScene(scene as never, repository, folder);
+  core.writeLockfile(scene as never, repository, path.join(folder, 'grapevne.lock.json'));
   const zip = new JSZip();
   AddFolderToZip(zip, folder);
   return { folder, zip: await zip.generateAsync({ type: 'nodebuffer' }) };

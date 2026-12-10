@@ -44,8 +44,8 @@ see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
   scenes. The default repository is
   [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules);
   finish-up v2-native module editing is next.
-- Python will be kept only as the Snakemake/conda execution runtime; PyInstaller
-  and the Python application sidecar are being removed (ADR-0007).
+- Python is kept only as the external Snakemake/conda execution runtime.
+  PyInstaller and the Python application sidecar have been removed (ADR-0007).
 
 ## Have a question?
 

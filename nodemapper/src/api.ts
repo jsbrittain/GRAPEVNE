@@ -27,17 +27,6 @@ export type BuilderAPI = {
   CreateFolder: (folder: string) => Promise<Query>;
 };
 
-export type RunnerAPI = {
-  Build: (query: Query) => Promise<Query>;
-  DeleteResults: (query: Query) => Promise<Query>;
-  Lint: (query: Query) => Promise<Query>;
-  LoadWorkflow: (query: Query) => Promise<Query>;
-  Tokenize: (query: Query) => Promise<Query>;
-  TokenizeLoad: (query: Query) => Promise<Query>;
-  JobStatus: (query: Query) => Promise<Query>;
-  Launch: (query: Query) => Promise<Query>;
-  CheckNodeDependencies: (query: Query) => Promise<Query>;
-};
 
 export type NewModuleAPI = {
   Build: (query: Query) => Promise<Query>;
@@ -69,7 +58,6 @@ declare global {
     terminalAPI: TerminalAPI;
     displayAPI: DisplayAPI;
     builderAPI: BuilderAPI;
-    runnerAPI: RunnerAPI;
     newmoduleAPI: NewModuleAPI;
     settingsAPI: SettingsAPI;
     envAPI: EnvAPI;

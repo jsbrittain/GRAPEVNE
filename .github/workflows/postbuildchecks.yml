@@ -40,35 +40,16 @@ jobs:
         with:
           chromedriver-version: "138.0.7204.243"
 
-      - name: Set up Miniconda
-        uses: conda-incubator/setup-miniconda@v3
-        with:
-          activate-environment: build
-          miniforge-version: latest
-          auto-update-conda: true
-          auto-activate-base: true
-          python-version: "3.13"
-          use-mamba: true
-
-      - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@v2
-
       - name: install MacOS (M1) build dependencies
-        shell: bash -el {0}
+        shell: bash
         run: |
           if [ "$RUNNER_OS" == "macOS" ] && [ "$RUNNER_ARCH" == "ARM64" ]; then
             brew install pango
           fi
 
-      - name: Install setuptools
-        shell: bash -el {0}
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install setuptools
-
       - name: build
         working-directory: ./electron-app
-        shell: bash -el {0}
+        shell: bash
         run: |
           corepack enable
           ./build_deps.sh
@@ -84,6 +65,6 @@ jobs:
 
       - name: postbuild-tests
         working-directory: ./electron-app
-        shell: bash -el {0}  # required to sustain the conda environment
+        shell: bash
         run: |
           ./run_postbuild_tests.sh

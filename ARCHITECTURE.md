@@ -82,12 +82,11 @@ Key external contracts:
 | Component | Entry point | Approx. source size | Responsibilities |
 | --- | --- | --- | --- |
 | `nodemapper` | `src/index.tsx` → `gui/App.tsx` | ~10.8k lines TS/TSX (excluding stories) | UI, graph editing, settings, module editor, terminal view, build orchestration via Redux middleware. |
-| `electron-app` | `src/main.ts` | ~2.4k lines TS + Python sidecar | Electron window, IPC, module discovery, module generator, Git/HTTP bridging, process management. |
-| `builder` | `builder/builder/builder.py` | ~1.1k lines | Workflow model, namespace/port linking, config/Snakefile serialisation, local/remote module packaging. |
-| `runner` | `runner/runner/runner.py` | ~1.6k lines | Snakemake build/lint/DAG/run/tokenize, Git operations, output deletion. |
+| `electron-app` | `src/main.ts` | ~2.4k lines TS | Electron window, IPC, v2 discovery, module generator, core/Snakemake bridging, process management. |
+| `builder` | `builder/builder/builder.py` | ~1.1k lines | Legacy workflow model/serializer; retained for history/tests, not shipped. |
+| `runner` | `runner/runner/runner.py` | ~1.6k lines | Legacy Snakemake/Git wrapper; retained for history/tests, not shipped. |
 | `core` | `core/src/` | ~2.2k lines | TypeScript/Node v2 schema/model/repository validation, remote fetch/cache, flat/composite build, lockfile, Node Git, Snakemake CLI adapter and `gvne` CLI. |
 | `schema` | `schema/*.schema.json` | 4 schemas | v2 module, scene, repository and lockfile contracts. |
-| `pyrunner` (inside `electron-app`) | `src/pyrunner/__main__.py`, `pyrunner.py` | ~0.5k lines | JSON query dispatcher; PyInstaller target bundled into the app. |
 | `docs` | `docs/index.md` | ~85 files | Sphinx/MyST user guide and tutorials. |
 
 There is no shared Python package metadata file at the root, no Yarn workspace,
@@ -105,13 +104,13 @@ sequenceDiagram
   participant Dev
   participant NM as nodemapper webpack
   participant EA as Electron main
-  participant PY as pyrunner
+  participant CORE as TypeScript core
   Dev->>NM: yarn start
   Dev->>EA: yarn start
   EA->>NM: loadURL(http://localhost:5001)
   NM->>EA: IPC invoke (contextBridge)
-  EA->>PY: spawn(pyrunner, [JSON])
-  PY-->>EA: stdout JSON
+  EA->>CORE: build/load/fetch/git call
+  CORE-->>EA: result
   EA-->>NM: Promise result
 ```
 
@@ -119,103 +118,58 @@ sequenceDiagram
 
 `yarn package` / `electron-forge make`:
 
-1. `build_deps.sh` builds `builder` and `runner` wheels, creates the
-   `electron-app` virtualenv, runs PyInstaller to produce
-   `dist/pyrunner/pyrunner`, copies `api.ts`/`types.ts` into `nodemapper`, then
-   builds the webpack bundle into `nodemapper/dist`.
+1. `electron-app/build_deps.sh` builds `core/`, copies `api.ts`/`types.ts` into
+   `nodemapper`, and builds the webpack bundle into `nodemapper/dist`.
 2. `electron-forge` packages `electron-app`, copying `nodemapper/dist` into the
    app bundle via the `packageAfterCopy` hook.
-3. The Python sidecar and bundled Miniforge live under Electron's
-   `resources/app/dist/`.
-4. `pyrunner.ts` launches `process.resourcesPath/app/dist/pyrunner/pyrunner`.
-5. `node-pty` provides the integrated terminal, with a single shell process
-   created at Electron startup.
+3. The TypeScript core and its `schema/`/`runtime/` assets are included under
+   `node_modules/grapevne-core` (as a file dependency).
+4. `node-pty` provides the integrated terminal, with a single shell process
+   created at Electron startup. Snakemake/conda are external runtimes.
 
-### 4.3 Query/response protocol
+No Python application code, PyInstaller binary or `pyrunner` process is built.
+
+### 4.3 IPC protocol
 
 Renderer → preload → `ipcMain.handle(channel, handler)` → `handles.ts` →
-`ProcessQuery` (or a direct Node handler) → Python `post(request)`.
+TypeScript core or a direct Node handler.
 
-```jsonc
-{
-  "query": "<domain>/<action>",   // e.g. "builder/build-as-workflow"
-  "data": {                       // free-form, usually { format, content, ... }
-    "format": "Snakefile",
-    "content": "<JSON string or object>"
-  }
-}
-```
-
-Python dispatches in one large `if/elif` chain (`pyrunner.py`). Successful
-responses are JSON on stdout; errors are mostly reported through stderr and a
-non-zero `returncode`. Some handlers serialise `body` to a JSON **string**,
-others return objects; some omit `returncode`. `ProcessQuery` treats any empty
-stdout as an error and parses stdout with `JSON.parse`.
-
-The `runner/snakemake-run` query is special: `RunWorkflow` spawns the sidecar
-through the user's shell and streams stdout/stderr to the renderer terminal
-instead of returning a single JSON result.
+Builder requests carry a v2 scene or module graph plus repository context; the
+handler calls `coreBridge`/`core` and returns structured results. Remote module
+fetches resolve refs to commits and cache under `~/.cache/grapevne`. Build and
+run requests stream Snakemake stdout/stderr to the terminal panel.
 
 ## 5. Data flows
 
 ### 5.1 Load modules
 
-```mermaid
-sequenceDiagram
-  participant UI
-  participant H as handles.ts
-  participant W as web.ts
-  participant GH as GitHub
-  participant FS as Local FS
-  UI->>H: builder/get-remote-modules
-  H->>W: GetModulesList(active repositories)
-  alt repo.type == github
-    W->>GH: GET contents/workflows (manifest first)
-    W->>GH: GET commits/main (pins workflow commit)
-    W->>GH: traverse org/type/module directories
-  else repo.type == local
-    W->>FS: traverse <repo>/workflows/<org>/<type>/<module>
-  end
-  W-->>UI: [{name, type, org, repo, config:{snakefile, config}}]
-```
+`electron-app/src/web.ts` discovers local and GitHub repositories:
 
-Module metadata is deliberately lazy: the listing returns an empty `config`;
-`builder/get-remote-module-config` fetches `config/config.yaml` and the
-Snakefile docstring when a module is dropped/opened.
+1. Local: read `grapevne.repo.yaml` and each `module.yaml` from disk.
+2. GitHub: fetch `grapevne.repo.yaml`, `module.yaml` and default config from
+   `raw.githubusercontent.com`.
+3. Return v2 descriptors with `source`, `ports`, `outputs` and config values.
+4. Non-v2 repositories are skipped with a warning.
 
 ### 5.2 Build a workflow
 
-1. UI serialises the React Flow graph via `BuilderEngine.GetModuleListJSON`:
-   modules (`{name, type, config:{snakefile, config}}`) plus generated
-   "Join [module]" connector nodes (`{type: "connector", config: {map: [...]}}`).
-2. `pyrunner` calls `builder.BuildFromJSON`.
-3. `Model.AddModule` creates `Module` objects, wrangles unique rule names
-   (sanitising spaces/slashes/builtins), and records ports/namespaces.
-4. `Model.AddConnector` maps upstream namespaces onto downstream ports.
-5. `ExpandAllModules` recursively replaces hierarchical modules by reading their
-   Snakefile/config (local or GitHub raw) and inlining sub-modules.
-6. `ConstructSnakefileConfig` resolves parameter links, exposes orphan ports
-   and outputs, and emits one config entry per module.
-7. `BuildSnakefile` emits `module ... use rule * from ...` stanzas.
-8. `SaveWorkflow` writes `config/config.yaml`, `workflow/Snakefile`,
-   `workflow/grapevne_helper.py` (and `sendmail.py` when alerts are enabled),
-   optionally packages module sources under `workflow/modules/`.
-9. `BuildFromJSON` zips the build directory (`tempfile.gettempdir()/build.zip`)
-   unless building in place.
+1. UI serialises the graph via `BuilderEngine.GetSceneJSON` (`schema_version: 2`).
+2. Electron `coreBridge` loads the local/remote repository and calls
+   `core.buildScene`.
+3. Core expands composite modules, resolves ports and values, copies module
+   sources into `workflow/modules/...`, injects `gvne_helper.py`, writes
+   `config/config.yaml` + `workflow/Snakefile`, and writes
+   `grapevne.lock.json`.
+4. Electron zips the build directory and returns base64 to the renderer.
 
 ### 5.3 Run a workflow
 
-- **Build & Run**: `builder/build-and-run` builds into the temporary test-build
-  directory without zipping, asks Snakemake for `--list`, maps target module
-  names to concrete rules (`<name>_all`, `<name>_target`, or first prefix
-  match), then returns a command + working directory.
-- **Backend `builtin`**: the sidecar calls `snakemake.cli.main(...)` in-process;
-  output is captured or streamed depending on `capture_output`.
-- **Backend `system`**: command is joined into a shell string and executed with
-  `shell=True` (or wrapped for the platform terminal).
-- **Download/package**: the zip is returned as base64 to the renderer, which
-  triggers a browser-style download. Optionally a `run.sh`, `Dockerfile`,
-  `build_container.sh` and `launch_container.sh` are appended.
+- **Build & Run** builds into a temporary directory, then constructs a
+  `snakemake --snakefile ...` argv array.
+- **Backend `builtin`**: Electron spawns the Snakemake CLI and streams
+  stdout/stderr to the terminal panel.
+- **Backend `system`**: the command is sent to the user's shell/terminal.
+- **Download/package**: the zip is returned as base64 to the renderer.
 
 ### 5.4 New module wizard
 
@@ -230,54 +184,45 @@ Snakefile docstring when a module is dropped/opened.
 5. Optionally zip the module in memory (JSZip).
 
 It does **not** call the Python builder; the generated Snakefile is a template.
+The wizard still emits the legacy repository layout; v2 module generation is
+tracked in TD-073.
 
 ### 5.5 Git operations
 
-`runner/runner/github/github.py` wraps GitPython. The renderer calls
-`settings/github-*` channels. Status checks fetch `origin`, compare local and
-remote commits, and inspect working-tree/index diffs. Pull/push refuse dirty
-trees. Commit/stage/unstage are exposed for the repository settings screen.
+`core/src/git.ts` invokes the `git` CLI through `electron-app/src/coreGit.ts`.
+The renderer calls `settings/github-*` channels for status checks, pull/push,
+stage/unstage, commit and clone. Pull/push refuse dirty trees.
 
 ## 6. Workflow data model
 
-### 6.1 Builder input (module/connector list)
-
-```jsonc
-[
-  {
-    "name": "Copy run",
-    "type": "module",              // module | source | terminal | connector
-    "config": {
-      "snakefile": "workflows/.../workflow/Snakefile",  // string or GitHub descriptor
-      "config": {                                       // module config.yaml contents
-        "namespace": "out",
-        "ports": [
-          { "ref": "in", "label": "In", "namespace": "upstream_namespace" }
-        ],
-        "params": { "param1": "value1" }
-      }
-    }
-  },
-  {
-    "name": "Join [Copy run]",
-    "type": "connector",
-    "config": { "map": ["Source", "Copy run"] }        // or [{"port": "Source"}, "Copy run"]
-  }
-]
-```
-
-Remote `snakefile` descriptor:
+### 6.1 Scene v2
 
 ```jsonc
 {
-  "function": "github",
-  "args": ["owner/repo"],
-  "kwargs": {
-    "path": "workflows/<org>/<types>/<module>/workflow/Snakefile",
-    "commit": "<sha>"        // or "branch" or "tag"
-  }
+  "schema_version": 2,
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "source",
+      "name": "Touch",
+      "source": {
+        "type": "github",
+        "repo": "jsbrittain/grapevne-modules",
+        "manifest_version": 2,
+        "path": "modules/Tutorial/touch",
+        "ref": { "kind": "branch", "value": "main" }
+      },
+      "config": { "output": "results/out/touched.txt" },
+      "position": { "x": 0, "y": 0 }
+    }
+  ],
+  "edges": [],
+  "groups": []
 }
 ```
+
+The renderer adds `x-ui` only for presentation metadata (positions, styles,
+selection/parent state) so scenes round-trip without changing semantics.
 
 ### 6.2 Namespace/port linking
 
@@ -347,30 +292,23 @@ rule name. Cycles are not detected.
 
 ```mermaid
 flowchart LR
-  subgraph Python
-    B[builder wheel] --> V[electron-app .venv]
-    R[runner wheel] --> V
-    V --> P[PyInstaller pyrunner]
-    P --> D[dist/pyrunner]
-  end
-  subgraph JS
+  subgraph TS
+    C[core tsc + schema/runtime] --> G[grapevne-core package]
     A[electron-app tsc] --> E[Electron bundle]
     N[nodemapper webpack] --> W[dist/bundle.js]
-    D --> E
-    W --> E
-    E --> F[electron-forge package/make]
-    F --> M[zip / dmg / deb / rpm / exe]
   end
+  G --> E
+  W --> E
+  E --> F[electron-forge package/make]
+  F --> M[zip / dmg / deb / rpm / exe]
 ```
 
-- `electron-app/forge.config.ts` ignores source/tests, adds
-  `resources/grapevne_helper.py`, copies `nodemapper/dist`, strips node-pty
-  `node_gyp_bins`, and configures GitHub draft publishing.
-- `build_deps.sh` uses `collect_stdlibs.py` to ask PyInstaller to collect **all**
-  stdlib modules, which inflates the sidecar and can pull in platform-specific
-  modules unnecessarily.
-- Miniforge is downloaded from `latest` URLs by `install_miniforge.sh` for local
-  post-build testing; releases bundle the resulting install.
+- `electron-app/build_deps.sh` builds `core/`, copies `api.ts`/`types.ts` into
+  `nodemapper`, and builds the webpack bundle.
+- `forge.config.ts` copies `nodemapper/dist`, strips node-pty `node_gyp_bins`,
+  and configures GitHub draft publishing.
+- Snakemake and conda are external execution runtimes; the app does not bundle a
+  Python application sidecar or PyInstaller binary.
 - macOS signing/notarisation is conditional on repository secrets.
 
 ## 9. Testing strategy (as found)
@@ -455,10 +393,11 @@ for the target layout, compatibility rules and phased path.
 TypeScript/Node `core/` are in place: schema/model/repository validation, flat
 and composite scene build, lockfile, Node Git, Snakemake CLI adapter and `gvne`
 CLI (22 tests). The Electron main process now discovers local and remote v2 repositories,
-serialises the builder graph to a v2 scene, builds it through the core, runs it
-through the Snakemake CLI adapter, and saves/loads v2 scenes; Git settings use
-Node Git. Remote v2 discovery/fetch/cache uses `jsbrittain/grapevne-modules`;
-finish-up v2-native module editing remains.
+serialises the builder graph to a v2 scene, builds it through the core, writes
+lockfiles, runs it through the Snakemake CLI adapter, and saves/loads v2 scenes;
+Git settings use Node Git. Remote v2 discovery/fetch/cache uses
+`jsbrittain/grapevne-modules`. The PyInstaller/Python application sidecar has
+been removed; a v1 scene importer and further editor polish remain.
 
 ## 11. Glossary
 
@@ -472,6 +411,6 @@ finish-up v2-native module editing remains.
 | **Port** | Named input with `ref`, `label`, `namespace` and optional `mapping`. |
 | **Connector** | Builder-only node that maps upstream outputs to downstream inputs. |
 | **Wrangling** | Sanitising/unique-ifying rule names. |
-| **Pyrunner** | PyInstaller-compiled Python sidecar that executes builder/runner queries. |
+| **Pyrunner** | Retired PyInstaller Python sidecar; no longer built or shipped. |
 | **Vneyard** | Legacy GitHub module repository (`kraemer-lab/vneyard`, v1). |
 | **GRAPEVNE modules** | Default v2 GitHub module repository (`jsbrittain/grapevne-modules`). |

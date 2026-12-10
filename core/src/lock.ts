@@ -62,7 +62,7 @@ export function writeLockfile(
   repo: Repository,
   output = "grapevne.lock.json",
 ): LockResult {
-  const commit = gitCommit(repo.root);
+  const commit = repo.commit ?? gitCommit(repo.root);
   const modules = scene.nodes.map((node) => {
     const module = moduleForNode(node, repo);
     const values = readValues(module, node, scene);

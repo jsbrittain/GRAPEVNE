@@ -74,7 +74,7 @@ const lookupKeyGlobal = (
   }
 
   // Obtain the module's config
-  const config = node?.data?.config?.config ?? null;
+  const config = node?.data?.config?.config?.config ?? null;
   if (config === null) {
     return undefined;
   }
@@ -103,7 +103,7 @@ export const checkParameter_IsModuleRoot = (value) => {
 export const checkParameter_IsInModuleConfigLayer = (node, keylist) => {
   // Is the parameters parent a module root?
   if (node === undefined || node === null) return false;
-  let jsonObj = JSON.parse(JSON.stringify(node))['data']['config']['config'];
+  let jsonObj = JSON.parse(JSON.stringify(node))['data']['config']['config']['config'];
   for (let i = 0; i < keylist.length; i++) {
     jsonObj = jsonObj[keylist[i]];
     if (jsonObj === undefined) return false;
@@ -115,7 +115,7 @@ export const checkParameter_IsInModuleConfigLayer = (node, keylist) => {
 export const checkParameter_IsInModuleConfig = (node, keylist) => {
   // Is the parameters grandparent a module config layer?
   if (node === undefined || node === null) return false;
-  let jsonObj = JSON.parse(JSON.stringify(node))['data']['config']['config'];
+  let jsonObj = JSON.parse(JSON.stringify(node))['data']['config']['config']['config'];
   for (let i = 0; i < keylist.length - 1; i++) {
     jsonObj = jsonObj[keylist[i]];
     if (jsonObj === undefined) return false;

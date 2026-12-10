@@ -39,7 +39,7 @@ const nodes = [
         outputs: [],
         config: {
           snakefile: '/tmp/touch/workflow/Snakefile',
-          config: { output: 'results/touch.txt', ports: [] },
+          config: { output: 'results/touch.txt' },
         },
       },
     },
@@ -66,4 +66,25 @@ test('GetSceneJSON writes v2 nodes and preserves UI metadata', () => {
   expect((sceneNodes[0]['x-ui'] as Record<string, unknown>).data).toBeDefined();
   expect(groups[0]).toMatchObject({ id: 'g0', name: 'Group' });
   expect((groups[0]['x-ui'] as Record<string, unknown>).position).toEqual({ x: 0, y: 0 });
+});
+
+test('CheckNodeDependencies validates required ports locally', () => {
+  const node = {
+    id: 'n0',
+    data: {
+      config: {
+        name: 'Copy',
+        type: 'module',
+        ports: [{ ref: 'in', label: 'Input' }],
+        config: { snakefile: '', config: {} },
+      },
+    },
+  } as unknown as Node;
+  const app = new NodeMapEngine();
+  expect(app.CheckNodeDependencies(node, [])).toBe('missing');
+  expect(
+    app.CheckNodeDependencies(node, [
+      { id: 'e0', source: 'n1', target: 'n0', targetHandle: 'in' },
+    ]),
+  ).toBe('ok');
 });

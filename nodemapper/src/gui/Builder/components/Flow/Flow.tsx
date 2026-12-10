@@ -245,7 +245,7 @@ const Flow = () => {
     // Isolate configuration
     const module_name = data.name as string;
     const workflow = data.config as Query;
-    const workflow_config = workflow.config as Query;
+    const workflow_config = (workflow.config as Query)?.config as Query;
     // Check if module was provided with a configuration
     document.body.style.cursor = 'wait';
     if (_.isEmpty(workflow_config) && !data.source) {
@@ -253,13 +253,14 @@ const Flow = () => {
       dispatch(builderUpdateStatusText(`Loading module ${module_name}...`));
       // Get repository details from module
       const repo = {};
-      if (typeof workflow['snakefile'] === 'string') {
+      const module_config = workflow.config as Query;
+      if (typeof module_config['snakefile'] === 'string') {
         repo['type'] = 'local';
-        repo['repo'] = workflow['snakefile'];
+        repo['repo'] = module_config['snakefile'];
       } else {
         // Assumes github directory listing (not compatible with branch listing)
         repo['type'] = 'github';
-        repo['repo'] = workflow['snakefile']['args'][0];
+        repo['repo'] = (module_config['snakefile'] as Query)['args'][0];
       }
       const query: Record<string, unknown> = {
         query: 'builder/get-remote-module-config',
@@ -267,15 +268,15 @@ const Flow = () => {
           format: 'Snakefile',
           content: {
             repo: repo,
-            snakefile: workflow['snakefile'],
+            snakefile: module_config['snakefile'],
           },
         },
       };
       let snakefile = null;
-      if (typeof workflow['snakefile'] === 'string') {
-        snakefile = workflow['snakefile'] as string;
+      if (typeof module_config['snakefile'] === 'string') {
+        snakefile = module_config['snakefile'] as string;
       } else {
-        snakefile = workflow['snakefile'] as Query;
+        snakefile = module_config['snakefile'] as Query;
       }
       const getConfig = async (query) => {
         return await builderAPI.GetRemoteModuleConfig(query);
@@ -285,7 +286,7 @@ const Flow = () => {
           // Extract docstring
           const docstring = config['docstring'];
           delete config['docstring'];
-          (data.config as Query).config = config;
+          (module_config).config = config;
           (data.config as Query).docstring = docstring;
           // Add node to graph
           const newnode = {

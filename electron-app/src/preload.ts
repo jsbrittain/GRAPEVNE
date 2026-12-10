@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { BuilderAPI, DisplayAPI, EnvAPI, RunnerAPI, TerminalAPI } from './api';
+import { BuilderAPI, DisplayAPI, EnvAPI, TerminalAPI } from './api';
 
 type Event = Electron.IpcRendererEvent;
 type Query = Record<string, unknown>;
@@ -44,19 +44,6 @@ contextBridge.exposeInMainWorld('builderAPI', {
   CreateFolder: (folder: string) => ipcRenderer.invoke('builder/create-folder', folder),
 });
 
-contextBridge.exposeInMainWorld('runnerAPI', {
-  Build: (query: Query) => ipcRenderer.invoke('runner/build', query),
-  DeleteResults: (query: Query) => ipcRenderer.invoke('runner/deleteresults', query),
-  Lint: (query: Query) => ipcRenderer.invoke('runner/lint', query),
-  LoadWorkflow: (query: Query) => ipcRenderer.invoke('runner/loadworkflow', query),
-  Tokenize: (query: Query) => ipcRenderer.invoke('runner/tokenize', query),
-  TokenizeLoad: (query: Query) => ipcRenderer.invoke('runner/tokenize_load', query),
-  JobStatus: (query: Query) => ipcRenderer.invoke('runner/jobstatus', query),
-  Launch: (query: Query) => ipcRenderer.invoke('runner/launch', query),
-  CheckNodeDependencies: (query: Query) =>
-    ipcRenderer.invoke('runner/check-node-dependencies', query),
-});
-
 contextBridge.exposeInMainWorld('newmoduleAPI', {
   Build: (query: Query) => ipcRenderer.invoke('newmodule/build', query),
   CondaSearch: (query: Query) => ipcRenderer.invoke('newmodule/env-conda-search', query),
@@ -87,6 +74,5 @@ declare global {
     terminalAPI: TerminalAPI;
     displayAPI: DisplayAPI;
     builderAPI: BuilderAPI;
-    runnerAPI: RunnerAPI;
   }
 }

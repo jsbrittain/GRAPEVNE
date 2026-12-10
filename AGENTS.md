@@ -26,9 +26,9 @@ core. It is **not** managed by a root workspace.
 | Path | Language | Role |
 | --- | --- | --- |
 | `nodemapper/` | TypeScript / React 19 / Redux Toolkit / React Flow | The renderer UI (builder canvas, settings, module editor, terminal). |
-| `electron-app/` | TypeScript / Electron 37 | Desktop shell, IPC handlers, GitHub/local module discovery, new-module generator, Python sidecar launcher. |
-| `builder/` | Python 3.12+ | Legacy converter from the UI's module graph into a Snakemake workflow and packaged modules. |
-| `runner/` | Python 3.12+ | Legacy Snakemake invocation/DAG/lint/run wrapper and Git operations. |
+| `electron-app/` | TypeScript / Electron 37 | Desktop shell, IPC handlers, local/GitHub v2 discovery, new-module generator, core bridge and Snakemake launcher. |
+| `builder/` | Python 3.12+ | Legacy converter retained for history/tests; no longer shipped. |
+| `runner/` | Python 3.12+ | Legacy Snakemake/Git wrapper retained for history/tests; no longer shipped. |
 | `core/` | TypeScript / Node | Node-first v2 core: schema/model/repository validation, build, lockfile, Git, Snakemake CLI adapter and `gvne` CLI. |
 | `schema/` | JSON Schema | v2 contract sources for modules, scenes, repositories and lockfiles. |
 | `runtime/` | Python helper | Tiny generated-workflow boundary helper; no runtime package installs. |
@@ -100,33 +100,29 @@ is a headless, schema-first core with `grapevne` behind an optional adapter; see
 .
 ├── build.sh                  # full build (delegates to electron-app/build.sh)
 ├── run.sh                    # launch packaged app via electron-app/run.sh
-├── builder/                  # Python package + pytest suite
-│   └── builder/builder.py    # core workflow model/serializer (~1,040 lines)
-├── runner/                   # legacy Python package + pytest suite
-│   └── runner/
-│       ├── snakemake_runner/snakefile.py  # Snakemake wrapper (~671 lines)
-│       ├── github/github.py               # GitPython wrapper (~466 lines)
-│       └── TokenizeFile.py                # Snakefile tokenizer
+├── builder/                  # legacy Python builder (kept for history/tests; not shipped)
+├── runner/                   # legacy Python runner (kept for history/tests; not shipped)
 ├── core/                     # TypeScript/Node v2 core + tests
-│   └── src/                  # schema/model/repositories/build/git/execute/cli
+│   └── src/                  # schema/model/repository/build/lock/remote/git/execute/cli
 ├── runtime/                  # generated-workflow helper (gvne_helper.py)
-├── examples/v2-repo/         # tracked v2 reference modules/scenes
+├── examples/v2-repo/         # tracked local v2 reference modules/scenes
 ├── schema/                   # v2 JSON Schema sources
 ├── adr/                      # accepted architecture decisions
 ├── rfc/                      # accepted design proposals
 ├── electron-app/
 │   ├── src/main.ts           # Electron main process / IPC registration
 │   ├── src/handles.ts        # IPC handler implementations
-│   ├── src/web.ts            # repo/module discovery (GitHub + local FS)
+│   ├── src/web.ts            # local/GitHub v2 module discovery
 │   ├── src/newmodule.ts      # module wizard generator
-│   ├── src/pyrunner*.ts      # sidecar process launcher
-│   ├── src/pyrunner/         # PyInstaller entry point + Python backend dispatch
+│   ├── src/coreBridge.ts     # core build/run/remote bridge
+│   ├── src/coreGit.ts        # Node Git bridge
+│   ├── src/api.ts, preload.ts, main.ts  # IPC contract
 │   └── forge.config.ts       # electron-forge packaging/publishing
 ├── nodemapper/
 │   └── src/
 │       ├── gui/              # screens, builder, settings, module editor
 │       ├── redux/            # store, actions, reducers, middleware
-│       ├── NodeMap/scene/    # graph engine (expand, connect, serialise)
+│       ├── NodeMap/scene/    # graph engine (connect, serialise, scene I/O)
 │       └── api.ts, types.ts  # GENERATED COPIES from electron-app
 ├── docs/                     # Sphinx sources
 └── .github/workflows/        # reusable CI + nightly/publish pipelines
@@ -136,58 +132,43 @@ is a headless, schema-first core with `grapevne` behind an optional adapter; see
 
 ```text
 ┌──────────────────────────── Renderer (nodemapper, React) ───────────────────────────┐
-│ Redux store + middleware          window.builderAPI / runnerAPI / settingsAPI ...    │
+│ Redux store + middleware       window.builderAPI / settingsAPI / displayAPI ...       │
 └──────────────────────────────────────────┬──────────────────────────────────────────┘
                                            │ contextBridge (preload.ts)
                                            ▼
 ┌──────────────────────────── Electron main (electron-app) ───────────────────────────┐
-│ main.ts  ──► handles.ts ──► web.ts (GitHub/local repos)                             │
-│                        └──► newmodule.ts (module wizard)                            │
-│                        └──► pyrunner.ts ──► PyInstaller binary (pyrunner)            │
-│                        └──► node-pty terminal (shared shell)                         │
+│ main.ts ──► handles.ts ──► web.ts (local/GitHub v2 discovery)                       │
+│                       ├──► newmodule.ts (module wizard)                             │
+│                       ├──► coreGit.ts (Node Git)                                    │
+│                       ├──► coreBridge.ts ──► core/ (build, remote cache, lockfile)   │
+│                       └──► node-pty terminal (shared shell)                         │
 └──────────────────────────────────────────┬──────────────────────────────────────────┘
-                                           │ one process per JSON query (stdout JSON)
+                                           │ TypeScript core / Snakemake CLI
                                            ▼
-┌──────────────────────────── Python sidecar (PyInstaller) ───────────────────────────┐
-│ electron-app/src/pyrunner/pyrunner.py  ──► builder.* / runner.*                      │
-│                                            ├── builder.py: model → Snakefile/config   │
-│                                            └── runner: snakemake wrapper + GitPython  │
-└──────────────────────────────────────────┬──────────────────────────────────────────┘
-                                           ▼
-                              Snakemake (v9 target; v8 fallback) + conda/mamba + shell
+                    core/ + snakemake + conda/mamba + shell
 ```
 
-**Dual path during the reset.** Local and remote v2 repositories use the
-TypeScript `core/` for discovery, build, remote fetch/cache and scene handling;
-v2 build-and-run uses the Snakemake CLI adapter. Legacy v1 remote repositories
-still use the Python sidecar/builder/runner until removal.
+**V2-only application path.** Local and remote v2 repositories use the
+TypeScript `core/` for discovery, build, remote fetch/cache, lockfile and scene
+handling. Build-and-run uses the Snakemake CLI adapter. The legacy `builder/`
+and `runner/` directories are retained for history/tests but are no longer
+packaged into the application.
 
-**Query protocol.** The renderer invokes an IPC channel. Most handlers call
-`ProcessQuery`, which spawns the `pyrunner` executable with a single JSON
-argument and reads a JSON response from stdout:
-
-```jsonc
-// request
-{ "query": "builder/build-as-workflow", "data": { "format": "Snakefile", "content": [...] } }
-// response
-{ "query": "builder/build-as-workflow", "body": { ... }, "returncode": 0 }
-```
-
-The protocol is **not formalised or validated**: `returncode` is optional,
-`body` is sometimes JSON-encoded again (e.g. `display/folderinfo`,
-`runner/loadworkflow`), and error shapes vary. Treat the existing behaviour as
-the contract until `TD-021` is addressed.
+**IPC protocol.** Renderer APIs are typed in `electron-app/src/api.ts` and
+exposed through `preload.ts`. Builder/build/run/Git/display handlers are
+implemented in TypeScript. There is no Python application sidecar or
+PyInstaller binary.
 
 **Two Snakemake launch modes.**
 
-- `builtin` (default): imports `snakemake.cli.main` in-process in the sidecar.
-- `system`: spawns `snakemake` through the user's shell (`Popen(..., shell=True)`)
-  or a platform terminal (Terminal.app / `cmd.exe` / `x-terminal-emulator`).
+- `builtin` (default): the Electron main process spawns the `snakemake` CLI and
+  streams stdout/stderr into the terminal panel.
+- `system`: sends the command to the user's shell/terminal.
 
-**Workflow export.** `builder.Model` serialises a flat list of modules and
-connectors into `config/config.yaml` plus `workflow/Snakefile`, optionally
-packages module sources into `workflow/modules/...`, and (in the sidecar) zips
-the result to a temporary file for the renderer to download.
+**Workflow export.** The core serialises the scene into `config/config.yaml` and
+`workflow/Snakefile`, copies module sources into `workflow/modules/...`, injects
+`gvne_helper.py`, and writes `grapevne.lock.json`. Electron zips the result for
+download.
 
 ## 4. Build, run and test
 
@@ -195,9 +176,9 @@ the result to a temporary file for the renderer to download.
 
 - Node.js 22 and Yarn 4.3.1 (managed by `corepack`; version pinned in
   `.yarnrc.yml` / `.yarn/releases`).
-- Python 3.13 and [`uv`](https://github.com/astral-sh/uv) for the sidecar.
-  Package metadata says `>=3.12`; CI and the installation guide use 3.13, while
-  Read the Docs builds documentation with 3.11.
+- Python 3.13 and [`uv`](https://github.com/astral-sh/uv) only for the legacy
+  `builder/` and `runner/` test suites. The Electron application no longer ships
+  Python application code.
 - `conda`/`mamba` (Miniforge) for `--use-conda` runs and post-build tests.
 - macOS M-series builds additionally need `pkg-config pixman cairo glib pango`
   for `canvas`/`node-pty` native builds.
@@ -243,14 +224,15 @@ cd electron-app && ./run_postbuild_tests.sh
 | `core`: `yarn typecheck` | passed |
 | `core`: `yarn test` | 22 passed |
 | `nodemapper`: `yarn lint` | 0 errors, 41 warnings |
-| `nodemapper`: `yarn test` | 4 passed (3 suites) |
+| `nodemapper`: `yarn test` | 5 passed (3 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
 | `nodemapper`: `tsc --noEmit` | **fails** on `node_modules` typings (no `skipLibCheck`) |
 | `nodemapper`: `yarn madge` | **no-op**: “Processed 0 files” |
 | `electron-app`: `yarn test` | 12 passed |
 | `electron-app`: `yarn build` | passed |
 | `electron-app`: `yarn lint` | **no-op**: every file is ignored by the config |
-| `electron-app`: post-build E2E | not run in this review (needs packaged app + chromedriver) |
+| `electron-app`: packaged build | passed (`./build.sh`) |
+| `electron-app`: post-build smoke | passed (v2 remote module list) |
 
 Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 
@@ -273,12 +255,13 @@ Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 | --- | --- |
 | v2 contract/schema | `schema/` |
 | TypeScript core model/validation | `core/src/` |
-| Legacy workflow graph → Snakefile/config | `builder/builder/builder.py` (`Model`, `Module`) |
-| Ports/namespaces/link resolution | `builder/builder/builder.py`, external `grapevne.defs` |
-| Remote module download/packaging | `builder/builder/builder.py` (`PackageModule_*`) |
-| Snakemake invocation / DAG / lint / tokenize | `runner/runner/snakemake_runner/snakefile.py` |
-| Git pull/push/stage/commit UI | `runner/runner/github/github.py` + `settings` handlers |
-| IPC channel list and process launching | `electron-app/src/main.ts`, `pyrunner.ts`, `handles.ts` |
+| Scene → Snakefile/config build | `core/src/build.ts`, `core/src/expand.ts` |
+| Ports/namespaces/link resolution | `core/src/model.ts`, `core/src/module-utils.ts`, `nodemapper/src/NodeMap` |
+| Remote module fetch/cache | `core/src/remote.ts`, `electron-app/src/web.ts` |
+| Snakemake invocation / DAG / lint / targets | `core/src/execute.ts`, `electron-app/src/coreBridge.ts` |
+| Git pull/push/stage/commit UI | `core/src/git.ts`, `electron-app/src/coreGit.ts`, settings UI |
+| IPC channel list and process launching | `electron-app/src/main.ts`, `preload.ts`, `handles.ts`, `coreBridge.ts` |
+| Legacy Python model/runner history | `builder/`, `runner/` (not shipped) |
 | Module discovery / manifests / GitHub API | `electron-app/src/web.ts` |
 | New module wizard / conda search | `electron-app/src/newmodule.ts` |
 | Builder canvas, node info, settings UI | `nodemapper/src/gui/` |
@@ -321,34 +304,27 @@ identical (`TD-019`).
 
 ## 7. Known traps (read before editing)
 
-1. **Import-time side effects in Python.** `builder/builder/builder.py`,
-   `runner/.../snakefile.py` and `pyrunner.py` configure global logging at
-   import, and `quoted_yaml.py` registers a global YAML representer. Importing
-   these modules changes process-wide behaviour. Do not add more of this; move
-   it behind explicit initialisation.
-2. **Snakemake private API is monkey-patched.**
-   `runner/runner/snakemake_runner/snakefile.py` replaces
-   `snakemake.deployment.conda.Conda._check_version` at import time to skip a
-   conda version check. The reset targets v9 and keeps v8 as a fallback; any
-   Snakemake upgrade can break this silently. Keep version-specific code inside
-   the execution adapter and require parity tests before changing the default.
-3. **Workflow builds can delete data.** `Model.SaveWorkflow(clean_build=True)`
-   calls `shutil.rmtree(build_path)`. The UI can pass a user-chosen module
-   directory as `build_path`. See `TD-001`; do not weaken existing guards
-   without adding a safer replacement.
-4. **Alert templates are emitted as Python source.** Subject/body/recipients and
-   SMTP credentials are interpolated into the generated Snakefile with bare
-   f-strings. Quotes/newlines break the file; credentials can leak into shared
-   zips. See `TD-002`/`TD-003`.
-5. **Generated workflows may install `grapevne` from the network.** The injected
-   `grapevne_helper.py` bootstraps `pip` and runs `pip install --upgrade
-   grapevne` when the package is missing. Treat this as both a reproducibility
-   and supply-chain risk; see `TD-070`. Do not rely on the dormant package being
-   available or unchanged.
-6. **The sidecar is being removed.** Currently every `ProcessQuery` starts a
-   fresh PyInstaller binary; startup latency is significant and stdout is the
-   only response channel. ADR-0007 replaces this with a TypeScript core and
-   `snakemake` CLI execution. Do not extend the sidecar or stdout protocol.
+1. **Import-time side effects in the legacy Python packages.**
+   `builder/builder/builder.py` and `runner/.../snakefile.py` configure global
+   logging at import, and `quoted_yaml.py` registers a global YAML representer.
+   These packages are retained for history/tests only; do not import them from
+   the Electron app.
+2. **Legacy Snakemake private API is monkey-patched.**
+   `runner/runner/snakemake_runner/snakefile.py` replaces a private conda method.
+   The shipped app uses the external Snakemake CLI adapter instead. Do not
+   reintroduce private-API execution into the app path.
+3. **Core builds overwrite output.** The v2 core writes directly into the chosen
+   output directory and does not rely on the legacy `shutil.rmtree` path. Still
+   guard user-selected output paths and avoid deleting source repositories.
+4. **Alert/container export is legacy.** The old alert/container generation lived
+   in the Python builder. Reintroduce those features in the core deliberately
+   rather than copying the Python string templates.
+5. **The runtime helper is dependency-free.** `runtime/gvne_helper.py` must not
+   install `grapevne` or access the network; it is copied into generated
+   workflows.
+6. **The sidecar is removed.** The Electron app no longer bundles PyInstaller or
+   `pyrunner`; do not add Python application logic back. Python is only the
+   external Snakemake/conda execution runtime.
 7. **The UI is a web bundle inside Electron.** `index.html` is built by webpack
    and copied into the Electron app by an electron-forge hook. If you change
    `nodemapper` output paths, update `forge.config.ts`.
@@ -406,7 +382,6 @@ identical (`TD-019`).
    - `nodemapper/package.json`
    - `builder/pyproject.toml`
    - `runner/pyproject.toml`
-   - `electron-app/pyproject.toml` (currently lags at 0.4.1)
 2. Merge a PR such as “Make version 0.5.0” into `main`. `0.5.0` is the reset
    pre-release; do not use `1.0.0` until the reset has been validated.
 3. Tag the exact commit and push tags:
@@ -439,8 +414,8 @@ upstream later.
   Set `GRAPEVNE_GITHUB_TOKEN` for higher GitHub API limits.
 - User settings are persisted with `electron-store` under the key `config`
   (`electron-app/src/handles.ts`).
-- Logs are written to `~/.GRAPEVNE.log` (builder) and `~/GRAPEVNE.log`
-  (runner/pyrunner). The path inconsistency itself is minor debt.
+- Legacy Python logs are written to `~/.GRAPEVNE.log` (builder) and
+  `~/GRAPEVNE.log` (runner); these packages are no longer packaged.
 - Release artifacts are produced by electron-forge makers (zip, Squirrel, deb,
   rpm, dmg).
 - User docs: <https://grapevne.readthedocs.io>.
