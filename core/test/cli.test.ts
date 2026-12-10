@@ -47,7 +47,7 @@ test("modules list --json", async () => {
   const data = JSON.parse(output) as { modules: { name: string }[] };
   assert.deepEqual(
     data.modules.map((module) => module.name),
-    ["copy_run", "touch"],
+    ["copy_run", "touch", "pipeline"],
   );
 });
 

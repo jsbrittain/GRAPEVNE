@@ -114,6 +114,27 @@ modules/Tutorial/copy_run/
   referenced/packaged.
 - `tests/` is not packaged by default; `gvne test` runs it in place.
 
+### 6.1 Composite modules
+
+A module may be composite:
+
+```text
+modules/Tutorial/pipeline/
+├── module.yaml         # scene: scene.json + boundary mappings
+├── scene.json          # v2 scene of internal modules
+├── config/config.yaml  # optional defaults for the composite
+└── workflow/Snakefile  # placeholder unless the module has standalone behaviour
+```
+
+- `module.yaml:scene` points at the embedded scene.
+- Each composite port has `mapping: {node, port}`.
+- Exactly one output with `mapping: {node}` is supported in `0.5.0`.
+- Internal scene sources resolve against the same repository; external source
+  repositories are a follow-up.
+- Expansion prefixes internal node IDs with the parent node ID to preserve
+  uniqueness.
+- Parent boundary edges are rewired to the mapped internal node/port.
+
 ## 7. Discovery algorithm
 
 Given a repository + ref:

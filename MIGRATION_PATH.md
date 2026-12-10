@@ -32,10 +32,10 @@
 | 2026-12-10 | **Node-first application core**: TypeScript/Node owns build/validate/repo/Git; Python is limited to the Snakemake/conda execution runtime and invoked via CLI. Remove PyInstaller/pyrunner. | Approved (ADR-0007) |
 
 Implementation has started: the v2 schemas and the initial TypeScript/Node core
-(schema/model/repository validation, flat build, lockfile, Node Git, Snakemake
-CLI adapter and `gvne` CLI) exist. Hierarchical expansion, v1 conversion, UI
-integration and PyInstaller removal are next; `TECH_DEBT.md` tracks the work.
-Each decision is also recorded in [`adr/`](adr/README.md) (ADR-0001–0007).
+(schema/model/repository validation, flat/composite build, lockfile, Node Git,
+Snakemake CLI adapter and `gvne` CLI) exist. v1 conversion, UI integration and
+PyInstaller removal are next; `TECH_DEBT.md` tracks the work. Each decision is
+also recorded in [`adr/`](adr/README.md) (ADR-0001–0007).
 
 ### 0.1 Repository workflow
 
@@ -318,12 +318,18 @@ ports:
     optional: false
     multiple: false
 outputs:
-  namespace: out
+  - ref: out
+    namespace: out
+    label: Result
 params:
   schema: params.schema.json
   defaults: config/config.yaml
 entrypoint: workflow/Snakefile
 environment: workflow/envs/env.yaml
+# Optional composite module:
+# scene: scene.json
+# ports[].mapping: { node, port }
+# outputs[].mapping: { node }
 ```
 
 Illustrative `grapevne.repo.yaml`:
@@ -347,6 +353,8 @@ Benefits:
 - A manifest makes module listing fast and lockfile-friendly (#388).
 - Repositories can be reorganised or replaced without being constrained by the
   legacy layout; `tools/migrate-v1` converts old repos best-effort.
+- Composite modules embed a v2 scene and map boundary ports/outputs to internal
+  nodes; this replaces the old Snakefile/config expansion convention.
 
 ## 4. Design decisions and options
 

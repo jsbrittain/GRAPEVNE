@@ -79,6 +79,7 @@ params:
 
 entrypoint: workflow/Snakefile
 environment: workflow/envs/env.yaml   # optional
+scene: scene.json                     # optional; composite module
 resources:                            # optional
   - resources/
 scripts:                              # optional
@@ -89,6 +90,31 @@ compatibility:
   snakemake: ">=9,<10"                # advisory; core enforces supported range
   grapevne: ">=2,<3"                  # optional adapter metadata
 ```
+
+A composite module declares `scene` and maps its boundary ports/outputs to
+internal scene nodes:
+
+```yaml
+schema_version: 2
+kind: module
+name: pipeline
+title: Pipeline
+version: 1.0.0
+scene: scene.json
+ports:
+  - ref: in
+    label: Input
+    mapping: { node: copy, port: in }
+outputs:
+  - ref: out
+    namespace: out
+    mapping: { node: copy }
+entrypoint: workflow/Snakefile
+```
+
+The embedded `scene.json` uses the normal v2 scene contract. Every composite
+port requires a `mapping`; exactly one output with a mapping is supported in
+`0.5.0`. Internal config paths are resolved relative to the embedded scene.
 
 ### 5.1 Required fields
 

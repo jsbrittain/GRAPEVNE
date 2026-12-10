@@ -85,7 +85,7 @@ Key external contracts:
 | `electron-app` | `src/main.ts` | ~2.4k lines TS + Python sidecar | Electron window, IPC, module discovery, module generator, Git/HTTP bridging, process management. |
 | `builder` | `builder/builder/builder.py` | ~1.1k lines | Workflow model, namespace/port linking, config/Snakefile serialisation, local/remote module packaging. |
 | `runner` | `runner/runner/runner.py` | ~1.6k lines | Snakemake build/lint/DAG/run/tokenize, Git operations, output deletion. |
-| `core` | `core/src/` | ~2k lines | TypeScript/Node v2 schema/model/repository validation, flat build, lockfile, Node Git, Snakemake CLI adapter and `gvne` CLI. |
+| `core` | `core/src/` | ~2.2k lines | TypeScript/Node v2 schema/model/repository validation, flat/composite build, lockfile, Node Git, Snakemake CLI adapter and `gvne` CLI. |
 | `schema` | `schema/*.schema.json` | 4 schemas | v2 module, scene, repository and lockfile contracts. |
 | `pyrunner` (inside `electron-app`) | `src/pyrunner/__main__.py`, `pyrunner.py` | ~0.5k lines | JSON query dispatcher; PyInstaller target bundled into the app. |
 | `docs` | `docs/index.md` | ~85 files | Sphinx/MyST user guide and tutorials. |
@@ -453,9 +453,9 @@ for the target layout, compatibility rules and phased path.
 
 **Implementation status (2026-12-10):** the v2 JSON Schemas and the initial
 TypeScript/Node `core/` are in place: schema/model/repository validation, flat
-scene build, lockfile generation, Node Git, Snakemake CLI adapter and the `gvne`
-CLI (19 tests). Hierarchical expansion, v1 conversion, UI integration and
-PyInstaller removal are next.
+and composite scene build, lockfile generation, Node Git, Snakemake CLI adapter
+and the `gvne` CLI (20 tests). v1 conversion, UI integration and PyInstaller
+removal are next.
 
 ## 11. Glossary
 

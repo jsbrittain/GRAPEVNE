@@ -227,7 +227,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `runner`: `pytest` | 33 passed, 1 skipped |
 | `runner`: `ruff check runner` | passed |
 | `core`: `yarn typecheck` | passed |
-| `core`: `yarn test` | 19 passed |
+| `core`: `yarn test` | 20 passed |
 | `nodemapper`: `yarn lint` | 0 errors, 41 warnings |
 | `nodemapper`: `yarn test` | 3 passed (2 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |

@@ -23,6 +23,7 @@ Current skeleton scope:
 - `module.yaml`, `grapevne.repo.yaml` and scene validation
 - local repository discovery
 - v2 scene build: copy modules, generate `config.yaml` and `Snakefile`
+- composite module expansion via `module.yaml: scene` + boundary port/output mappings
 - lockfile generation with content/config hashes
 - Node Git adapter (status, stage/unstage, commit, pull/push, clone)
 - Snakemake CLI adapter: probe, lint, DAG, targets, delete-output, run

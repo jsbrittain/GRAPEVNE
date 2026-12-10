@@ -54,6 +54,27 @@ test("builds a flat v2 scene", () => {
   }
 });
 
+test("expands a composite module", () => {
+  const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
+  try {
+    const result = buildScene(
+      loadScene(join(FIXTURES, "scene-composite.json")),
+      loadRepository(REPO),
+      output,
+    );
+    assert.deepEqual(result.modules, ["touch", "copy_run"]);
+    const config = parseYaml(readFileSync(result.config, "utf8")) as Record<string, unknown>;
+    assert.equal(config.pipeline, undefined);
+    const copyRun = config.copy_run as Record<string, unknown>;
+    const inner = copyRun.config as Record<string, unknown>;
+    assert.equal(inner.namespace, "copy_run");
+    const ports = inner.ports as Record<string, unknown>[];
+    assert.equal(ports[0]?.namespace, "touch");
+  } finally {
+    rmSync(output, { recursive: true, force: true });
+  }
+});
+
 test("rejects an unconnected required port", () => {
   const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
   const scenePath = join(output, "scene.json");

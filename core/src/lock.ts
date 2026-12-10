@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
-import { moduleForNode, readValues } from "./build.js";
+import { moduleForNode, readValues } from "./module-utils.js";
 import type { Repository, Scene } from "./model.js";
 import { moduleDirectory } from "./model.js";
 import { validateDocument } from "./schema.js";
