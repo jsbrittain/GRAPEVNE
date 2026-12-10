@@ -8,6 +8,6 @@ if ! command -v yarn >/dev/null 2>&1; then
 fi
 
 yarn install --immutable
-yarn typecheck
 yarn build
+yarn typecheck
 yarn test
