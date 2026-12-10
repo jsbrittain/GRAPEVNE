@@ -25,7 +25,6 @@ import { IModulesList } from 'redux/reducers/builder';
 import { IRepo } from 'redux/reducers/settings';
 
 const builderAPI = window.builderAPI;
-const runnerAPI = window.runnerAPI;
 
 export const builderMiddleware = ({ getState, dispatch }) => {
   return (next) => {
@@ -173,9 +172,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             nodename: action.payload,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
-            dispatchString: dispatch,
             dispatchNodeList: dispatch,
-            snakemake_backend: state.settings.snakemake_backend,
           });
           break;
 
@@ -603,65 +600,47 @@ interface ICheckNodeDependencies {
   nodename: string;
   nodes: Node[];
   edges: Edge[];
-  dispatchString: TPayloadString;
   dispatchNodeList: TPayloadNodeList;
-  snakemake_backend: string;
 }
 
 const CheckNodeDependencies = async ({
   nodename,
   nodes,
   edges,
-  dispatchString,
   dispatchNodeList,
-  snakemake_backend,
 }: ICheckNodeDependencies) => {
-  // Identify all incoming connections to the Target node and build
-  //  a JSON Builder object, given it's immediate dependencies
   const app = BuilderEngine.Instance;
   const node = app.getNodeByName(nodename, nodes);
-  const inputNodes = app.getNodeInputNodes(node, nodes, edges);
-  const depNodeNames = Object.values(inputNodes) as string[];
-  depNodeNames.unshift(nodename);
-  const jsDeps = app.getModuleListJSONFromNodeNames(depNodeNames, nodes, edges);
-
-  // Submit Build request
-  const query: Query = {
+  if (!node) return;
+  const status = app.CheckNodeDependencies(node, edges);
+  const data = {
     query: 'runner/check-node-dependencies',
-    data: {
-      format: 'Snakefile',
-      content: JSON.stringify(jsDeps),
-      backend: snakemake_backend,
-    },
+    body: { status },
+    returncode: status === 'ok' ? 0 : 1,
   };
+
   // Set node grey to indicate checking
   const node_type = app.getNodeType(node);
   const all_nodes = app.setNodeColor(node, 'rgb(192,192,192)', nodes);
   dispatchNodeList(builderSetNodes(all_nodes));
 
-  const callback = (data: Query) => {
-    dispatchString(builderUpdateStatusText(''));
-    switch (data['body']['status']) {
-      case 'ok':
-        data['returncode'] = 0;
-        dispatchNodeList(
-          builderSetNodes(
-            app.setNodeColor(node, BuilderEngine.GetModuleTypeColor(node_type), nodes),
-          ),
-        );
-        break;
-      case 'missing':
-        data['returncode'] = 1;
-        dispatchNodeList(builderSetNodes(app.setNodeColor(node, 'red', nodes)));
-        break;
-      default:
-        data['returncode'] = -1;
-        console.error('Unexpected response: ', data['body']);
-    }
-    // Report query response for testing script
-    console.log(data);
-  };
-  callback(await runnerAPI.CheckNodeDependencies(query));
+  switch (status) {
+    case 'ok':
+      dispatchNodeList(
+        builderSetNodes(
+          app.setNodeColor(node, BuilderEngine.GetModuleTypeColor(node_type), nodes),
+        ),
+      );
+      break;
+    case 'missing':
+      dispatchNodeList(builderSetNodes(app.setNodeColor(node, 'red', nodes)));
+      break;
+    default:
+      data['returncode'] = -1;
+      console.error('Unexpected response: ', data);
+  }
+  // Report query response for testing script
+  console.log(data);
 };
 
 interface INodeSelected {
@@ -674,7 +653,14 @@ const NodeSelected = ({ node, dispatchString }: INodeSelected) => {
     id: node.id,
     name: node.data.config.name,
     type: node.data.config.type,
-    nodeparams: JSON.stringify(node.data.config.config, null, 2),
+    nodeparams: JSON.stringify(
+      {
+        ...(node.data.config.config.config ?? {}),
+        docstring: node.data.config.docstring ?? node.data.config.description ?? '',
+      },
+      null,
+      2,
+    ),
   };
   // Open module parameters pane
   dispatchString(builderUpdateNodeInfo(JSON.stringify(payload)));
@@ -712,7 +698,7 @@ const UpdateNodeInfoKey = ({ action, dispatch, nodeinfo, nodes }: IUpdateNodeInf
   console.log('Middleware: UpdateNodeInfoKey');
   const node = getNodeById(nodeinfo.id, nodes) as Node;
   if (node !== null) {
-    const workflow = JSON.parse(JSON.stringify(node.data.config.config));
+    const workflow = JSON.parse(JSON.stringify(node.data.config.config.config));
     const keys = action.payload.keys as string[];
     const indexInto = (obj, indexlist, value) => {
       if (indexlist.length == 1) {

@@ -259,6 +259,8 @@ const GetLocalModulesV2 = (
       name: module.name,
       title: module.title,
       version: module.version,
+      description: module.description,
+      docstring: module.description,
       type: ports.length ? 'module' : 'source',
       org: parts.length > 1 ? parts[1] : String(manifest.name ?? 'local'),
       repo: {
@@ -277,7 +279,7 @@ const GetLocalModulesV2 = (
       outputs,
       config: {
         snakefile: path.join(moduleDir, entrypoint),
-        config: { ...values, ports },
+        config: values,
       },
     });
   }
@@ -286,10 +288,12 @@ const GetLocalModulesV2 = (
 
 const GetLocalModules = (root_folder: string): Array<Record<string, unknown>> => {
   const manifest_file = path.join(path.resolve(root_folder), 'grapevne.repo.yaml');
-  if (fs.existsSync(manifest_file)) {
-    const manifest = yaml.load(fs.readFileSync(manifest_file, 'utf8')) as Record<string, unknown>;
-    return GetLocalModulesV2(path.resolve(root_folder), manifest);
+  if (!fs.existsSync(manifest_file)) {
+    console.warn('Skipping non-v2 local repository:', root_folder);
+    return [];
   }
+  const manifest = yaml.load(fs.readFileSync(manifest_file, 'utf8')) as Record<string, unknown>;
+  return GetLocalModulesV2(path.resolve(root_folder), manifest);
 
   // Legacy v1 layout
   const path_base = path.join(path.resolve(root_folder), 'workflows');
@@ -420,7 +424,7 @@ const GetRemoteModulesGithubV2 = async (
           args: [repo],
           kwargs: { path: `${module_path}/${entrypoint}`, branch },
         },
-        config: { ...values, ports },
+        config: values,
       },
     });
   }
@@ -433,12 +437,8 @@ const GetRemoteModulesGithub = async (
 ): Promise<Record<string, unknown>[]> => {
   const v2 = await GetRemoteModulesGithubV2(repo);
   if (v2) return v2;
-  switch (listing_type) {
-    case 'DirectoryListing':
-      return GetRemoteModulesGithubDirectoryListing(repo);
-    default:
-      throw new Error('Invalid Github listing type.');
-  }
+  console.warn('Skipping non-v2 GitHub repository:', repo, listing_type);
+  return [];
 };
 
 const checkManifest = (repo: string, branch: string) => {

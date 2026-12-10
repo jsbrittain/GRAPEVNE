@@ -99,7 +99,9 @@ export async function fetchRemoteRepository(
   const resolved: SceneRef = { kind: "commit", value: commit };
   const target = options.cacheDir ?? remoteCacheDir(repo, resolved);
   if (!options.refresh && existsSync(join(target, "grapevne.repo.yaml"))) {
-    return loadRepository(target);
+    const repository = loadRepository(target);
+    repository.commit = commit;
+    return repository;
   }
 
   const url = options.url ?? codeloadUrl(repo, resolved);
@@ -156,5 +158,7 @@ export async function fetchRemoteRepository(
     throw error;
   }
 
-  return loadRepository(target);
+  const repository = loadRepository(target);
+  repository.commit = commit;
+  return repository;
 }

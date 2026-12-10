@@ -94,6 +94,7 @@ export interface Repository {
   root: string;
   manifest: RepoManifest;
   modules: ModuleMeta[];
+  commit?: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

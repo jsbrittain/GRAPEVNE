@@ -115,7 +115,7 @@ export default function ParameterList({
   // Get node, name and parameter pairs
   const node_to = getNodeById(id, nodes);
   const node_json = JSON.parse(JSON.stringify(node_to))['data'] as ModuleType;
-  const json = node_json?.config?.config ?? null;
+  const json = node_json?.config?.config?.config ?? null;
   if (json === null) {
     return null;
   }
@@ -133,7 +133,7 @@ export default function ParameterList({
   // Determine if parameter is already connected to another parameter
   let isConnected = false;
   const node = getNodeById(id, nodes);
-  const module_settings = node.data.config.config;
+  const module_settings = node.data.config.config.config;
   const metadata = lookupKey(module_settings, keylist, ':' + keyitem);
   let target_keylist_str = '';
   if (metadata !== undefined) {
@@ -147,7 +147,7 @@ export default function ParameterList({
 
     // Add pairing between 'key/keylist' param and selection, into node.id
     const newnode_to = JSON.parse(JSON.stringify(node_to));
-    const node_config = newnode_to.data.config.config;
+    const node_config = newnode_to.data.config.config.config;
     let pmap = node_config;
     for (let i = 0; i < keylist.length; i++) {
       if (pmap[keylist[i]] === undefined)
@@ -162,7 +162,7 @@ export default function ParameterList({
     pmap_metadata['link'] = param_from;
 
     // Update node with new parameter map
-    newnode_to.data.config.config = node_config;
+    newnode_to.data.config.config.config = node_config;
     dispatch(builderUpdateNode(newnode_to));
     dispatch(builderNodeSelected(newnode_to));
   };
@@ -171,7 +171,7 @@ export default function ParameterList({
     console.log('Disconnect parameter: ', keyitem);
     const node = getNodeById(id, nodes);
     const newnode = JSON.parse(JSON.stringify(node));
-    const module_settings = newnode.data.config.config;
+    const module_settings = newnode.data.config.config.config;
     const metadata = lookupKey(module_settings, keylist, ':' + keyitem);
     delete metadata['link'];
     if (Object.keys(metadata).length === 0) {
@@ -188,7 +188,7 @@ export default function ParameterList({
 
   const NodeParameters = ({ node, keylist }: INodeParametersProps) => {
     // Isolate current branch in the json tree (indexed by keylist)
-    let jsonObj = JSON.parse(JSON.stringify(node))['data']['config']['config'];
+    let jsonObj = JSON.parse(JSON.stringify(node))['data']['config']['config']['config'];
     for (let i = 0; i < keylist.length; i++) {
       jsonObj = jsonObj[keylist[i]];
     }

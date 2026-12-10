@@ -35,14 +35,13 @@ Implementation has started: the v2 schemas and the initial TypeScript/Node core
 (schema/model/repository validation, flat/composite build, lockfile, Node Git,
 Snakemake CLI adapter and `gvne` CLI) exist. Local and remote v2 discovery,
 core build, Node Snakemake build-and-run, remote fetch/cache and v2 scene
-save/load are wired into Electron. The default repository is
-`jsbrittain/grapevne-modules`. Finish-up v2-native module editing, v1 conversion
-and PyInstaller removal remain; `TECH_DEBT.md` tracks the work.
+lockfiles and save/load are wired into Electron. The default repository is
+`jsbrittain/grapevne-modules`. The PyInstaller/Python application sidecar has
+been removed; a v1 scene importer and editor/E2E polish remain.
 Each decision is also recorded in [`adr/`](adr/README.md) (ADR-0001–0007).
 
-**Current blocker (TD-073):** the UI graph still adapts v2 module descriptors to
-the legacy nested shape. Finish-up v2-native module editing and a v1 scene
-importer are required before Python/PyInstaller removal.
+**Current blocker (TD-073):** there is no one-way importer for old v1 saved
+scenes. The editor/link UI and packaged v2 E2E coverage also need polish.
 
 ### 0.1 Repository workflow
 

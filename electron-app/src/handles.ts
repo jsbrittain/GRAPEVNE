@@ -6,7 +6,6 @@ import web from './web';
 
 import { dialog, IpcMainInvokeEvent, shell } from 'electron';
 import { Build, CondaSearch, INewModuleState } from './newmodule';
-import { ProcessQuery, RunWorkflow } from './pyrunner';
 import { BuildV2SceneTo, BuildV2SceneZip, IsV2Scene, RunV2Snakemake } from './coreBridge';
 import { Core } from './coreGit';
 
@@ -41,26 +40,6 @@ const ErrorReturn = (query: string, err: Query) => {
   };
 };
 
-const SafeProcessQuery = async (
-  event: Event,
-  query: Query,
-  stderr_callback: (cmd: string) => void,
-) => {
-  try {
-    const data = await ProcessQuery(event, query);
-    if (data['returncode'] !== 0) {
-      stderr_callback('Error processing query.');
-      stderr_callback((data['data'] as Query)['stderr'] as string);
-      return ErrorReturn(query.query as string, data);
-    }
-    return data;
-  } catch (err) {
-    stderr_callback('Error processing query.');
-    stderr_callback(err as string);
-    return ErrorReturn(query.query as string, err as Query);
-  }
-};
-
 ///////////////////////////////////////////////////////////////////////////////
 // Display query handlers
 ///////////////////////////////////////////////////////////////////////////////
@@ -70,7 +49,30 @@ export async function display_FolderInfo(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const content = String((query['data'] as Query)?.['content'] ?? '.');
+  let entries: import('fs').Dirent[] = [];
+  try {
+    entries = fs.readdirSync(content, { withFileTypes: true });
+  } catch {
+    entries = [];
+  }
+  const visible = entries.filter((entry) => !entry.name.startsWith('.'));
+  const directories = visible
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  const files = visible
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  const body = JSON.stringify({
+    foldername: content,
+    contents: [
+      ...directories.map((name) => ({ name, isdir: true })),
+      ...files.map((name) => ({ name, isdir: false })),
+    ],
+  });
+  return { query: query['query'], body, returncode: 0 };
 }
 
 export async function display_SelectFolder(
@@ -122,6 +124,13 @@ export async function builder_GetModuleConfigFilesList(event: Event, snakefile: 
   return await web.GetModuleConfigFilesList(snakefile);
 }
 
+const UnsupportedBuild = (query: Query): Record<string, unknown> => ({
+  query: query['query'],
+  body: {},
+  data: { stderr: 'Only v2 scenes are supported; convert legacy modules and scenes first.' },
+  returncode: 1,
+});
+
 const TryBuildV2 = async (query: Query): Promise<Record<string, unknown> | null> => {
   const data = query['data'] as Query | undefined;
   const content = data?.['content'];
@@ -131,7 +140,7 @@ const TryBuildV2 = async (query: Query): Promise<Record<string, unknown> | null>
   try {
     const buildPath = data?.['build_path'];
     if (typeof buildPath === 'string' && buildPath.length > 0) {
-      const folder = await BuildV2SceneTo(content, repoRoot, buildPath);
+      const folder = await BuildV2SceneTo(content, repoRoot, buildPath, false);
       return {
         query: query['query'],
         body: { folder, workdir: folder },
@@ -163,25 +172,12 @@ export async function builder_BuildAsModule(
   stderr_callback: (cmd: string) => void,
 ) {
   const v2 = await TryBuildV2(query);
-  if (v2) {
-    const zipfile = (v2['body'] as Query)['zipfile'] as string | undefined;
-    if (zipfile) v2['zip'] = fs.readFileSync(zipfile, { encoding: 'base64' });
-    return v2;
+  if (!v2) {
+    return UnsupportedBuild(query);
   }
-  // This implementation relies on Python saving the zip file to disk, then
-  // reading it back in.
-  const data = await ProcessQuery(event, query);
-  if (data['returncode'] !== 0) {
-    stderr_callback('Error building module.');
-    stderr_callback((data['data'] as Query)['stderr'] as string);
-    return ErrorReturn(query.query as string, data);
-  }
-  // Module returned as zip file
-  const zipfile = (data['body'] as Query)['zipfile'] as string;
-  if (zipfile) {
-    data['zip'] = fs.readFileSync(zipfile, { encoding: 'base64' });
-  }
-  return data;
+  const zipfile = (v2['body'] as Query)['zipfile'] as string | undefined;
+  if (zipfile) v2['zip'] = fs.readFileSync(zipfile, { encoding: 'base64' });
+  return v2;
 }
 
 export async function builder_BuildAsWorkflow(
@@ -190,25 +186,12 @@ export async function builder_BuildAsWorkflow(
   stderr_callback: (cmd: string) => void,
 ) {
   const v2 = await TryBuildV2(query);
-  if (v2) {
-    const zipfile = (v2['body'] as Query)['zipfile'] as string | undefined;
-    if (zipfile) v2['zip'] = fs.readFileSync(zipfile, { encoding: 'base64' });
-    return v2;
+  if (!v2) {
+    return UnsupportedBuild(query);
   }
-  // This implementation relies on Python saving the zip file to disk, then
-  // reading it back in.
-  const data = await ProcessQuery(event, query);
-  if (data['returncode'] !== 0) {
-    stderr_callback('Error building workflow.');
-    stderr_callback((data['data'] as Query)['stderr'] as string);
-    return ErrorReturn(query.query as string, data);
-  }
-  // Module returned as zip file
-  const zipfile = (data['body'] as Query)['zipfile'] as string;
-  if (zipfile) {
-    data['zip'] = fs.readFileSync(zipfile, { encoding: 'base64' });
-  }
-  return data;
+  const zipfile = (v2['body'] as Query)['zipfile'] as string | undefined;
+  if (zipfile) v2['zip'] = fs.readFileSync(zipfile, { encoding: 'base64' });
+  return v2;
 }
 
 const TryBuildV2Run = async (query: Query): Promise<Record<string, unknown> | null> => {
@@ -245,7 +228,11 @@ export async function builder_BuildAndRun(
   stderr_callback: (cmd: string) => void,
 ) {
   stdout_callback('Building workflow...');
-  const data = (await TryBuildV2Run(query)) ?? (await ProcessQuery(event, query));
+  const data = await TryBuildV2Run(query);
+  if (!data) {
+    stderr_callback('Only v2 scenes are supported; convert legacy modules and scenes first.');
+    return UnsupportedBuild(query);
+  }
   if (data['returncode'] !== 0) {
     stderr_callback('Error building workflow.');
     stderr_callback((data['data'] as Query)['stderr'] as string);
@@ -259,7 +246,6 @@ export async function builder_BuildAndRun(
 
     // Query parameters
     const backend = (query['data'] as Query)['backend'] as string;
-    const conda_backend = (query['data'] as Query)['conda_backend'] as string;
     const environment_variables = (query['data'] as Query)['environment_variables'] as string;
 
     // Convert environment variables string to a dictionary
@@ -274,39 +260,22 @@ export async function builder_BuildAndRun(
       }, {});
 
     // Run the workflow
-    let query_run: Query;
     switch (backend) {
       case 'builtin': {
         const body = data['body'] as Query;
-        if (Array.isArray(body['args'])) {
-          const run = await RunV2Snakemake(
-            body['args'] as string[],
-            body['workdir'] as string,
-            envs,
-            stdout_callback,
-            stderr_callback,
-          );
-          if (run.code !== 0) {
-            stderr_callback(run.stderr || 'Workflow failed.');
-            data['returncode'] = run.code ?? 1;
-          } else {
-            stdout_callback('Workflow complete.');
-          }
-          break;
+        const run = await RunV2Snakemake(
+          body['args'] as string[],
+          body['workdir'] as string,
+          envs,
+          stdout_callback,
+          stderr_callback,
+        );
+        if (run.code !== 0) {
+          stderr_callback(run.stderr || 'Workflow failed.');
+          data['returncode'] = run.code ?? 1;
+        } else {
+          stdout_callback('Workflow complete.');
         }
-        query_run = {
-          query: 'runner/snakemake-run',
-          data: {
-            format: 'Snakefile',
-            content: {
-              workdir: (data['body'] as Query)['workdir'],
-              command: (data['body'] as Query)['command'],
-            },
-          },
-        };
-        console.log('Run query: ' + JSON.stringify(query_run));
-        await RunWorkflow(event, query_run, conda_backend, envs, stdout_callback, stderr_callback);
-        stdout_callback('Workflow complete.');
         break;
       }
 
@@ -333,10 +302,11 @@ export async function builder_CleanBuildFolder(
   status_callback: (status: string) => void,
 ) {
   status_callback('Cleaning build folder...');
-  const data = await ProcessQuery(event, query);
+  const content = (query['data'] as Query)?.['content'] as Query | undefined;
+  const folder = content?.['path'] as string | undefined;
+  if (folder) fs.rmSync(folder, { recursive: true, force: true });
   status_callback('Build folder cleaned.');
-  data['returncode'] = 0;
-  return data;
+  return { query: query['query'], body: {}, returncode: 0 };
 }
 
 export async function builder_OpenResultsFolder(event: Event, workdir: string) {
@@ -370,90 +340,6 @@ export async function builder_GetConfigFilenameFromSnakefile(
 export async function builder_CreateFolder(event: Event, folder: string) {
   fs.mkdirSync(folder, { recursive: true });
   return { query: 'builder/create-folder', body: 'OK', returncode: 0 };
-}
-
-///////////////////////////////////////////////////////////////////////////////
-// Runner query handlers
-///////////////////////////////////////////////////////////////////////////////
-
-export async function runner_Build(
-  event: Event,
-  query: Query,
-  stderr_callback: (cmd: string) => void,
-) {
-  const data = await ProcessQuery(event, query);
-  if (data['returncode'] !== 0) {
-    stderr_callback('Error building workflow.');
-    stderr_callback((data['data'] as Query)['stderr'] as string);
-    return ErrorReturn(query.query as string, data);
-  }
-  return data;
-}
-
-export async function runner_DeleteResults(
-  event: Event,
-  query: Query,
-  stderr_callback: (cmd: string) => void,
-) {
-  return await SafeProcessQuery(event, query, stderr_callback);
-}
-
-export async function runner_Lint(
-  event: Event,
-  query: Query,
-  stderr_callback: (cmd: string) => void,
-) {
-  return await SafeProcessQuery(event, query, stderr_callback);
-}
-
-export async function runner_LoadWorkflow(
-  event: Event,
-  query: Query,
-  stderr_callback: (cmd: string) => void,
-) {
-  return await SafeProcessQuery(event, query, stderr_callback);
-}
-
-export async function runner_Tokenize(
-  event: Event,
-  query: Query,
-  stderr_callback: (cmd: string) => void,
-) {
-  return await SafeProcessQuery(event, query, stderr_callback);
-}
-
-export async function runner_TokenizeLoad(
-  event: Event,
-  query: Query,
-  stderr_callback: (cmd: string) => void,
-) {
-  return await SafeProcessQuery(event, query, stderr_callback);
-}
-
-export async function runner_JobStatus(
-  event: Event,
-  query: Query,
-  stderr_callback: (cmd: string) => void,
-) {
-  return await SafeProcessQuery(event, query, stderr_callback);
-}
-
-export async function runner_Launch(
-  event: Event,
-  query: Query,
-  stderr_callback: (cmd: string) => void,
-) {
-  return await SafeProcessQuery(event, query, stderr_callback);
-}
-
-export async function runner_CheckNodeDependencies(
-  event: Event,
-  query: Query,
-  stderr_callback: (cmd: string) => void,
-) {
-  const rtn = await SafeProcessQuery(event, query, stderr_callback);
-  console.log('CheckNodeDependencies (handles.ts): ' + JSON.stringify(rtn));
-  return rtn;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -14,12 +14,6 @@ done
 
 RUNNER_OS=${RUNNER_OS:-$(uname)}
 
-# install miniforge if not already installed
-if ! command -v mamba &> /dev/null
-then
-    source ./install_miniforge.sh
-fi
-
 # launch GRAPEVNE in the background and in debug mode
 PKG=$(ls ./out | grep GRAPEVNE)
 if [[ "$RUNNER_OS" == "Windows" ]]; then

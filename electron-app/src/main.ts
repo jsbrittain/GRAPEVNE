@@ -139,34 +139,6 @@ app.whenReady().then(() => {
     handles.builder_CreateFolder(event, folder),
   );
 
-  // Runner
-  ipcMain.handle('runner/build', (event: Event, data: Query) =>
-    handles.runner_Build(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/deleteresults', (event: Event, data: Query) =>
-    handles.runner_DeleteResults(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/lint', (event: Event, data: Query) =>
-    handles.runner_Lint(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/loadworkflow', (event: Event, data: Query) =>
-    handles.runner_LoadWorkflow(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/tokenize', (event: Event, data: Query) =>
-    handles.runner_Tokenize(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/tokenize_load', (event: Event, data: Query) =>
-    handles.runner_TokenizeLoad(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/jobstatus', (event: Event, data: Query) =>
-    handles.runner_JobStatus(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/launch', (event: Event, data: Query) =>
-    handles.runner_Launch(event, data, stderr_callback),
-  );
-  ipcMain.handle('runner/check-node-dependencies', (event: Event, data: Query) =>
-    handles.runner_CheckNodeDependencies(event, data, stderr_callback),
-  );
 
   // NewModule
   ipcMain.handle('newmodule/build', handles.newmodule_Build);

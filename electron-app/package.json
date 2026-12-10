@@ -6,18 +6,17 @@
   "scripts": {
     "start": "electron-forge start -- --no-sandbox",
     "lint": "eslint src/**/*.{ts,tsx}",
-    "build": "tsc",
+    "build": "yarn build:core && yarn clean && tsc",
     "test": "jest ./src",
-    "postbuild-tests": "jest --runInBand ./postbuild_tests",
-    "postbuild-tests-no-containers": "jest --runInBand ./postbuild_tests --no-containers",
+    "postbuild-tests": "jest --runInBand ./postbuild_tests/smoke.test.ts",
+    "postbuild-tests-no-containers": "jest --runInBand ./postbuild_tests/smoke.test.ts --no-containers",
     "format": "prettier --write 'src/**/*.{ts,tsx,js}' 'postbuild_tests/*.{ts,tsx,js}'",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "publish": "electron-forge publish",
     "build:core": "cd ../core && yarn install --immutable && yarn build",
-    "sync:core": "rm -rf node_modules/grapevne-core && yarn install",
-    "prestart": "yarn build:core && yarn sync:core",
-    "prebuild": "yarn build:core"
+    "prestart": "yarn build:core && yarn clean && tsc",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
   },
   "prettier": {
     "printWidth": 100,
@@ -63,16 +62,17 @@
     "webpack": "^5.102.1"
   },
   "dependencies": {
+    "ajv": "^8.17.1",
     "axios": "^1.13.1",
     "electron-chromedriver": "37.7.1",
     "electron-squirrel-startup": "^1.0.1",
     "electron-store": "^10.1.0",
-    "grapevne-core": "file:../core",
     "js-yaml": "^4.1.0",
     "jszip": "^3.10.1",
     "node-pty": "1.1.0-beta38",
     "ts-loader": "^9.5.4",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "yaml": "^2.8.1"
   },
   "packageManager": "yarn@4.3.1",
   "resolutions": {

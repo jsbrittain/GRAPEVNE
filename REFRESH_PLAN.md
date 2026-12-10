@@ -257,12 +257,12 @@ paths.
    - Implement `grapevne.repo.yaml` + `module.yaml` + config/schema separation;
      provide the best-effort v1 converter.
 3. **Snakemake CLI adapter (`TD-027`, `TD-057`).**
-   - Spawn `snakemake` with argv arrays; no imports or private APIs.
-   - v9 target, v8 fallback; pin Snakemake/plugins together; parity gate.
-4. **Remove the Python application path (`TD-072`).**
-   - Replace GitPython with Node Git.
-   - Remove `pyrunner`, PyInstaller, `builder`, `runner` and the Python `core/`
-     from the shipped app and build scripts.
+   - Done: spawn `snakemake` with argv arrays; no imports or private APIs.
+   - Remaining: v9 parity gate and plugin pinning for external runtimes.
+4. **Remove the Python application path (`TD-072`) — done.**
+   - Replaced GitPython with Node Git.
+   - Removed `pyrunner`, PyInstaller and Python app queries from the shipped
+     app and build scripts; `builder/`/`runner/` remain historical test code.
 5. **Renderer graph engine (`TD-045`).**
    - One serialiser, one expander, one connector builder; unit-test groups,
      multi-port modules, partial selections and hierarchical expansion.
