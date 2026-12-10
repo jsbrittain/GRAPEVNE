@@ -209,6 +209,10 @@ the result to a temporary file for the renderer to download.
 cd nodemapper   && yarn start     # webpack dev server on :5001
 cd electron-app && yarn start     # Electron connects to :5001
 
+# Local v2 development repository (appended to the repository list on startup)
+export GRAPEVNE_DEV_REPO="$PWD/examples/v2-repo"
+cd electron-app && yarn start
+
 # Python components (from each component directory)
 cd builder && ./run_tests.sh      # uv sync, install, ruff, pytest
 cd runner  && ./run_tests.sh      # same; installs ../builder editable

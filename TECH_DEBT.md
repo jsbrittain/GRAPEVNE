@@ -1358,8 +1358,9 @@ repository/cache.
 4. Route remaining remote/v1 paths through the core, then remove the Python
    builder/runner and PyInstaller.
 
-**Tests:** v2 repository discovery; scene v1→v2 conversion; build parity for
-flat/composite scenes; packaged app has no Python application process.
+**Tests:** v2 repository discovery; v2 scene save/load round-trip; core package
+schema/runtime resolution; build parity for flat/composite scenes; remote v2
+cache; packaged app has no Python application process.
 
 ---
 
