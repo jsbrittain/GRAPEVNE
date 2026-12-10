@@ -9,6 +9,12 @@ runtime.
 yarn install
 yarn typecheck
 yarn test
+yarn gvne version
+yarn gvne validate fixtures/repo-v2
+yarn gvne modules list fixtures/repo-v2 --json
+yarn gvne build fixtures/scene-v2.json --repo fixtures/repo-v2 -o /tmp/build
+yarn gvne lock fixtures/scene-v2.json --repo fixtures/repo-v2 -o /tmp/grapevne.lock.json
+yarn gvne probe --json
 ```
 
 Current skeleton scope:
@@ -17,9 +23,14 @@ Current skeleton scope:
 - `module.yaml`, `grapevne.repo.yaml` and scene validation
 - local repository discovery
 - v2 scene build: copy modules, generate `config.yaml` and `Snakefile`
-- fixtures for the v2 repository and scene
+- lockfile generation with content/config hashes
+- Node Git adapter (status, stage/unstage, commit, pull/push, clone)
+- Snakemake CLI adapter: probe, lint, DAG, targets, delete-output, run
+- `gvne` CLI: `version`, `validate`, `modules list/get`, `build`, `lock`,
+  `probe`, `lint`, `dag`, `targets`, `delete`, `run`
+- fixtures for the v2 repository, scene and flat golden build
 
-Git, lockfiles, the Snakemake CLI adapter and the v1 converter are next-phase.
+Hierarchical expansion, v1 conversion and UI integration are next-phase.
 
 The generated flat fixture workflow is manually verified with
 `snakemake --lint` (Snakemake 8.30.0); warnings are expected for the fixture's
