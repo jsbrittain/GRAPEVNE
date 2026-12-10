@@ -17,6 +17,25 @@ Download GRAPEVNE from [github releases](https://github.com/kraemer-lab/GRAPEVNE
 
 Check out our [tutorial workflows](https://grapevne.readthedocs.io/en/latest/getting_started/quickstart.html) and extended features in our [documentation](https://GRAPEVNE.readthedocs.io).
 
+## Repository documentation
+
+Maintainers and coding agents should start with:
+
+- [AGENTS.md](AGENTS.md) — build/test commands, repository conventions and known traps.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — component map, data flows, contracts and security boundaries.
+- [TECH_DEBT.md](TECH_DEBT.md) — defect and technical-debt register (`TD-xxx`).
+- [REFRESH_PLAN.md](REFRESH_PLAN.md) — staged plan for updating and maintaining the repository.
+- [MIGRATION_PATH.md](MIGRATION_PATH.md) — broader architectural changes and compatibility-aware migration path.
+- [rfc/](rfc/README.md) — contract v2, module repository v2 and core/CLI design records.
+- [adr/](adr/README.md) — accepted architecture decisions.
+
+## Project status
+
+The core-first redesign is being developed and tested on the
+`jsbrittain/GRAPEVNE` fork, targeting a **0.5.0 pre-release**. Upstream
+`kraemer-lab/GRAPEVNE` remains read-only until the complete reset is accepted;
+see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
+
 ## Have a question?
 
 Check out our [Q&A Board](https://github.com/kraemer-lab/GRAPEVNE/discussions/categories/q-a), it may have already been asked and answered! If not, feel free to ask!
