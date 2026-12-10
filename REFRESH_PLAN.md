@@ -239,6 +239,9 @@ compatibility shims.
 **Objective:** Port the application core to TypeScript; reduce Python to the
 Snakemake execution runtime.
 
+**Prerequisite (TD-073):** create or migrate a v2 module repository and add
+remote v2 fetch/cache before switching UI discovery and graph serialization.
+
 ### Work packages
 
 1. **Core/schema extraction (`TD-021`, `TD-029`, `TD-031`, `TD-032`, `TD-062`).**
