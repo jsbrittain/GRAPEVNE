@@ -7,9 +7,9 @@ import test from "node:test";
 
 import { main } from "../src/cli.js";
 
-const FIXTURES = fileURLToPath(new URL("../fixtures/", import.meta.url));
-const REPO = join(FIXTURES, "repo-v2");
-const SCENE = join(FIXTURES, "scene-v2.json");
+const FIXTURES = fileURLToPath(new URL("../../examples/v2-repo/", import.meta.url));
+const REPO = FIXTURES;
+const SCENE = join(FIXTURES, "scenes/flat.json");
 
 async function capture(fn: () => Promise<number>): Promise<{ code: number; output: string }> {
   const original = console.log;

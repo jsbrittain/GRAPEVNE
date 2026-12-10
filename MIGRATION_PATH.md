@@ -262,16 +262,18 @@ GRAPEVNE/
 │   └── lock.schema.json
 ├── core/                   # TypeScript/Node core package + gvne CLI
 │   └── src/
-│       ├── model/          # nodes, ports, optionality, links
-│       ├── build/          # graph -> Snakefile/config
-│       ├── validate/       # schema + graph validation
-│       ├── execute/        # Snakemake CLI adapter, run events
-│       ├── repositories/   # GitHub/local repo + cache/lock
-│       └── git/            # Node Git adapter
+│       ├── model.ts        # nodes, ports, optionality, links
+│       ├── build.ts        # graph -> Snakefile/config
+│       ├── expand.ts       # composite module expansion
+│       ├── lock.ts         # lockfile
+│       ├── execute.ts      # Snakemake CLI adapter
+│       ├── repositories.ts # GitHub/local repo discovery
+│       └── git.ts          # Node Git adapter
 ├── apps/
 │   ├── desktop/            # current electron-app (Electron main/preload/IPC)
 │   └── ui/                 # current nodemapper (React shell)
-├── runtime/                # Miniforge/Snakemake provisioning scripts
+├── runtime/                # gvne_helper.py + Miniforge/Snakemake provisioning
+├── examples/v2-repo/       # tracked reference modules/scenes
 ├── tools/
 │   └── migrate-v1/         # one-way v1 module/scene/repo converter
 └── tests/
@@ -359,6 +361,9 @@ Benefits:
   legacy layout; `tools/migrate-v1` converts old repos best-effort.
 - Composite modules embed a v2 scene and map boundary ports/outputs to internal
   nodes; this replaces the old Snakefile/config expansion convention.
+- Runtime connectivity is passed in a reserved `gvne` config block; module
+  authors use `runtime/gvne_helper.py` (`input`/`output`/`param`) instead of
+  reading framework keys directly.
 
 ## 4. Design decisions and options
 

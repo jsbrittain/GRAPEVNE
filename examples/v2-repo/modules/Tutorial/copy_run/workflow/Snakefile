@@ -1,0 +1,23 @@
+configfile: "config/config.yaml"
+
+from gvne_helper import Gvne
+
+gvne = Gvne(config)
+
+rule all:
+    input:
+        gvne.output("out", "data.csv")
+
+rule copy_run:
+    input:
+        gvne.input("in", "data.csv")
+    output:
+        gvne.output("out", "data.csv")
+    params:
+        threshold=gvne.param("threshold", 0.5)
+    log:
+        "logs/copy_run.log"
+    conda:
+        "envs/env.yaml"
+    shell:
+        "cp {input} {output}"

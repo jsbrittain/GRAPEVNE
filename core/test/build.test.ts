@@ -9,9 +9,9 @@ import { parse as parseYaml } from "yaml";
 
 import { buildScene, loadRepository, loadScene, SchemaValidationError } from "../src/index.js";
 
-const FIXTURES = fileURLToPath(new URL("../fixtures/", import.meta.url));
-const REPO = join(FIXTURES, "repo-v2");
-const SCENE = join(FIXTURES, "scene-v2.json");
+const FIXTURES = fileURLToPath(new URL("../../examples/v2-repo/", import.meta.url));
+const REPO = FIXTURES;
+const SCENE = join(FIXTURES, "scenes/flat.json");
 
 test("builds a flat v2 scene", () => {
   const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
@@ -38,10 +38,10 @@ test("builds a flat v2 scene", () => {
     assert.equal(copyRun.name, "Copy run");
     assert.equal(copyRun.type, "module");
     const inner = copyRun.config as Record<string, unknown>;
-    assert.equal(inner.namespace, "copy_run");
-    const ports = inner.ports as Record<string, unknown>[];
-    assert.equal(ports[0]?.ref, "in");
-    assert.equal(ports[0]?.namespace, "touch");
+    const gvne = inner.gvne as Record<string, unknown>;
+    assert.equal(gvne.namespace, "copy_run");
+    assert.deepEqual(gvne.inputs, { in: "touch" });
+    assert.deepEqual(gvne.outputs, { out: "copy_run" });
     assert.equal(inner.input, "results/in/data.csv");
 
     assert.ok(
@@ -49,6 +49,7 @@ test("builds a flat v2 scene", () => {
         "rule all",
       ),
     );
+    assert.ok(readFileSync(join(output, "workflow/gvne_helper.py"), "utf8").includes("class Gvne"));
   } finally {
     rmSync(output, { recursive: true, force: true });
   }
@@ -58,7 +59,7 @@ test("expands a composite module", () => {
   const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
   try {
     const result = buildScene(
-      loadScene(join(FIXTURES, "scene-composite.json")),
+      loadScene(join(FIXTURES, "scenes/composite.json")),
       loadRepository(REPO),
       output,
     );
@@ -67,9 +68,10 @@ test("expands a composite module", () => {
     assert.equal(config.pipeline, undefined);
     const copyRun = config.copy_run as Record<string, unknown>;
     const inner = copyRun.config as Record<string, unknown>;
-    assert.equal(inner.namespace, "copy_run");
-    const ports = inner.ports as Record<string, unknown>[];
-    assert.equal(ports[0]?.namespace, "touch");
+    const gvne = inner.gvne as Record<string, unknown>;
+    assert.equal(gvne.namespace, "copy_run");
+    assert.deepEqual(gvne.inputs, { in: "touch" });
+    assert.deepEqual(gvne.outputs, { out: "copy_run" });
   } finally {
     rmSync(output, { recursive: true, force: true });
   }

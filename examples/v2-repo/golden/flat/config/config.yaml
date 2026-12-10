@@ -1,12 +1,15 @@
-ports: []
 touch:
   name: Touch
   type: source
   snakefile: modules/touch/workflow/Snakefile
   config:
     output: results/out/touched.txt
-    ports: []
-    namespace: touch
+    gvne:
+      name: Touch
+      inputs: {}
+      outputs:
+        out: touch
+      namespace: touch
 copy_run:
   name: Copy run
   type: module
@@ -14,10 +17,10 @@ copy_run:
   config:
     input: results/in/data.csv
     output: results/out/data.csv
-    ports:
-      - ref: in
-        label: Input
-        namespace: touch
-        optional: false
-        multiple: false
-    namespace: copy_run
+    gvne:
+      name: Copy run
+      inputs:
+        in: touch
+      outputs:
+        out: copy_run
+      namespace: copy_run

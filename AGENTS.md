@@ -29,8 +29,10 @@ core. It is **not** managed by a root workspace.
 | `electron-app/` | TypeScript / Electron 37 | Desktop shell, IPC handlers, GitHub/local module discovery, new-module generator, Python sidecar launcher. |
 | `builder/` | Python 3.12+ | Legacy converter from the UI's module graph into a Snakemake workflow and packaged modules. |
 | `runner/` | Python 3.12+ | Legacy Snakemake invocation/DAG/lint/run wrapper and Git operations. |
-| `core/` | TypeScript / Node | Node-first v2 core: schema/model/repository validation; build/Git/execution next-phase. |
+| `core/` | TypeScript / Node | Node-first v2 core: schema/model/repository validation, build, lockfile, Git, Snakemake CLI adapter and `gvne` CLI. |
 | `schema/` | JSON Schema | v2 contract sources for modules, scenes, repositories and lockfiles. |
+| `runtime/` | Python helper | Tiny generated-workflow boundary helper; no runtime package installs. |
+| `examples/v2-repo/` | YAML / Snakemake | In-repo v2 reference modules and scenes for development/tests. |
 | `docs/` | Markdown / Sphinx | User and developer documentation, published on Read the Docs. |
 
 Runtime dependencies that are **not** in this repository:
@@ -105,7 +107,9 @@ is a headless, schema-first core with `grapevne` behind an optional adapter; see
 │       ├── github/github.py               # GitPython wrapper (~466 lines)
 │       └── TokenizeFile.py                # Snakefile tokenizer
 ├── core/                     # TypeScript/Node v2 core + tests
-│   └── src/                  # schema/model/repositories
+│   └── src/                  # schema/model/repositories/build/git/execute/cli
+├── runtime/                  # generated-workflow helper (gvne_helper.py)
+├── examples/v2-repo/         # tracked v2 reference modules/scenes
 ├── schema/                   # v2 JSON Schema sources
 ├── adr/                      # accepted architecture decisions
 ├── rfc/                      # accepted design proposals

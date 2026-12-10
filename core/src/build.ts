@@ -1,5 +1,6 @@
-import { cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, posix, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { stringify as stringifyYaml } from "yaml";
 
@@ -8,6 +9,8 @@ import { expandScene } from "./expand.js";
 import type { ModuleMeta, Repository, Scene } from "./model.js";
 import { moduleDirectory } from "./model.js";
 import { moduleForNode, readValues } from "./module-utils.js";
+
+const HELPER_PATH = fileURLToPath(new URL("../../runtime/gvne_helper.py", import.meta.url));
 
 const IGNORED_NAMES = new Set([
   ".snakemake",
@@ -87,7 +90,7 @@ export function buildScene(scene: Scene, repo: Repository, output: string): Buil
   const outputDir = resolve(output);
   const rules = ruleNames(scene, repo);
   const edges = inputEdges(scene);
-  const config: Record<string, unknown> = { ports: [] };
+  const config: Record<string, unknown> = {};
   const copied: string[] = [];
 
   for (const node of scene.nodes) {
@@ -132,14 +135,19 @@ export function buildScene(scene: Scene, repo: Repository, output: string): Buil
       );
     }
 
+    const output = module.outputs[0];
     config[rule] = {
       name: node.name,
       type: node.type,
       snakefile: posix.join("modules", rule, module.entrypoint),
       config: {
         ...values,
-        ports,
-        namespace: rule,
+        gvne: {
+          name: node.name,
+          inputs: Object.fromEntries(ports.map((port) => [port.ref, port.namespace])),
+          outputs: { [output.ref]: rule },
+          namespace: rule,
+        },
       },
     };
   }
@@ -148,6 +156,7 @@ export function buildScene(scene: Scene, repo: Repository, output: string): Buil
   const configDir = join(outputDir, "config");
   mkdirSync(workflowDir, { recursive: true });
   mkdirSync(configDir, { recursive: true });
+  copyFileSync(HELPER_PATH, join(workflowDir, "gvne_helper.py"));
 
   const lines = ['configfile: "config/config.yaml"', ""];
   for (const node of scene.nodes) {
