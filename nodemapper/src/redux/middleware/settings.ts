@@ -79,15 +79,29 @@ export const ReadStoreConfig = async (dispatch: TPayloadRecord): Promise<void> =
     console.log('Error reading local config: ', error);
     return;
   }
+  const config = local_config as Record<string, unknown>;
+  const repositories = Array.isArray(config.repositories)
+    ? (config.repositories as Array<Record<string, unknown>>)
+    : [];
+
+  // One-way migration: replace the legacy v1 default with the v2 repository.
+  const migrated = repositories.map((repo) =>
+    repo.repo === 'kraemer-lab/vneyard'
+      ? { ...repo, label: 'GRAPEVNE modules', repo: 'jsbrittain/grapevne-modules' }
+      : repo,
+  );
+  if (migrated.some((repo, index) => repo !== repositories[index])) {
+    config.repositories = migrated;
+  }
+
   const devRepo = window.envAPI?.devRepo;
   if (devRepo) {
-    const config = local_config as Record<string, unknown>;
-    const repositories = Array.isArray(config.repositories)
+    const current = Array.isArray(config.repositories)
       ? (config.repositories as Array<Record<string, unknown>>)
-      : [];
-    if (!repositories.some((repo) => repo.repo === devRepo)) {
+      : repositories;
+    if (!current.some((repo) => repo.repo === devRepo)) {
       config.repositories = [
-        ...repositories,
+        ...current,
         {
           active: true,
           type: 'local',
