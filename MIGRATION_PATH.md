@@ -37,6 +37,10 @@ Snakemake CLI adapter and `gvne` CLI) exist. v1 conversion, UI integration and
 PyInstaller removal are next; `TECH_DEBT.md` tracks the work. Each decision is
 also recorded in [`adr/`](adr/README.md) (ADR-0001–0007).
 
+**Current blocker (TD-073):** the UI still emits v1 graphs and the default
+remote repository is v1. A v2 reference repository and remote cache/fetch are
+required before discovery/graph migration and Python removal.
+
 ### 0.1 Repository workflow
 
 - **`upstream` (`kraemer-lab/GRAPEVNE`) is frozen/reference-only.** Do not push,
