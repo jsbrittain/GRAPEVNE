@@ -9,4 +9,5 @@ fi
 
 yarn install --immutable
 yarn typecheck
+yarn build
 yarn test

@@ -408,6 +408,13 @@ const BuildAs = async ({
     },
   };
   const callback = (result) => {
+    if (result['returncode'] !== 0 && result['returncode'] !== undefined) {
+      const detail = (result['data'] as Query)?.['stderr'] ?? 'Unknown build error.';
+      dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
+      dispatchString(builderLogEvent(`Build failed: ${detail}`));
+      dispatchBool(builderBuildInProgress(false));
+      return;
+    }
     if (result['zip']) {
       const filename = 'build.zip';
       const element = document.createElement('a');
@@ -509,7 +516,6 @@ const BuildAndRunToModule = async ({
 }: IBuildAndRunToModule) => {
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
-  const app = BuilderEngine.Instance;
   const payload = GraphPayload(nodes, edges);
   const query: Query = {
     query: 'builder/build-and-run',
@@ -879,6 +885,63 @@ const LoadScene = ({ dispatchString, dispatchNodeList, dispatchEdgeList }: ILoad
     const reader = new FileReader();
     reader.onload = (e) => {
       const scene = JSON.parse(e.target.result as string);
+      if (scene.schema_version === 2) {
+        const groups = (scene.groups ?? []).map((group: Record<string, unknown>) => {
+          const ui = (group['x-ui'] ?? {}) as Record<string, unknown>;
+          return {
+            id: group.id,
+            type: 'group',
+            position: ui.position ?? { x: 0, y: 0 },
+            style: ui.style,
+            extent: ui.extent,
+            width: ui.width,
+            height: ui.height,
+            data: ui.data ?? {
+              color: 'rgba(207, 182, 255, 0.4)',
+              config: {
+                name: group.name,
+                type: null,
+                config: {
+                  snakefile: '',
+                  config: { ports: [], namespace: null },
+                },
+              },
+            },
+          };
+        });
+        const nodes = (scene.nodes ?? []).map((node: Record<string, unknown>) => {
+          const ui = (node['x-ui'] ?? {}) as Record<string, unknown>;
+          const entry =
+            ui.data ??
+            {
+              color: BuilderEngine.GetModuleTypeColor(String(node.type)),
+              config: {
+                name: node.name,
+                type: node.type,
+                source: node.source,
+                config: {
+                  snakefile: '',
+                  config: node.config ?? {},
+                },
+              },
+            };
+          return {
+            id: node.id,
+            type: 'standard',
+            position: node.position ?? { x: 0, y: 0 },
+            parentId: node.parentId,
+            extent: ui.extent ?? (node.parentId ? 'parent' : undefined),
+            style: ui.style,
+            width: ui.width,
+            height: ui.height,
+            data: entry,
+          };
+        });
+        dispatchNodeList(builderSetNodes([...groups, ...nodes]));
+        dispatchEdgeList(builderSetEdges(scene.edges ?? []));
+        dispatchString(builderUpdateStatusText('Scene loaded.'));
+        return;
+      }
       dispatchNodeList(builderSetNodes(scene.nodes));
       dispatchEdgeList(builderSetEdges(scene.edges));
       dispatchString(builderUpdateStatusText('Scene loaded.'));
@@ -895,10 +958,17 @@ interface ISaveScene {
 }
 
 const SaveScene = ({ dispatch, nodes, edges }: ISaveScene) => {
-  const scene = {
-    nodes: nodes,
-    edges: edges,
-  };
+  const build_nodes = nodes.filter((node) => node.type !== 'group');
+  const is_v2 = build_nodes.every((node) => {
+    const entry = node.data.config as Record<string, unknown>;
+    return entry.source !== undefined;
+  });
+  const scene = is_v2
+    ? BuilderEngine.Instance.GetSceneJSON(nodes, edges)
+    : {
+        nodes: nodes,
+        edges: edges,
+      };
   const filename = 'scene.json';
   const element = document.createElement('a');
   element.setAttribute(

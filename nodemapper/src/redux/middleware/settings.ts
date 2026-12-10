@@ -79,5 +79,24 @@ export const ReadStoreConfig = async (dispatch: TPayloadRecord): Promise<void> =
     console.log('Error reading local config: ', error);
     return;
   }
+  const devRepo = window.envAPI?.devRepo;
+  if (devRepo) {
+    const config = local_config as Record<string, unknown>;
+    const repositories = Array.isArray(config.repositories)
+      ? (config.repositories as Array<Record<string, unknown>>)
+      : [];
+    if (!repositories.some((repo) => repo.repo === devRepo)) {
+      config.repositories = [
+        ...repositories,
+        {
+          active: true,
+          type: 'local',
+          label: 'Local dev',
+          listing_type: 'DirectoryListing',
+          repo: devRepo,
+        },
+      ];
+    }
+  }
   dispatch(settingsUpdateSettings(local_config));
 };

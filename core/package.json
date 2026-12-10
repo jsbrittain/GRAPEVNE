@@ -8,6 +8,8 @@
   "types": "dist/index.d.ts",
   "files": [
     "dist",
+    "schema",
+    "runtime",
     "README.md"
   ],
   "exports": {
@@ -17,7 +19,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node scripts/copy-schema.mjs && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
     "gvne": "tsx src/cli.ts",
