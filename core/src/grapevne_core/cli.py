@@ -1,4 +1,5 @@
 """Command-line interface for the headless core."""
+
 from __future__ import annotations
 
 import argparse
@@ -9,14 +10,10 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
-from .errors import GrapevneError
-from .errors import UnsupportedFeature
-from .model import load_module
-from .model import load_scene
-from .repositories import load_repository
-from .repositories import MANIFEST_NAME
-from .schema import schema_dir
-from .schema import SCHEMA_VERSION
+from .errors import GrapevneError, UnsupportedFeature
+from .model import load_module, load_scene
+from .repositories import MANIFEST_NAME, load_repository
+from .schema import SCHEMA_VERSION, schema_dir
 
 
 def _print(data: Any, *, as_json: bool) -> None:

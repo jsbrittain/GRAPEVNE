@@ -3,10 +3,13 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from grapevne_core import load_module
-from grapevne_core import load_repository
-from grapevne_core import load_scene
-from grapevne_core import SchemaValidationError
+
+from grapevne_core import (
+    SchemaValidationError,
+    load_module,
+    load_repository,
+    load_scene,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures"
 REPO = FIXTURES / "repo-v2"

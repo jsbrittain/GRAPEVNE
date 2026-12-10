@@ -1,17 +1,16 @@
 """Typed v2 module and scene models."""
+
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
-from dataclasses import field
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 from .errors import SchemaValidationError
-from .schema import SCHEMA_VERSION
-from .schema import validate_document
+from .schema import SCHEMA_VERSION, validate_document
 
 
 @dataclass(frozen=True)

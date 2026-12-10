@@ -1,4 +1,5 @@
 """Repository manifest and local discovery."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -7,10 +8,8 @@ from typing import Any
 
 import yaml
 
-from .errors import NotFoundError
-from .errors import SchemaValidationError
-from .model import load_module
-from .model import ModuleMeta
+from .errors import NotFoundError, SchemaValidationError
+from .model import ModuleMeta, load_module
 from .schema import validate_document
 
 MANIFEST_NAME = "grapevne.repo.yaml"

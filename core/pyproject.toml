@@ -29,5 +29,9 @@ packages = ["src/grapevne_core"]
 line-length = 88
 target-version = "py312"
 
+[tool.ruff.lint]
+# core/ owns its import ordering; reorder-python-imports excludes this tree.
+select = ["E4", "E7", "E9", "F", "I"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
