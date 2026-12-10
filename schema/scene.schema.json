@@ -124,7 +124,14 @@
           "$ref": "#/$defs/source"
         },
         "config": {
-          "type": "string"
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ]
         },
         "position": {
           "type": "object",

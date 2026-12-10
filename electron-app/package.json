@@ -13,7 +13,11 @@
     "format": "prettier --write 'src/**/*.{ts,tsx,js}' 'postbuild_tests/*.{ts,tsx,js}'",
     "package": "electron-forge package",
     "make": "electron-forge make",
-    "publish": "electron-forge publish"
+    "publish": "electron-forge publish",
+    "build:core": "cd ../core && yarn build",
+    "sync:core": "rm -rf node_modules/grapevne-core && yarn install",
+    "prestart": "yarn build:core && yarn sync:core",
+    "prebuild": "yarn build:core"
   },
   "prettier": {
     "printWidth": 100,
@@ -63,6 +67,7 @@
     "electron-chromedriver": "37.7.1",
     "electron-squirrel-startup": "^1.0.1",
     "electron-store": "^10.1.0",
+    "grapevne-core": "file:../core",
     "js-yaml": "^4.1.0",
     "jszip": "^3.10.1",
     "node-pty": "1.1.0-beta38",

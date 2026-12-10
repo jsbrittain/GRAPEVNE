@@ -215,8 +215,13 @@ export default class NodeMapEngine {
   }
 
   getNodeInputPortCount(node): number {
-    // Return the number of input ports for a given node //
-    return node.data.config.config.config.ports.length;
+    // Return the number of input ports for a given node
+    const entry = node.data.config as Record<string, unknown>;
+    if (Array.isArray(entry.ports)) return entry.ports.length;
+    const config = entry.config as Record<string, unknown> | undefined;
+    const moduleConfig = config?.config as Record<string, unknown> | undefined;
+    const ports = moduleConfig?.ports;
+    return Array.isArray(ports) ? ports.length : 0;
   }
 
   public GetModuleListJSON(nodes: Node[], edges: Edge[]): Record<string, unknown>[] {
@@ -250,6 +255,46 @@ export default class NodeMapEngine {
       }
     });
     return js;
+  }
+
+  public GetSceneJSON(nodes: Node[], edges: Edge[]): Record<string, unknown> {
+    const sceneNodes = nodes
+      .filter((node) => node.type !== 'group')
+      .map((node) => {
+        const entry = node.data.config as Record<string, unknown>;
+        const config = entry.config as Record<string, unknown> | undefined;
+        const values = { ...((config?.config ?? {}) as Record<string, unknown>) };
+        delete values.ports;
+        return {
+          id: node.id,
+          type: entry.type === 'source' ? 'source' : 'module',
+          name: entry.name,
+          source: entry.source,
+          config: values,
+          position: node.position,
+          parentId: node.parentId,
+        };
+      });
+    const groups = nodes
+      .filter((node) => node.type === 'group')
+      .map((node) => ({
+        id: node.id,
+        name: (node.data.config as Record<string, unknown>)?.name ?? node.id,
+        parentId: node.parentId,
+      }));
+    return {
+      schema_version: 2,
+      nodes: sceneNodes,
+      edges: edges.map((edge) => ({
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        sourceHandle: edge.sourceHandle ?? undefined,
+        targetHandle: edge.targetHandle ?? undefined,
+        type: edge.type ?? undefined,
+      })),
+      groups,
+    };
   }
 
   public ExpandNodeByName(

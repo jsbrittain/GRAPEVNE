@@ -61,7 +61,7 @@ export interface SceneNode {
   type: "module" | "source";
   name: string;
   source: SceneSource;
-  config?: string;
+  config?: string | Record<string, unknown>;
   position?: { x: number; y: number };
   parentId?: string;
 }

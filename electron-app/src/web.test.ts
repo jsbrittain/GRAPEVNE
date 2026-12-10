@@ -1,4 +1,6 @@
-import { BackwardsCompatibility, ParseDocstring } from './web';
+import path from 'path';
+
+import { BackwardsCompatibility, GetLocalModules, ParseDocstring } from './web';
 
 // ParseDocstring
 
@@ -133,4 +135,21 @@ test('BackwardsCompatibility_passthrough', () => {
     },
   };
   expect(new_config).toStrictEqual(expected_config);
+});
+
+test('GetLocalModules_v2', () => {
+  const root = path.join(__dirname, '..', '..', 'examples', 'v2-repo');
+  const modules = GetLocalModules(root);
+  expect(modules.map((module) => module.name).sort()).toEqual([
+    'copy_run',
+    'pipeline',
+    'touch',
+  ]);
+  const copyRun = modules.find((module) => module.name === 'copy_run') as Record<string, unknown>;
+  expect(copyRun.source).toMatchObject({
+    type: 'local',
+    manifest_version: 2,
+    path: 'modules/Tutorial/copy_run',
+  });
+  expect(Array.isArray(copyRun.ports)).toBe(true);
 });

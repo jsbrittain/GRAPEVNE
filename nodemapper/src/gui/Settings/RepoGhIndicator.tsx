@@ -119,7 +119,7 @@ export const GithubMenu = ({ repo, branch }: GithubMenuProps) => {
         repo: repo,
       },
     };
-    const response_tracked = await settingsAPI.GithubGetRepoStatus(query_tracked);
+    const response_tracked = await settingsAPI.GithubGetTrackedFileChanges(query_tracked);
     const result_tracked = response_tracked['body'] as ghTrackedProps;
     setGhTracked(result_tracked);
 
@@ -130,7 +130,7 @@ export const GithubMenu = ({ repo, branch }: GithubMenuProps) => {
         repo: repo,
       },
     };
-    const response_untracked = await settingsAPI.GithubGetRepoStatus(query_untracked);
+    const response_untracked = await settingsAPI.GithubGetUntrackedFiles(query_untracked);
     const result_untracked = response_untracked['body'] as ghUntrackedProps;
     setGhUntracked(result_untracked);
 

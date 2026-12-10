@@ -38,8 +38,9 @@ see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
 
 - `schema/` contains the v2 contract.
 - `core/` is the initial TypeScript/Node core (schema/model/repository validation,
-  flat/composite build, lockfile, Node Git, Snakemake CLI adapter and `gvne` CLI);
-  v1 conversion and UI integration are next-phase.
+  flat/composite build, lockfile, Node Git, Snakemake CLI adapter and `gvne` CLI).
+- Electron now discovers local v2 repositories and builds v2 scenes through the
+  core; remote v2 fetch/cache and full scene editing are next-phase.
 - Python will be kept only as the Snakemake/conda execution runtime; PyInstaller
   and the Python application sidecar are being removed (ADR-0007).
 

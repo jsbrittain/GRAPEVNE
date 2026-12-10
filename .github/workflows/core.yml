@@ -20,5 +20,7 @@ jobs:
         run: yarn install --immutable
       - name: Typecheck
         run: yarn typecheck
+      - name: Build package
+        run: yarn build
       - name: Test
         run: yarn test

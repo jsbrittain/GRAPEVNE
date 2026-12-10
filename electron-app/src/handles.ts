@@ -1,10 +1,14 @@
 import axios from 'axios';
 import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import web from './web';
 
 import { dialog, IpcMainInvokeEvent, shell } from 'electron';
 import { Build, CondaSearch, INewModuleState } from './newmodule';
 import { ProcessQuery, RunWorkflow } from './pyrunner';
+import { BuildV2SceneTo, BuildV2SceneZip, IsV2Scene } from './coreBridge';
+import { Core } from './coreGit';
 
 async function loadStore() {
   const { default: Store } = await import('electron-store');
@@ -118,11 +122,43 @@ export async function builder_GetModuleConfigFilesList(event: Event, snakefile: 
   return await web.GetModuleConfigFilesList(snakefile);
 }
 
+const TryBuildV2 = async (query: Query): Promise<Record<string, unknown> | null> => {
+  const data = query['data'] as Query | undefined;
+  const content = data?.['content'];
+  const repoRoot = data?.['repoRoot'];
+  if (!IsV2Scene(content) || typeof repoRoot !== 'string') return null;
+
+  const buildPath = data?.['build_path'];
+  if (typeof buildPath === 'string' && buildPath.length > 0) {
+    const folder = await BuildV2SceneTo(content, repoRoot, buildPath);
+    return {
+      query: query['query'],
+      body: { folder, workdir: folder },
+      returncode: 0,
+    };
+  }
+
+  const { folder, zip } = await BuildV2SceneZip(content, repoRoot);
+  const zipfile = path.join(os.tmpdir(), `gvne-build-${Date.now()}.zip`);
+  fs.writeFileSync(zipfile, zip);
+  return {
+    query: query['query'],
+    body: { folder, workdir: folder, zipfile },
+    returncode: 0,
+  };
+};
+
 export async function builder_BuildAsModule(
   event: Event,
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
+  const v2 = await TryBuildV2(query);
+  if (v2) {
+    const zipfile = (v2['body'] as Query)['zipfile'] as string | undefined;
+    if (zipfile) v2['zip'] = fs.readFileSync(zipfile, { encoding: 'base64' });
+    return v2;
+  }
   // This implementation relies on Python saving the zip file to disk, then
   // reading it back in.
   const data = await ProcessQuery(event, query);
@@ -144,6 +180,12 @@ export async function builder_BuildAsWorkflow(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
+  const v2 = await TryBuildV2(query);
+  if (v2) {
+    const zipfile = (v2['body'] as Query)['zipfile'] as string | undefined;
+    if (zipfile) v2['zip'] = fs.readFileSync(zipfile, { encoding: 'base64' });
+    return v2;
+  }
   // This implementation relies on Python saving the zip file to disk, then
   // reading it back in.
   const data = await ProcessQuery(event, query);
@@ -160,6 +202,25 @@ export async function builder_BuildAsWorkflow(
   return data;
 }
 
+const TryBuildV2Run = async (query: Query): Promise<Record<string, unknown> | null> => {
+  const data = query['data'] as Query | undefined;
+  const content = data?.['content'];
+  const repoRoot = data?.['repoRoot'];
+  if (!IsV2Scene(content) || typeof repoRoot !== 'string') return null;
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gvne-test-'));
+  await BuildV2SceneTo(content, repoRoot, folder);
+  const args = String(data?.['args'] ?? '').trim();
+  const extra = args.length ? args.split(/\s+/) : ['--cores', '1', '--use-conda'];
+  const command = ['snakemake', '--snakefile', path.join(folder, 'workflow', 'Snakefile'), ...extra].join(
+    ' ',
+  );
+  return {
+    query: query['query'],
+    body: { command, workdir: folder },
+    returncode: 0,
+  };
+};
+
 export async function builder_BuildAndRun(
   event: Event,
   query: Query,
@@ -168,7 +229,7 @@ export async function builder_BuildAndRun(
   stderr_callback: (cmd: string) => void,
 ) {
   stdout_callback('Building workflow...');
-  const data = await ProcessQuery(event, query);
+  const data = (await TryBuildV2Run(query)) ?? (await ProcessQuery(event, query));
   if (data['returncode'] !== 0) {
     stderr_callback('Error building workflow.');
     stderr_callback((data['data'] as Query)['stderr'] as string);
@@ -424,7 +485,10 @@ export async function settings_GithubGetRepoStatus(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const data = query['data'] as Query;
+  const core = await Core();
+  const body = await core.getRepoStatus(String(data.repo), String(data.branch ?? 'main'));
+  return { query: query['query'], body, returncode: 0 };
 }
 
 export async function settings_GithubGetUntrackedFiles(
@@ -432,7 +496,10 @@ export async function settings_GithubGetUntrackedFiles(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const data = query['data'] as Query;
+  const core = await Core();
+  const body = await core.getUntrackedFiles(String(data.repo));
+  return { query: query['query'], body, returncode: 0 };
 }
 
 export async function settings_GithubGetTrackedFileChanges(
@@ -440,7 +507,10 @@ export async function settings_GithubGetTrackedFileChanges(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const data = query['data'] as Query;
+  const core = await Core();
+  const body = await core.getTrackedFileChanges(String(data.repo));
+  return { query: query['query'], body, returncode: 0 };
 }
 
 export async function settings_GithubPull(
@@ -448,7 +518,10 @@ export async function settings_GithubPull(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const data = query['data'] as Query;
+  const core = await Core();
+  const body = await core.pull(String(data.repo), String(data.branch ?? 'main'));
+  return { query: query['query'], body, returncode: 0 };
 }
 
 export async function settings_GithubPush(
@@ -456,7 +529,10 @@ export async function settings_GithubPush(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const data = query['data'] as Query;
+  const core = await Core();
+  const body = await core.push(String(data.repo), String(data.branch ?? 'main'));
+  return { query: query['query'], body, returncode: 0 };
 }
 
 export async function settings_GithubStageFiles(
@@ -464,7 +540,10 @@ export async function settings_GithubStageFiles(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const data = query['data'] as Query;
+  const core = await Core();
+  const body = await core.stageFiles(String(data.repo), data.files as string[]);
+  return { query: query['query'], body, returncode: 0 };
 }
 
 export async function settings_GithubUnstageFiles(
@@ -472,7 +551,10 @@ export async function settings_GithubUnstageFiles(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const data = query['data'] as Query;
+  const core = await Core();
+  const body = await core.unstageFiles(String(data.repo), data.files as string[]);
+  return { query: query['query'], body, returncode: 0 };
 }
 
 export async function settings_GithubCommit(
@@ -480,7 +562,15 @@ export async function settings_GithubCommit(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const data = query['data'] as Query;
+  const core = await Core();
+  const body = await core.commitStaged(
+    String(data.repo),
+    String(data.message),
+    data.author ? String(data.author) : undefined,
+    data.email ? String(data.email) : undefined,
+  );
+  return { query: query['query'], body, returncode: 0 };
 }
 
 export async function settings_GithubClone(
@@ -488,13 +578,29 @@ export async function settings_GithubClone(
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const data = query['data'] as Query;
+  const core = await Core();
+  const url = String(data.url);
+  let target = String(data.path);
+  if (data.createfolder !== false) {
+    const name = url.split('/').pop()?.replace(/\.git$/, '') ?? 'repository';
+    target = path.join(target, name);
+  }
+  const body = await core.clone(url, target);
+  return { query: query['query'], body, returncode: 0 };
 }
-
 export async function settings_GithubCommitAllChanges(
   event: Event,
   query: Query,
   stderr_callback: (cmd: string) => void,
 ) {
-  return await SafeProcessQuery(event, query, stderr_callback);
+  const data = query['data'] as Query;
+  const core = await Core();
+  const body = await core.commitAllChanges(
+    String(data.repo),
+    String(data.message),
+    data.author ? String(data.author) : undefined,
+    data.email ? String(data.email) : undefined,
+  );
+  return { query: query['query'], body, returncode: 0 };
 }

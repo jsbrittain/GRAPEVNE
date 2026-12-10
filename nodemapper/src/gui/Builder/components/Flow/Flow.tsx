@@ -248,7 +248,7 @@ const Flow = () => {
     const workflow_config = workflow.config as Query;
     // Check if module was provided with a configuration
     document.body.style.cursor = 'wait';
-    if (_.isEmpty(workflow_config)) {
+    if (_.isEmpty(workflow_config) && !data.source) {
       // Module was not provided with a configuration - attempt to load now
       dispatch(builderUpdateStatusText(`Loading module ${module_name}...`));
       // Get repository details from module
