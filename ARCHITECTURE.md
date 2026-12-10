@@ -85,16 +85,16 @@ Key external contracts:
 | `electron-app` | `src/main.ts` | ~2.4k lines TS + Python sidecar | Electron window, IPC, module discovery, module generator, Git/HTTP bridging, process management. |
 | `builder` | `builder/builder/builder.py` | ~1.1k lines | Workflow model, namespace/port linking, config/Snakefile serialisation, local/remote module packaging. |
 | `runner` | `runner/runner/runner.py` | ~1.6k lines | Snakemake build/lint/DAG/run/tokenize, Git operations, output deletion. |
-| `core` | `core/src/grapevne_core/` | ~0.6k lines (reference) | Temporary Python v2 schema/model/validation and `gvne` CLI; target is TypeScript/Node. |
+| `core` | `core/src/` | ~0.5k lines | TypeScript/Node v2 schema/model/repository validation; build/Git/execution next-phase. |
 | `schema` | `schema/*.schema.json` | 4 schemas | v2 module, scene, repository and lockfile contracts. |
 | `pyrunner` (inside `electron-app`) | `src/pyrunner/__main__.py`, `pyrunner.py` | ~0.5k lines | JSON query dispatcher; PyInstaller target bundled into the app. |
 | `docs` | `docs/index.md` | ~85 files | Sphinx/MyST user guide and tutorials. |
 
 There is no shared Python package metadata file at the root, no Yarn workspace,
 and no root task runner. Each component is installed and tested independently.
-`core` is a temporary Python reference for the v2 contract; the target
-application core is TypeScript/Node. `builder`/`runner` remain the legacy path
-until the Node core and Snakemake CLI adapter reach parity.
+`core` is the new TypeScript/Node core for the v2 contract. `builder`/`runner`
+remain the legacy path until the Node core build/Git and Snakemake CLI adapter
+reach parity.
 
 ## 4. Process and deployment model
 
@@ -427,10 +427,10 @@ Python type checking (`mypy` is present only as commented-out commands).
    downloads, no HTTP timeouts, private Snakemake API use.
 10. **Bug concentration in workflow alerts and group handling** (see
     `TECH_DEBT.md`): features that are untested and break generated output.
-11. **Legacy policy recorded but not implemented.** The Node-first/v2-only
-    direction is decided (TD-071), but the code still assumes old formats, the
-    old module-repository layout and a Python application core until the
-    migration lands.
+11. **Legacy policy recorded but partly implemented.** The Node-first/v2-only
+    direction is decided (TD-071/072); the TypeScript core exists for validation,
+    but the legacy Python build/run paths and old module layout remain until
+    porting completes.
 
 ### Planned architectural direction
 
@@ -451,10 +451,10 @@ be redesigned for it. That keeps the option of an adjacent direction
 Python package and on PyInstaller. See [`MIGRATION_PATH.md`](MIGRATION_PATH.md)
 for the target layout, compatibility rules and phased path.
 
-**Implementation status (2026-12-10):** the v2 JSON Schemas and a temporary
-Python `core/` reference (validation/CLI, 12 tests) are in place. The target is a
-TypeScript/Node core; porting, Git replacement, Snakemake CLI execution and
-PyInstaller removal are next. Build/run/lock/migrate remain next-phase.
+**Implementation status (2026-12-10):** the v2 JSON Schemas and the initial
+TypeScript/Node `core/` (schema/model/repository validation, 6 tests) are in
+place. The Python `core/` reference has been replaced. Build/serialisation, Git,
+lockfiles, the Snakemake CLI adapter and PyInstaller removal are next.
 
 ## 11. Glossary
 

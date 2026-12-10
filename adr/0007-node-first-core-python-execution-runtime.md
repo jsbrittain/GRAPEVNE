@@ -37,9 +37,7 @@ completely: Snakemake and its conda environments are Python-based.
 - Remove the PyInstaller `pyrunner` path. There is no shipped Python JSON
   dispatcher or Python application service.
 - Keep Snakemake v9 as the target and v8 as a temporary fallback (ADR-0005).
-- The Python `core/` package added during the core-first reset is a
-  **temporary reference implementation**, not a shipped component. It is
-  removed after the TypeScript core reaches parity.
+- The Python `core/` reference has been replaced by the **TypeScript `core/`**.
 - Generated workflows remain Snakemake workflows. The `grapevne` helper is
   legacy/optional; the app no longer imports the `grapevne` package.
 
@@ -62,14 +60,14 @@ completely: Snakemake and its conda environments are Python-based.
   reimplemented, or are removed if unused.
 - Snakemake CLI output parsing is still a compatibility surface (less brittle
   than private APIs, but not free).
-- The just-added Python `core/` is transitional and must not grow.
+- The application core is TypeScript/Node and must not regress into Python.
 
 ## Follow-up
 
 - Accept RFC-0004 and implement the TypeScript core.
 - Port `builder` with the existing Python tests/golden output as fixtures.
 - Replace GitPython with Node Git.
-- Delete `pyrunner`, `builder`, `runner` and the Python `core/` from the shipped
-  app after parity; keep the `legacy-pre-reset` tag for reference.
+- Delete `pyrunner`, `builder` and `runner` from the shipped app after parity;
+  keep the `legacy-pre-reset` tag for reference.
 - Keep Miniforge/Snakemake as the execution runtime and evaluate `pixi` for
   reproducible runtime provisioning.

@@ -31,9 +31,10 @@
 | 2026-12-10 | First reset release is **0.5.0 (pre-release)**. Target **Snakemake v9** with **v8 as fallback**; v7 unsupported. v9 is default only after the parity gate. | Approved |
 | 2026-12-10 | **Node-first application core**: TypeScript/Node owns build/validate/repo/Git; Python is limited to the Snakemake/conda execution runtime and invoked via CLI. Remove PyInstaller/pyrunner. | Approved (ADR-0007) |
 
-Implementation has started: the v2 schemas and a temporary Python validation
-reference exist. The Node-first core port is next; `TECH_DEBT.md` tracks the
-work. Each decision is also recorded in [`adr/`](adr/README.md) (ADR-0001–0007).
+Implementation has started: the v2 schemas and the initial TypeScript/Node core
+(schema/model/repository validation) exist. Build/Git/execution and PyInstaller
+removal are next; `TECH_DEBT.md` tracks the work. Each decision is also recorded
+in [`adr/`](adr/README.md) (ADR-0001–0007).
 
 ### 0.1 Repository workflow
 
@@ -266,16 +267,14 @@ GRAPEVNE/
 │   ├── desktop/            # current electron-app (Electron main/preload/IPC)
 │   └── ui/                 # current nodemapper (React shell)
 ├── runtime/                # Miniforge/Snakemake provisioning scripts
-├── reference/
-│   └── python-core/        # temporary Python reference, not shipped
 ├── tools/
 │   └── migrate-v1/         # one-way v1 module/scene/repo converter
 └── tests/
     └── fixtures/           # flat, multi-port, hierarchical, alerts, legacy
 ```
 
-Names are provisional. The current Python `core/` is a reference implementation
-for porting; the target TypeScript core replaces it. `schema/` owns the
+Names are provisional. The existing Python `builder`/`runner` remain until the
+Node core build/Git and Snakemake CLI adapter reach parity. `schema/` owns the
 contract; `apps/` are consumers; `runtime/` provisions the Python execution
 dependency.
 
@@ -504,8 +503,8 @@ policy recorded; no ambiguity about what is legacy.
 3. Add a **one-way v1 converter** for old modules, scenes and repository
    layouts; it is best-effort and not a runtime path.
 4. Generate TypeScript types and validate with the shared schema; add golden
-   tests for v1 conversion and v2 output. Any Python reference validators are
-   non-shipped.
+   tests for v1 conversion and v2 output. Python is not a runtime dependency of
+   the application core.
 5. Make the module wizard, builder and new modules emit v2 by default; convert
    the `vneyard` fixtures or replace them.
 6. Remove the runtime `grapevne` install and add `schema_version` to scenes and
@@ -781,16 +780,16 @@ The direction is approved (Node-first core, v2 only, module repos redesignable,
 
 1. Support policy recorded in `AGENTS.md`/TD-071 (done; §2.1).
 2. `grapevne` inventory/vendor design tracked by TD-070.
-3. RFC-0001 (contract v2) — **accepted**; schemas and core validation landed.
+3. RFC-0001 (contract v2) — **accepted**; schemas and TS validation landed.
 4. RFC-0002 (module repository v2) — **accepted**; local discovery landed.
 5. RFC-0003 (Python core/CLI/service) — **superseded** by RFC-0004.
-6. RFC-0004 (Node core + Snakemake CLI) — **accepted**; porting starts next.
+6. RFC-0004 (Node core + Snakemake CLI) — **accepted**; initial TS core landed.
 7. Port the builder/model to TypeScript against golden fixtures.
 8. Replace GitPython with Node Git and remove `pyrunner`/PyInstaller.
 9. Implement the Snakemake CLI adapter and v9/v8 parity gate.
 
-The Python `core/` skeleton is a temporary reference implementation only; do not
-grow it further.
+The initial TypeScript `core/` is in place for schema/model/repository
+validation; do not add a Python application core.
 
 **Do not start with:** Electron/React upgrades, an unadapted Snakemake v9
 switch, or a database-backed dashboard. Those are downstream of the core/

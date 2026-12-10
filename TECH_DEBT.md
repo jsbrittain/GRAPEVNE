@@ -94,7 +94,7 @@
 | TD-069 | P2 | repo/PR hygiene | Open | 0 | Stale conflicting Node22win PR #19 |
 | TD-070 | P1 | dependency/runtime | Open | 0 | Dormant `grapevne` dependency and runtime `pip install` |
 | TD-071 | P2 | product/legacy | Decided | 0 | No declared support/deprecation policy for a no-user reset |
-| TD-072 | P1 | architecture/packaging | Open | 3 | Python application core and PyInstaller sidecar remain in the shipped app |
+| TD-072 | P1 | architecture/packaging | Open | 3 | Legacy Python builder/runner and PyInstaller sidecar remain shipped |
 
 ---
 
@@ -1310,22 +1310,22 @@ test that generated workflows do not install packages at runtime.
 obsolete compatibility branches once the converter is tested and the RFCs are
 accepted.
 
-### TD-072 — Python application core and PyInstaller sidecar remain shipped
+### TD-072 — Legacy Python builder/runner and PyInstaller sidecar remain shipped
 
 **Status:** Open · **Evidence:** Inspection/decision · **Stage:** 3
 
 **Location:** `builder/`, `runner/`, `electron-app/src/pyrunner*`,
-`electron-app/build_deps.sh`, `core/` (Python reference).
+`electron-app/build_deps.sh`.
 
-**Problem:** The app still ships a Python application core and a PyInstaller
-`pyrunner` sidecar. The sidecar is one-shot, stdout-based, imports Snakemake on
-every builder query, and drags in native/plugin packaging failures. Most
-application logic does not need Python.
+**Problem:** The app still ships the legacy Python builder/runner and a
+PyInstaller `pyrunner` sidecar. The sidecar is one-shot, stdout-based, imports
+Snakemake on every builder query, and drags in native/plugin packaging failures.
+Most application logic does not need Python.
 
 **Fix (ADR-0007):** port the model/build/validation/repository/Git logic to
-TypeScript/Node; replace `pyrunner` with direct core calls; spawn `snakemake`
-from the execution runtime; remove `builder`, `runner`, `pyrunner` and the Python
-`core/` from the shipped app after parity. Keep Python only for
+TypeScript/Node (the new `core/`); replace `pyrunner` with direct core calls;
+spawn `snakemake` from the execution runtime; remove `builder`, `runner` and
+`pyrunner` from the shipped app after parity. Keep Python only for
 Snakemake/conda execution.
 
 **Tests:** golden output parity against the Python builder; no Python process or

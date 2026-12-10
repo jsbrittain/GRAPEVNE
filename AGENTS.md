@@ -29,7 +29,7 @@ core. It is **not** managed by a root workspace.
 | `electron-app/` | TypeScript / Electron 37 | Desktop shell, IPC handlers, GitHub/local module discovery, new-module generator, Python sidecar launcher. |
 | `builder/` | Python 3.12+ | Legacy converter from the UI's module graph into a Snakemake workflow and packaged modules. |
 | `runner/` | Python 3.12+ | Legacy Snakemake invocation/DAG/lint/run wrapper and Git operations. |
-| `core/` | Python (reference) | Temporary v2 schema/model/validation reference; target is a TypeScript/Node core. |
+| `core/` | TypeScript / Node | Node-first v2 core: schema/model/repository validation; build/Git/execution next-phase. |
 | `schema/` | JSON Schema | v2 contract sources for modules, scenes, repositories and lockfiles. |
 | `docs/` | Markdown / Sphinx | User and developer documentation, published on Read the Docs. |
 
@@ -104,8 +104,8 @@ is a headless, schema-first core with `grapevne` behind an optional adapter; see
 │       ├── snakemake_runner/snakefile.py  # Snakemake wrapper (~671 lines)
 │       ├── github/github.py               # GitPython wrapper (~466 lines)
 │       └── TokenizeFile.py                # Snakefile tokenizer
-├── core/                     # temporary Python reference; target TS core
-│   └── src/grapevne_core/    # schema/model/repositories/cli
+├── core/                     # TypeScript/Node v2 core + tests
+│   └── src/                  # schema/model/repositories
 ├── schema/                   # v2 JSON Schema sources
 ├── adr/                      # accepted architecture decisions
 ├── rfc/                      # accepted design proposals
@@ -208,9 +208,9 @@ cd electron-app && yarn start     # Electron connects to :5001
 # Python components (from each component directory)
 cd builder && ./run_tests.sh      # uv sync, install, ruff, pytest
 cd runner  && ./run_tests.sh      # same; installs ../builder editable
-cd core    && ./run_tests.sh      # Python reference: v2 schema/model/CLI tests
 
 # TypeScript components (from each component directory)
+cd core         && ./run_tests.sh   # yarn install, typecheck, node:test
 cd nodemapper   && yarn lint && yarn test && yarn build
 cd electron-app && yarn lint && yarn test && yarn build   # see caveat below
 
@@ -226,8 +226,8 @@ cd electron-app && ./run_postbuild_tests.sh
 | `builder`: `ruff check builder` | passed |
 | `runner`: `pytest` | 33 passed, 1 skipped |
 | `runner`: `ruff check runner` | passed |
-| `core`: `pytest` (Python reference) | 12 passed |
-| `core`: `ruff check` / `ruff format --check` | passed |
+| `core`: `yarn typecheck` | passed |
+| `core`: `yarn test` | 6 passed |
 | `nodemapper`: `yarn lint` | 0 errors, 41 warnings |
 | `nodemapper`: `yarn test` | 3 passed (2 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
@@ -258,8 +258,7 @@ Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 | Change | Start here |
 | --- | --- |
 | v2 contract/schema | `schema/` |
-| Target TypeScript core | `core/` (to be ported; Python current is reference) |
-| Headless build/validate/CLI (reference) | `core/src/grapevne_core/` |
+| TypeScript core model/validation | `core/src/` |
 | Legacy workflow graph → Snakefile/config | `builder/builder/builder.py` (`Model`, `Module`) |
 | Ports/namespaces/link resolution | `builder/builder/builder.py`, external `grapevne.defs` |
 | Remote module download/packaging | `builder/builder/builder.py` (`PackageModule_*`) |
@@ -294,10 +293,10 @@ identical (`TD-019`).
   but they must be recorded in `MIGRATION_PATH.md`/`TECH_DEBT.md` and come with a
   one-way legacy importer where file formats change. **v2 is the only supported
   write format.** Do not add new indefinite dual-format or dual-runtime paths.
-- **Python boundary**: do not add new application logic to `builder`, `runner`
-  or `core`. The target application core is TypeScript/Node; Python is limited
-  to the Snakemake/conda execution runtime and is invoked via the CLI. Do not add
-  new PyInstaller/pyrunner code.
+- **Python boundary**: do not add new application logic to `builder` or `runner`.
+  The application core is TypeScript/Node; Python is limited to the
+  Snakemake/conda execution runtime and is invoked via the CLI. Do not add new
+  PyInstaller/pyrunner code.
 - **Docs**: MyST Markdown under `docs/`, Sphinx book theme. Update user docs
   when UI behaviour changes.
 - **Pre-commit** (`.pre-commit-config.yaml`): whitespace/EOF/YAML checks, Ruff,

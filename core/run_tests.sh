@@ -3,7 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-uv sync
-uv run ruff check src tests
-uv run ruff format --check src tests
-uv run pytest
+if ! command -v yarn >/dev/null 2>&1; then
+  corepack enable
+fi
+
+yarn install --immutable
+yarn typecheck
+yarn test
