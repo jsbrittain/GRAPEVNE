@@ -23,6 +23,8 @@ a reproducibility and supply-chain risk.
 - Remove the runtime `pip install` from generated workflows.
 - Keep an optional adapter so a refreshed `grapevne` can be adopted later.
 - Do not import private `grapevne` internals.
+- The application no longer imports `grapevne`; only legacy generated workflows
+  may include the helper until the v2 workflow format removes it.
 
 ## Consequences
 

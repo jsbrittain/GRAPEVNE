@@ -21,8 +21,10 @@
 - The external `grapevne` package is **dormant for planning** but is expected to
   be refreshed. The refresh must not depend on upstream releases; treat it as a
   vendored/optional dependency (`TD-070`).
-- **Chosen direction: core-first reset** — extract a headless
-  schema/build/validate/run core and CLI; the desktop UI becomes one client.
+- **Chosen direction: Node-first core reset** — move the application core
+  (schema/build/validate/repo/Git) to TypeScript/Node; the desktop UI becomes one
+  client. Python remains only as the Snakemake/conda execution runtime, invoked
+  via the CLI; PyInstaller/pyrunner is removed (ADR-0007).
 - **Schema/scene v2 is the only supported format.** v1 is import-only.
 - **Module repositories may be redesigned** for v2; the old layout is not a
   permanent contract.
@@ -32,14 +34,14 @@ layouts and compatibility rules.
 
 ## Non-goals (for this refresh)
 
-- Rewriting the application in another language or framework (the core-first
-  reset is a boundary change, not a language rewrite).
+- A full rewrite of Snakemake, conda or the React UI framework.
 - Moving workflow execution to the cloud.
 - Replacing Snakemake in the maintenance stages.
 - A UI redesign beyond fixing broken/confusing flows.
 
-`grapevne` and the module-repository layout are explicitly **in scope**: the
-migration may vendor/replace `grapevne` and redesign repositories for v2.
+`grapevne`, the module-repository layout and the Python application footprint
+are explicitly **in scope**: the migration may vendor/replace `grapevne`,
+redesign repositories for v2, and replace the Python sidecar with a Node core.
 
 ## Sequencing principles
 
@@ -107,7 +109,7 @@ migration may vendor/replace `grapevne` and redesign repositories for v2.
   adapter, lockfile); recorded as accepted in the RFCs and
   [`adr/`](adr/README.md).
 - [x] **S0.15** Decide the reset strategy and support matrix (`TD-071`):
-  **core-first reset; v2 only; module repositories may be redesigned; v1
+  **Node-first reset; v2 only; module repositories may be redesigned; v1
   import-only; 0.5.0 pre-release; Snakemake v9 target/v8 fallback.**
   Recorded in `MIGRATION_PATH.md` §0/§2.1.
 - [ ] **S0.16** Inventory the `grapevne` API surface actually used (`defs`,
@@ -232,15 +234,16 @@ compatibility shims.
 
 ---
 
-## Stage 3 — Core-first reset (weeks 10–14)
+## Stage 3 — Node-first core reset (weeks 10–14)
 
-**Objective:** Extract the headless core/schema and make the UI a client.
+**Objective:** Port the application core to TypeScript; reduce Python to the
+Snakemake execution runtime.
 
 ### Work packages
 
 1. **Core/schema extraction (`TD-021`, `TD-029`, `TD-031`, `TD-032`, `TD-062`).**
-   - Stand up `core/` and `schema/`; move the model, serializer, validation and
-     repository logic behind a library/CLI API.
+   - Stand up the TypeScript `core/` and `schema/` packages; move the model,
+     serializer, validation and repository logic behind a typed API.
    - Separate `model` (nodes/ports/links), `serialize` (Snakefile/config),
      `packaging` (local/remote copies), `repositories` (manifest/remote).
    - Make serialisation pure and idempotent; stop mutating nodes.
@@ -248,38 +251,42 @@ compatibility shims.
 2. **Module repository v2 (`TD-056`, `TD-062`).**
    - Implement `grapevne.repo.yaml` + `module.yaml` + config/schema separation;
      provide the best-effort v1 converter.
-3. **Snakemake adapter (`TD-027`, `TD-057`).**
-   - Isolate version-specific workarounds in one adapter module; pin Snakemake
-     and plugins together; add a compatibility test matrix for the next upgrade.
-4. **Renderer graph engine (`TD-045`).**
+3. **Snakemake CLI adapter (`TD-027`, `TD-057`).**
+   - Spawn `snakemake` with argv arrays; no imports or private APIs.
+   - v9 target, v8 fallback; pin Snakemake/plugins together; parity gate.
+4. **Remove the Python application path (`TD-072`).**
+   - Replace GitPython with Node Git.
+   - Remove `pyrunner`, PyInstaller, `builder`, `runner` and the Python `core/`
+     from the shipped app and build scripts.
+5. **Renderer graph engine (`TD-045`).**
    - One serialiser, one expander, one connector builder; unit-test groups,
      multi-port modules, partial selections and hierarchical expansion.
-5. **Module wizard (`TD-044`).**
+6. **Module wizard (`TD-044`).**
    - Rebuild against the schema/core; validate params/files; remove dead code and
      magic strings.
-6. **UI as a client.**
+7. **UI as a client.**
    - Split `redux/middleware/builder.ts` (~950 lines) and
-     `NodeMapEngine.tsx` (~500 lines) by responsibility; route through the core
-     service.
+     `NodeMapEngine.tsx` (~500 lines) by responsibility; route through the core.
    - Remove the unused legacy `redux/middleware/index.ts` path if confirmed
      unused; consolidate `redux/types.ts` with shared types.
-7. **Security hardening (`TD-042`).**
+8. **Security hardening (`TD-042`).**
    - `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, CSP,
      no remote content in privileged contexts.
    - Move email secrets to the OS keychain/environment.
 
 ### Exit criteria
 
-- `core/` builds/validates a workflow headlessly and `schema/` is the single
-  contract source.
+- The TypeScript core builds/validates a workflow headlessly and `schema/` is the
+  single contract source.
 - v2 module repositories work end-to-end; v1 conversion is best-effort and
   separate from the runtime.
-- No import-time global mutation in first-party Python.
+- No Python application process, PyInstaller binary or Python import remains in
+  the shipped app; Python is execution-runtime only.
 - Graph serialisation has a single implementation with fixture tests.
 - Electron security checklist passes; no Node access in the renderer.
 
-**Effort:** ~5–7 engineer-weeks. **Risk:** High; use feature flags and keep the
-legacy tag until core/CLI parity tests pass.
+**Effort:** ~6–9 engineer-weeks. **Risk:** High; use feature flags and keep the
+legacy tag until the TypeScript core/Snakemake CLI parity tests pass.
 
 ---
 
@@ -333,16 +340,18 @@ the open upstream backlog (#421 JSON Schema, #399 Snakemake 7/8/9, #388 module
 versioning, #111/#255 monitoring, #290 foreign WMS) are specified in
 [`MIGRATION_PATH.md`](MIGRATION_PATH.md). That document defines the target
 architecture, compatibility strategy and phased gates. It records the approved
-**core-first reset** (headless schema/build/run core, UI as one client), v2 as
-the only supported format, and the redesigned module-repository layout. In short:
+**Node-first core reset** (TypeScript core, UI as one client, Python only for
+Snakemake execution), v2 as the only supported format, and the redesigned
+module-repository layout. In short:
 
-- **Refresh Stage 0/1** must complete before schema or protocol work starts.
+- **Refresh Stage 0/1** must complete before schema or core work starts.
 - **Refresh Stage 2** overlaps `MIGRATION_PATH` Phase 0–1 (contract fixtures,
   typed boundaries, quality gates).
-- **Refresh Stage 3** is the core-first reset: extract `core/`+`schema/`, make
-  the UI a client, and implement the v2 repository format.
-- **Refresh Stage 4** overlaps Phase 2–3 (dependency/version upgrades, daemon
-  rollout).
+- **Refresh Stage 3** is the Node-first reset: port `builder`/`runner` into a
+  TypeScript `core/`, remove PyInstaller/Python app code, and implement the v2
+  repository format.
+- **Refresh Stage 4** overlaps Phase 2–3 (dependency/version upgrades, Snakemake
+  CLI adapter, UI integration).
 - **Phase 4–5** (lockfile, dashboard, file browser, foreign WMS) follow the
   first release after the seams are stable.
 
@@ -398,13 +407,13 @@ do not merge partial reset work upstream.
 5. Fix + tests: group nodes and hierarchical targets (`TD-004/061`).
 6. Fix + tests: workflow alerts (`TD-002/003/005/006`).
 7. Fix + tests: settings persistence and delete-results (`TD-007/009/017`).
-8. Docs/RFC: contract v2 + module-repository v2 + core/CLI/service
-   (`rfc/0001`–`0003`).
-9. Core skeleton: `core/` + `schema/` packages, CLI build/validate parity tests
-   (no UI change yet).
-10. `grapevne` de-risk + module-repo converter prototype (`TD-070`) +
-    Snakemake v9/v8 adapter parity harness, then CI: coverage/typecheck/OS
-    matrix and dependency scan (`TD-046/050`).
+8. Docs/RFC: contract v2 + module-repository v2 + Node core/Snakemake CLI
+   (`rfc/0001`–`0004`; 0003 superseded).
+9. Core skeleton: `schema/` validation and TypeScript core parity fixtures
+   (replace the temporary Python reference).
+10. Port `builder` to TypeScript; replace GitPython; remove PyInstaller and
+    `pyrunner`; then Snakemake v9/v8 CLI parity, CI coverage and dependency scan
+    (`TD-046/050/072`).
 
 ---
 
@@ -421,6 +430,8 @@ do not merge partial reset work upstream.
 | Upstream advances during the reset, causing a painful cutover | Medium | Medium | Keep upstream read-only/frozen; sync at Stage 5 on a clean cutover branch; do not merge partial work. |
 | `grapevne` stays dormant or is revived with a different API | High | High | Own the contract locally; remove runtime install; keep an optional adapter (TD-070). |
 | Product direction changes (no active users) | Medium | High | Approve the direction/support policy in Stage 0; keep the core headless and UI-independent (TD-071). |
+| TypeScript core port diverges from Python output | High | High | Golden fixtures from the Python builder; parity tests before removing legacy code. |
+| Python runtime packaging/conda remains a pain | Medium | High | Limit Python to Snakemake execution; evaluate pixi/micromamba; pin/checksum. |
 | Secret handling change disrupts users | Low | Medium | Migrate existing plaintext config once, then delete it; document. |
 
 ## Definition of done for the refresh
@@ -432,9 +443,11 @@ do not merge partial reset work upstream.
   coverage at unit and end-to-end levels.
 - v2 is the only supported write format; v1 is import-only; a redesigned v2
   module repository works end-to-end.
-- The support/direction policy is declared; `grapevne` is vendored/replaced or
-  optional; generated workflows do not install packages at runtime.
-- `AGENTS.md`, `ARCHITECTURE.md`, `TECH_DEBT.md`, `REFRESH_PLAN.md` and
-  `MIGRATION_PATH.md` reflect the shipped code and direction.
+- The application core is TypeScript/Node; no PyInstaller or Python application
+  sidecar is shipped; Python is limited to the Snakemake/conda execution runtime.
+- The support/direction policy is declared; `grapevne` is not imported by
+  application code; generated workflows do not install packages at runtime.
+- `AGENTS.md`, `ARCHITECTURE.md`, `TECH_DEBT.md`, `REFRESH_PLAN.md`,
+  `MIGRATION_PATH.md`, `rfc/` and `adr/` reflect the shipped code and direction.
 - The accepted reset is merged upstream from a clean cutover branch; `origin` is
   synced and `legacy-pre-reset` remains available.

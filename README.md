@@ -31,13 +31,16 @@ Maintainers and coding agents should start with:
 
 ## Project status
 
-The core-first redesign is being developed and tested on the
+The Node-first redesign is being developed and tested on the
 `jsbrittain/GRAPEVNE` fork, targeting a **0.5.0 pre-release**. Upstream
 `kraemer-lab/GRAPEVNE` remains read-only until the complete reset is accepted;
 see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
 
-The initial headless core skeleton (`schema/`, `core/`, `gvne` validation CLI)
-is available; see [core/README.md](core/README.md).
+- `schema/` contains the v2 contract.
+- `core/` currently contains a **temporary Python reference** for validation and
+  CLI parity; the target application core is TypeScript/Node.
+- Python will be kept only as the Snakemake/conda execution runtime; PyInstaller
+  and the Python application sidecar are being removed (ADR-0007).
 
 ## Have a question?
 
