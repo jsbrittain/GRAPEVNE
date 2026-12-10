@@ -66,3 +66,25 @@ export function validateDocument(document: unknown, name: SchemaName, source?: s
     detail: errors,
   });
 }
+
+const documentValidators = new Map<string, ReturnType<typeof ajv.compile>>();
+
+export function validateAgainstSchema(
+  document: unknown,
+  schema: object,
+  source?: string,
+): void {
+  const key = JSON.stringify(schema);
+  let validate = documentValidators.get(key);
+  if (!validate) {
+    validate = ajv.compile(schema);
+    documentValidators.set(key, validate);
+  }
+  if (validate(document)) return;
+
+  const errors = (validate.errors ?? []).map(formatError);
+  const prefix = source ? `${source}: ` : "";
+  throw new SchemaValidationError(`${prefix}${errors.length} schema validation error(s)`, {
+    detail: errors,
+  });
+}
