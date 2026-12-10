@@ -3,6 +3,8 @@ import JSZip from 'jszip';
 import os from 'os';
 import path from 'path';
 
+import { Core } from './coreModule';
+
 export interface SceneDocument {
   schema_version: 2;
   nodes: unknown[];
@@ -56,12 +58,12 @@ export const RunV2Snakemake = async (
   onStdout: (line: string) => void,
   onStderr: (line: string) => void,
 ) => {
-  const core = await import('grapevne-core');
+  const core = await Core();
   return core.runSnakemake(args, { cwd, env: RuntimeEnv(env), onStdout, onStderr });
 };
 
 const RepositoryForScene = async (scene: SceneDocument, repoRoot: string) => {
-  const core = await import('grapevne-core');
+  const core = await Core();
   const remote = (scene.nodes as Array<Record<string, unknown>>)
     .map((node) => node.source as Record<string, unknown> | undefined)
     .find((source) => source?.type === 'github');
@@ -80,7 +82,7 @@ export const BuildV2SceneTo = async (
   output: string,
   withLockfile = true,
 ): Promise<string> => {
-  const core = await import('grapevne-core');
+  const core = await Core();
   const repository = await RepositoryForScene(scene, repoRoot);
   core.buildScene(scene as never, repository, output);
   if (withLockfile) {
@@ -93,7 +95,7 @@ export const BuildV2SceneZip = async (
   scene: SceneDocument,
   repoRoot: string,
 ): Promise<{ folder: string; zip: Buffer }> => {
-  const core = await import('grapevne-core');
+  const core = await Core();
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gvne-build-'));
   const repository = await RepositoryForScene(scene, repoRoot);
   core.buildScene(scene as never, repository, folder);

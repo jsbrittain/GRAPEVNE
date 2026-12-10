@@ -8,7 +8,6 @@ corepack enable || true
 yarn install --immutable
 yarn build
 popd
-rm -rf node_modules/grapevne-core
 
 # Ensure nodemapper has the most up-to-date electron api file
 cp src/api.ts ../nodemapper/src

@@ -2951,6 +2951,7 @@ __metadata:
     "@types/shelljs": "npm:^0.8.17"
     "@typescript-eslint/eslint-plugin": "npm:^8.46.2"
     "@typescript-eslint/parser": "npm:^8.46.2"
+    ajv: "npm:^8.17.1"
     axios: "npm:^1.13.1"
     babel-jest: "npm:^30.2.0"
     decompress: "npm:^4.2.1"
@@ -2961,7 +2962,6 @@ __metadata:
     eslint: "npm:^9.39.0"
     eslint-plugin-react: "npm:^7.37.5"
     fork-ts-checker-webpack-plugin: "npm:^9.1.0"
-    grapevne-core: "file:../core"
     jest: "npm:^30.2.0"
     jest-environment-jsdom: "npm:^30.2.0"
     js-yaml: "npm:^4.1.0"
@@ -2976,6 +2976,7 @@ __metadata:
     ts-node: "npm:^10.9.2"
     typescript: "npm:^5.9.3"
     webpack: "npm:^5.102.1"
+    yaml: "npm:^2.8.1"
   languageName: unknown
   linkType: soft
 
@@ -5944,17 +5945,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"grapevne-core@file:../core::locator=GRAPEVNE%40workspace%3A.":
-  version: 0.5.0-dev.0
-  resolution: "grapevne-core@file:../core#../core::hash=073f07&locator=GRAPEVNE%40workspace%3A."
-  dependencies:
-    ajv: "npm:^8.17.1"
-    jszip: "npm:^3.10.2"
-    yaml: "npm:^2.8.1"
-  checksum: 10c0/dab0f0e6583bb6e55661d71a5230b1cf788af7edd22f52e859bcc0aaddbe665d459c49802c7af28c878bae553d185a0619c334134a41b79f8ba5dba84b19240e
-  languageName: node
-  linkType: hard
-
 "graphemer@npm:^1.4.0":
   version: 1.4.0
   resolution: "graphemer@npm:1.4.0"
@@ -7472,18 +7462,6 @@ __metadata:
     readable-stream: "npm:~2.3.6"
     setimmediate: "npm:^1.0.5"
   checksum: 10c0/58e01ec9c4960383fb8b38dd5f67b83ccc1ec215bf74c8a5b32f42b6e5fb79fada5176842a11409c4051b5b94275044851814a31076bf49e1be218d3ef57c863
-  languageName: node
-  linkType: hard
-
-"jszip@npm:^3.10.2":
-  version: 3.10.2
-  resolution: "jszip@npm:3.10.2"
-  dependencies:
-    lie: "npm:~3.3.0"
-    pako: "npm:~1.0.2"
-    readable-stream: "npm:~2.3.6"
-    setimmediate: "npm:^1.0.5"
-  checksum: 10c0/c51b1473062bb7ac81c0c76047d99a2b56a062f2427ac989e28b46b31ecab636a440f137d15ff6320a961b7e1048c802f0bed83a2e10ed0ba9c2cfd84e818bc6
   languageName: node
   linkType: hard
 
