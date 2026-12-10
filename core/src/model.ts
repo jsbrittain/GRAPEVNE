@@ -13,12 +13,14 @@ export interface Port {
   multiple: boolean;
   description?: string;
   datatype?: string;
+  mapping?: { node: string; port: string };
 }
 
 export interface Output {
   ref: string;
   namespace: string;
   label?: string;
+  mapping?: { node: string };
 }
 
 export interface ModuleMeta {
@@ -33,6 +35,7 @@ export interface ModuleMeta {
   paramsDefaults?: string;
   entrypoint: string;
   environment?: string;
+  scene?: string;
   resources: string[];
   scripts: string[];
   tests: string[];
@@ -151,6 +154,12 @@ export function loadModule(moduleDir: string): ModuleMeta {
     multiple: port.multiple === true,
     description: typeof port.description === "string" ? port.description : undefined,
     datatype: typeof port.datatype === "string" ? port.datatype : undefined,
+    mapping: isRecord(port.mapping)
+      ? {
+          node: asString(port.mapping.node, "port.mapping.node"),
+          port: asString(port.mapping.port, "port.mapping.port"),
+        }
+      : undefined,
   }));
 
   const refs = ports.map((port) => port.ref);
@@ -162,6 +171,9 @@ export function loadModule(moduleDir: string): ModuleMeta {
     ref: asString(output.ref, "output.ref"),
     namespace: asString(output.namespace, "output.namespace"),
     label: typeof output.label === "string" ? output.label : undefined,
+    mapping: isRecord(output.mapping)
+      ? { node: asString(output.mapping.node, "output.mapping.node") }
+      : undefined,
   }));
   const namespaces = outputs.map((output) => output.namespace);
   if (new Set(namespaces).size !== namespaces.length) {
@@ -183,6 +195,7 @@ export function loadModule(moduleDir: string): ModuleMeta {
     paramsDefaults: typeof params.defaults === "string" ? params.defaults : undefined,
     entrypoint: asString(document.entrypoint, "entrypoint"),
     environment: typeof document.environment === "string" ? document.environment : undefined,
+    scene: typeof document.scene === "string" ? document.scene : undefined,
     resources: stringList(document.resources),
     scripts: stringList(document.scripts),
     tests: stringList(document.tests),
@@ -198,6 +211,7 @@ export function loadModule(moduleDir: string): ModuleMeta {
 
   safeChild(root, module.entrypoint, "entrypoint");
   if (module.environment) safeChild(root, module.environment, "environment");
+  if (module.scene) safeChild(root, module.scene, "scene");
   if (module.paramsSchema) safeChild(root, module.paramsSchema, "params.schema");
   if (module.paramsDefaults) safeChild(root, module.paramsDefaults, "params.defaults");
   for (const resource of module.resources) safeChild(root, resource, "resource");

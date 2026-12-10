@@ -9,3 +9,5 @@ modules:
     version: 1.0.0
   - path: modules/Tutorial/touch
     version: 1.0.0
+  - path: modules/Tutorial/pipeline
+    version: 1.0.0

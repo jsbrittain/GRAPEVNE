@@ -70,6 +70,10 @@
       "type": "string",
       "minLength": 1
     },
+    "scene": {
+      "type": "string",
+      "minLength": 1
+    },
     "resources": {
       "type": "array",
       "items": {
@@ -144,6 +148,9 @@
         },
         "ui": {
           "type": "object"
+        },
+        "mapping": {
+          "$ref": "#/$defs/portMapping"
         }
       },
       "patternProperties": {
@@ -166,10 +173,43 @@
         },
         "label": {
           "type": "string"
+        },
+        "mapping": {
+          "$ref": "#/$defs/outputMapping"
         }
       },
       "patternProperties": {
         "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "portMapping": {
+      "type": "object",
+      "required": [
+        "node",
+        "port"
+      ],
+      "properties": {
+        "node": {
+          "type": "string",
+          "minLength": 1
+        },
+        "port": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputMapping": {
+      "type": "object",
+      "required": [
+        "node"
+      ],
+      "properties": {
+        "node": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "additionalProperties": false
     }

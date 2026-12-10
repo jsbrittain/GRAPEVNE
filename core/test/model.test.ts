@@ -34,7 +34,7 @@ test("loads a v2 repository", () => {
   assert.equal(repo.manifest.name, "test-repo");
   assert.deepEqual(
     repo.modules.map((module) => module.name),
-    ["copy_run", "touch"],
+    ["copy_run", "touch", "pipeline"],
   );
 });
 

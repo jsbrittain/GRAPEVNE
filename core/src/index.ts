@@ -2,6 +2,7 @@ export type { BuildResult } from "./build.js";
 export { buildScene } from "./build.js";
 export * from "./git.js";
 export * from "./execute.js";
+export { expandScene } from "./expand.js";
 export type { LockResult } from "./lock.js";
 export { writeLockfile } from "./lock.js";
 export {
