@@ -5,7 +5,7 @@ GRAPEVNE consists of several components, each of which is responsible for a diff
 - `nodemapper`: graphical front-end for the GRAPEVNE Builder/Runner services
 - `builder`: Python library of build-related routines (legacy during the reset)
 - `runner`: Python library of run-related routines (legacy during the reset)
-- `core`: TypeScript/Node v2 core (schema/model/repository validation, flat/composite build, lockfile, Node Git, Snakemake CLI adapter, `gvne` CLI); local v2 Electron integration done, remote v2/full scene editing next
+- `core`: TypeScript/Node v2 core (schema/model/repository validation, flat/composite build, lockfile, Node Git, Snakemake CLI adapter, `gvne` CLI); local v2 Electron discovery/build/run/scene support done, remote v2/cache next
 - `schema`: v2 JSON Schema sources
 
 Users interact with GRAPEVNE as an electron-app through the front-end (`nodemapper`) service, which passes queries to the backend (`electron-app`). These queries are either handled in node.js (such as web retrieval code), or passed to a Python backend that is generated (and packaged) within the electron app using `pyinstaller`. The `pyinstaller` interface (`electron-app/src/python/pyrunner.py`) is responsible for handling these queries and passing them on to the appropriate Python library (`builder` or `runner`). These libraries handle most of the workflow logic, such as producing connected workflows etc., although there is also some (lightweight) logic in the `nodemapper` front-end. Snakemake workflows are launched from the `runner` library by passing command-line arguments into the imported `snakemake.main` function (or by spawning a subprocess if the 'system' launcher is selected).
@@ -13,6 +13,30 @@ Users interact with GRAPEVNE as an electron-app through the front-end (`nodemapp
 ## Dev container
 
 There is a dev container (including custom Dockerfile) compatible with VS Code in `/.devcontainer` that can be used to build GRAPEVNE in a linux environment. Once started the dev container will automatically attempt to build GRAPEVNE by calling `./build.sh` before launching into a `bash` shell in the terminal. The built application can be found in `./electron-app/out/`. Note that you will need to launch the app as `./{GRAPEVNE-binary} --no-sandbox` when running in the dev container.
+
+## Local v2 module repository
+
+For local development, use the tracked reference repository or a private
+repository under `.local/`:
+
+```bash
+# tracked reference modules (touch, copy_run, pipeline)
+export GRAPEVNE_DEV_REPO="$PWD/examples/v2-repo"
+
+# or an untracked, more complex repository
+mkdir -p .local
+export GRAPEVNE_DEV_REPO="$PWD/.local/v2-repo"
+```
+
+Launch `electron-app` with that environment variable set; the app appends it to
+the repository list on startup. You can also add it manually under Settings →
+Repositories as a local repository. Local v2 repositories use the TypeScript
+core for discovery, build and run; v1 remote repositories still use the legacy
+Python fallback during the reset.
+
+`GRAPEVNE_DEV_REPO` is read in the Electron preload script, so set it before
+starting `electron-app` (or before launching the packaged binary). Remove the
+entry in Settings if you no longer want it.
 
 ## Building the application
 

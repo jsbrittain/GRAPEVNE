@@ -273,6 +273,13 @@ export default class NodeMapEngine {
           config: values,
           position: node.position,
           parentId: node.parentId,
+          'x-ui': {
+            data: node.data,
+            style: node.style,
+            extent: node.extent,
+            width: node.width,
+            height: node.height,
+          },
         };
       });
     const groups = nodes
@@ -281,6 +288,14 @@ export default class NodeMapEngine {
         id: node.id,
         name: (node.data.config as Record<string, unknown>)?.name ?? node.id,
         parentId: node.parentId,
+        'x-ui': {
+          data: node.data,
+          style: node.style,
+          position: node.position,
+          extent: node.extent,
+          width: node.width,
+          height: node.height,
+        },
       }));
     return {
       schema_version: 2,

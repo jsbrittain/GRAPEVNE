@@ -33,14 +33,15 @@
 
 Implementation has started: the v2 schemas and the initial TypeScript/Node core
 (schema/model/repository validation, flat/composite build, lockfile, Node Git,
-Snakemake CLI adapter and `gvne` CLI) exist. Local v2 discovery and core build
-are wired into Electron; remote v2 fetch/cache and full scene editing remain.
-v1 conversion and PyInstaller removal are next; `TECH_DEBT.md` tracks the work.
+Snakemake CLI adapter and `gvne` CLI) exist. Local v2 discovery, core build,
+Node Snakemake build-and-run, and v2 scene save/load are wired into Electron.
+Remote v2 fetch/cache and finish-up module editing remain. v1 conversion and
+PyInstaller removal are next; `TECH_DEBT.md` tracks the work.
 Each decision is also recorded in [`adr/`](adr/README.md) (ADR-0001–0007).
 
 **Current blocker (TD-073):** the default remote repository is still v1 and the
 UI graph is still adapted to v1 module descriptors. A remote v2 repository/cache
-and full v2 scene editing are required before Python/PyInstaller removal.
+and finish-up module editing are required before Python/PyInstaller removal.
 
 ### 0.1 Repository workflow
 

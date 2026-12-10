@@ -27,6 +27,38 @@ const AddFolderToZip = (zip: JSZip, folder: string, current = '') => {
   }
 };
 
+export const RuntimeEnv = (env: Record<string, string>): NodeJS.ProcessEnv => {
+  const pathVar = process.platform === 'win32' ? 'Path' : 'PATH';
+  const base = process.resourcesPath
+    ? path.join(
+        process.resourcesPath,
+        'app',
+        'dist',
+        'conda',
+        process.platform === 'win32' ? 'condabin' : 'bin',
+      )
+    : undefined;
+  const entries = [env[pathVar], base, process.env[pathVar]].filter(
+    (entry): entry is string => typeof entry === 'string' && entry.length > 0,
+  );
+  return {
+    ...process.env,
+    ...env,
+    [pathVar]: entries.join(path.delimiter),
+  };
+};
+
+export const RunV2Snakemake = async (
+  args: string[],
+  cwd: string,
+  env: Record<string, string>,
+  onStdout: (line: string) => void,
+  onStderr: (line: string) => void,
+) => {
+  const core = await import('grapevne-core');
+  return core.runSnakemake(args, { cwd, env: RuntimeEnv(env), onStdout, onStderr });
+};
+
 export const BuildV2SceneTo = async (
   scene: SceneDocument,
   repoRoot: string,

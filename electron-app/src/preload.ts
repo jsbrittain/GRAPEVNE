@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { BuilderAPI, DisplayAPI, RunnerAPI, TerminalAPI } from './api';
+import { BuilderAPI, DisplayAPI, EnvAPI, RunnerAPI, TerminalAPI } from './api';
 
 type Event = Electron.IpcRendererEvent;
 type Query = Record<string, unknown>;
@@ -10,6 +10,10 @@ contextBridge.exposeInMainWorld('terminalAPI', {
     ipcRenderer.removeAllListeners('terminal/receive-data');
     ipcRenderer.on('terminal/receive-data', callback);
   },
+});
+
+contextBridge.exposeInMainWorld('envAPI', {
+  devRepo: process.env.GRAPEVNE_DEV_REPO ?? '',
 });
 
 contextBridge.exposeInMainWorld('displayAPI', {

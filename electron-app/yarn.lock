@@ -5946,11 +5946,11 @@ __metadata:
 
 "grapevne-core@file:../core::locator=GRAPEVNE%40workspace%3A.":
   version: 0.5.0-dev.0
-  resolution: "grapevne-core@file:../core#../core::hash=970477&locator=GRAPEVNE%40workspace%3A."
+  resolution: "grapevne-core@file:../core#../core::hash=b4301f&locator=GRAPEVNE%40workspace%3A."
   dependencies:
     ajv: "npm:^8.17.1"
     yaml: "npm:^2.8.1"
-  checksum: 10c0/fbebea58b97ad5f7d17289271ce7c4a669a082ae31c22e670b8b7f3cb281e5f23d5296bf2f334911517f33e45c1540f2e344d27acc467ed0dc24e6d2c294f258
+  checksum: 10c0/598894ec1ff13b75ccc78c7c45631f94b31d46083502fa26ebeb70f3556f2f019cefca5daea4d08369560284c180701a65c6b1abafd99a8726429df11eb503c8
   languageName: node
   linkType: hard
 

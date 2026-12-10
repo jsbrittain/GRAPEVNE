@@ -45,6 +45,10 @@ export type NewModuleAPI = {
   OpenModuleFolder: (folder: string) => Promise<Query>;
 };
 
+export type EnvAPI = {
+  devRepo: string;
+};
+
 export type SettingsAPI = {
   StoreReadConfig: () => Promise<Query>;
   StoreWriteConfig: (query: Query) => Promise<Query>;
@@ -68,5 +72,6 @@ declare global {
     runnerAPI: RunnerAPI;
     newmoduleAPI: NewModuleAPI;
     settingsAPI: SettingsAPI;
+    envAPI: EnvAPI;
   }
 }

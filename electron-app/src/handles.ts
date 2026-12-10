@@ -7,7 +7,7 @@ import web from './web';
 import { dialog, IpcMainInvokeEvent, shell } from 'electron';
 import { Build, CondaSearch, INewModuleState } from './newmodule';
 import { ProcessQuery, RunWorkflow } from './pyrunner';
-import { BuildV2SceneTo, BuildV2SceneZip, IsV2Scene } from './coreBridge';
+import { BuildV2SceneTo, BuildV2SceneZip, IsV2Scene, RunV2Snakemake } from './coreBridge';
 import { Core } from './coreGit';
 
 async function loadStore() {
@@ -128,24 +128,33 @@ const TryBuildV2 = async (query: Query): Promise<Record<string, unknown> | null>
   const repoRoot = data?.['repoRoot'];
   if (!IsV2Scene(content) || typeof repoRoot !== 'string') return null;
 
-  const buildPath = data?.['build_path'];
-  if (typeof buildPath === 'string' && buildPath.length > 0) {
-    const folder = await BuildV2SceneTo(content, repoRoot, buildPath);
+  try {
+    const buildPath = data?.['build_path'];
+    if (typeof buildPath === 'string' && buildPath.length > 0) {
+      const folder = await BuildV2SceneTo(content, repoRoot, buildPath);
+      return {
+        query: query['query'],
+        body: { folder, workdir: folder },
+        returncode: 0,
+      };
+    }
+
+    const { folder, zip } = await BuildV2SceneZip(content, repoRoot);
+    const zipfile = path.join(os.tmpdir(), `gvne-build-${Date.now()}.zip`);
+    fs.writeFileSync(zipfile, zip);
     return {
       query: query['query'],
-      body: { folder, workdir: folder },
+      body: { folder, workdir: folder, zipfile },
       returncode: 0,
     };
+  } catch (err) {
+    return {
+      query: query['query'],
+      body: {},
+      data: { stderr: String(err) },
+      returncode: 1,
+    };
   }
-
-  const { folder, zip } = await BuildV2SceneZip(content, repoRoot);
-  const zipfile = path.join(os.tmpdir(), `gvne-build-${Date.now()}.zip`);
-  fs.writeFileSync(zipfile, zip);
-  return {
-    query: query['query'],
-    body: { folder, workdir: folder, zipfile },
-    returncode: 0,
-  };
 };
 
 export async function builder_BuildAsModule(
@@ -207,18 +216,25 @@ const TryBuildV2Run = async (query: Query): Promise<Record<string, unknown> | nu
   const content = data?.['content'];
   const repoRoot = data?.['repoRoot'];
   if (!IsV2Scene(content) || typeof repoRoot !== 'string') return null;
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gvne-test-'));
-  await BuildV2SceneTo(content, repoRoot, folder);
-  const args = String(data?.['args'] ?? '').trim();
-  const extra = args.length ? args.split(/\s+/) : ['--cores', '1', '--use-conda'];
-  const command = ['snakemake', '--snakefile', path.join(folder, 'workflow', 'Snakefile'), ...extra].join(
-    ' ',
-  );
-  return {
-    query: query['query'],
-    body: { command, workdir: folder },
-    returncode: 0,
-  };
+  try {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gvne-test-'));
+    await BuildV2SceneTo(content, repoRoot, folder);
+    const args = String(data?.['args'] ?? '').trim();
+    const extra = args.length ? args.split(/\s+/) : ['--cores', '1', '--use-conda'];
+    const argv = ['--snakefile', path.join(folder, 'workflow', 'Snakefile'), ...extra];
+    return {
+      query: query['query'],
+      body: { command: ['snakemake', ...argv].join(' '), args: argv, workdir: folder },
+      returncode: 0,
+    };
+  } catch (err) {
+    return {
+      query: query['query'],
+      body: {},
+      data: { stderr: String(err) },
+      returncode: 1,
+    };
+  }
 };
 
 export async function builder_BuildAndRun(
@@ -260,7 +276,24 @@ export async function builder_BuildAndRun(
     // Run the workflow
     let query_run: Query;
     switch (backend) {
-      case 'builtin':
+      case 'builtin': {
+        const body = data['body'] as Query;
+        if (Array.isArray(body['args'])) {
+          const run = await RunV2Snakemake(
+            body['args'] as string[],
+            body['workdir'] as string,
+            envs,
+            stdout_callback,
+            stderr_callback,
+          );
+          if (run.code !== 0) {
+            stderr_callback(run.stderr || 'Workflow failed.');
+            data['returncode'] = run.code ?? 1;
+          } else {
+            stdout_callback('Workflow complete.');
+          }
+          break;
+        }
         query_run = {
           query: 'runner/snakemake-run',
           data: {
@@ -275,6 +308,7 @@ export async function builder_BuildAndRun(
         await RunWorkflow(event, query_run, conda_backend, envs, stdout_callback, stderr_callback);
         stdout_callback('Workflow complete.');
         break;
+      }
 
       case 'system':
         stdout_callback('Running system command - switch to Terminal to monitor progress.');
@@ -289,7 +323,7 @@ export async function builder_BuildAndRun(
     stdout_callback('No workflow command to run.');
   }
 
-  data['returncode'] = 0;
+  if (data['returncode'] === undefined) data['returncode'] = 0;
   return data;
 }
 

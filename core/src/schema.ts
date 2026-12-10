@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,6 +21,8 @@ export type SchemaName = keyof typeof SCHEMA_FILES;
 export function schemaDir(): string {
   const override = process.env.GRAPEVNE_SCHEMA_DIR;
   if (override) return override;
+  const packaged = fileURLToPath(new URL("../schema/", import.meta.url));
+  if (existsSync(join(packaged, SCHEMA_FILES.scene))) return packaged;
   return fileURLToPath(new URL("../../schema/", import.meta.url));
 }
 

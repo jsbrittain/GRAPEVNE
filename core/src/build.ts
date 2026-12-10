@@ -1,4 +1,4 @@
-import { copyFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,7 +10,13 @@ import type { ModuleMeta, Repository, Scene } from "./model.js";
 import { moduleDirectory } from "./model.js";
 import { moduleForNode, readValues } from "./module-utils.js";
 
-const HELPER_PATH = fileURLToPath(new URL("../../runtime/gvne_helper.py", import.meta.url));
+function helperPath(): string {
+  const packaged = fileURLToPath(new URL("../runtime/gvne_helper.py", import.meta.url));
+  if (existsSync(packaged)) return packaged;
+  return fileURLToPath(new URL("../../runtime/gvne_helper.py", import.meta.url));
+}
+
+const HELPER_PATH = helperPath();
 
 const IGNORED_NAMES = new Set([
   ".snakemake",

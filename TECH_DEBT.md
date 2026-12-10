@@ -1332,9 +1332,9 @@ Snakemake/conda execution.
 **Tests:** golden output parity against the Python builder; no Python process or
 PyInstaller binary in the packaged app; Snakemake CLI adapter tests.
 
-### TD-073 — Remote v2 repository/cache and full scene editing remain
+### TD-073 — Remote v2 repository/cache remain; finish v2 editing
 
-**Status:** Open · **Evidence:** Inspection (migration blocker) · **Stage:** 3
+**Status:** In progress · **Evidence:** Inspection (migration blocker) · **Stage:** 3
 
 **Location:** `nodemapper/src/gui/Builder/components/Flow/Flow.tsx`,
 `nodemapper/src/NodeMap/scene/NodeMapEngine.tsx`,
@@ -1342,17 +1342,19 @@ PyInstaller binary in the packaged app; Snakemake CLI adapter tests.
 `electron-app/src/web.ts`, `electron-app/src/handles.ts`.
 
 **Problem:** The TypeScript core consumes v2 scenes and v2 repositories
-(`grapevne.repo.yaml`/`module.yaml`). Local v2 discovery and core build are now
-wired into Electron for `examples/v2-repo`, but the default remote repository is
-still v1, saved scenes are still v1, and the UI graph is still adapted to v1
-module descriptors. Full scene editing and remote builds need a remote v2
+(`grapevne.repo.yaml`/`module.yaml`). Local v2 discovery, core build,
+Node Snakemake build-and-run, and v2 scene save/load now work for
+`examples/v2-repo`. The default remote repository is still v1, remote v2
+fetch/cache is missing, and the UI graph is still adapted to v1 module
+descriptors internally. Full module editing and remote builds need a remote v2
 repository/cache.
 
 **Fix:** Before replacing the Python builder:
 
 1. Create or migrate a remote v2 reference module repository.
 2. Add remote v2 repository fetch/cache support to the core.
-3. Complete UI graph/scene editing and save/load in v2.
+3. Finish module editing on the v2 descriptor (the graph still adapts it to the
+   legacy nested shape) and add a v1 scene importer.
 4. Route remaining remote/v1 paths through the core, then remove the Python
    builder/runner and PyInstaller.
 
