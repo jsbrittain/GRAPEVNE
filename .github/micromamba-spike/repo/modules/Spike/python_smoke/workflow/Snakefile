@@ -1,0 +1,17 @@
+configfile: "config/config.yaml"
+
+from gvne_helper import Gvne
+
+gvne = Gvne(config)
+
+rule all:
+    input:
+        gvne.output("out", "result.txt")
+
+rule python_smoke:
+    output:
+        gvne.output("out", "result.txt")
+    conda:
+        "envs/env.yaml"
+    script:
+        "scripts/smoke.py"
