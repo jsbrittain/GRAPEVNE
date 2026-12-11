@@ -16,6 +16,7 @@ import {
 import { IState } from 'redux/reducers';
 
 import { Node } from 'NodeMap/scene/Flow';
+import { ImportLegacyScene } from 'NodeMap/scene/SceneImport';
 import { getNodeById, setNodeName, setNodeWorkflow } from 'gui/Builder/components/Flow';
 import { ExportAsPNG, ExportAsSVG } from 'gui/Builder/components/Flow/Export';
 import { Edge } from 'reactflow';
@@ -258,6 +259,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             dispatchNodeList: dispatch,
             dispatchEdgeList: dispatch,
+            modules: state.builder.modules_list as unknown as Record<string, unknown>[],
           });
           break;
 
@@ -857,9 +859,10 @@ interface ILoadScene {
   dispatchString: TPayloadString;
   dispatchNodeList: TPayloadNodeList;
   dispatchEdgeList: TPayloadEdgeList;
+  modules: Record<string, unknown>[];
 }
 
-const LoadScene = ({ dispatchString, dispatchNodeList, dispatchEdgeList }: ILoadScene) => {
+const LoadScene = ({ dispatchString, dispatchNodeList, dispatchEdgeList, modules }: ILoadScene) => {
   const element = document.createElement('input');
   element.setAttribute('type', 'file');
   element.setAttribute('accept', '.json');
@@ -928,9 +931,16 @@ const LoadScene = ({ dispatchString, dispatchNodeList, dispatchEdgeList }: ILoad
         dispatchString(builderUpdateStatusText('Scene loaded.'));
         return;
       }
-      dispatchNodeList(builderSetNodes(scene.nodes));
+      const imported = ImportLegacyScene(scene, modules);
+      dispatchNodeList(builderSetNodes(imported.nodes));
       dispatchEdgeList(builderSetEdges(scene.edges));
-      dispatchString(builderUpdateStatusText('Scene loaded.'));
+      dispatchString(
+        builderUpdateStatusText(
+          imported.matched === imported.total
+            ? 'Legacy scene imported.'
+            : `Legacy scene imported (${imported.matched}/${imported.total} modules matched).`,
+        ),
+      );
     };
     reader.readAsText(file);
   };
