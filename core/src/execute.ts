@@ -36,9 +36,16 @@ function executable(options: SnakemakeOptions): string {
 }
 
 export function spawnSnakemake(args: string[], options: SnakemakeOptions = {}): RunHandle {
+  const env = { ...process.env, ...options.env };
+  if (process.platform === "win32") {
+    const pathValue = options.env?.PATH ?? options.env?.Path ?? env.PATH ?? env.Path;
+    delete env.Path;
+    delete env.PATH;
+    if (pathValue !== undefined) env.PATH = pathValue;
+  }
   const child = spawn(executable(options), args, {
     cwd: options.cwd,
-    env: { ...process.env, ...options.env },
+    env,
     shell: false,
     stdio: ["ignore", "pipe", "pipe"],
   }) as unknown as ChildProcessWithoutNullStreams;

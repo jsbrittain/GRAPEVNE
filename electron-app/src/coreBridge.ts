@@ -34,8 +34,8 @@ const AddFolderToZip = (zip: JSZip, folder: string, current = '') => {
 export const RuntimeEnv = (env: Record<string, string>): NodeJS.ProcessEnv => {
   const base = runtimeEnvironment();
   const merged: NodeJS.ProcessEnv = { ...base, ...env };
-  const pathVar = process.platform === 'win32' ? 'Path' : 'PATH';
-  const userPath = env[pathVar] ?? env.PATH ?? env.Path;
+  const pathVar = 'PATH';
+  const userPath = env.PATH ?? env.Path;
   delete merged.PATH;
   delete merged.Path;
   merged[pathVar] = [userPath, base[pathVar]].filter(Boolean).join(path.delimiter);

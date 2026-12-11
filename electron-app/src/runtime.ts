@@ -346,14 +346,17 @@ export const ensureRuntime = (onLog: (line: string) => void): Promise<RuntimeInf
 };
 
 export const runtimeEnvironment = (paths = runtimePaths()): NodeJS.ProcessEnv => {
-  const pathVar = process.platform === 'win32' ? 'Path' : 'PATH';
+  const pathVar = 'PATH';
   const envPath =
     process.platform === 'win32'
       ? [paths.shims, join(paths.env, 'Scripts'), join(paths.env, 'Library', 'bin'), paths.env]
       : [paths.shims, join(paths.env, 'bin')];
-  const existing = process.env[pathVar] ?? '';
+  const existing = process.env.PATH ?? process.env.Path ?? '';
+  const base = cleanProcessEnvironment();
+  delete base.Path;
+  delete base.PATH;
   return {
-    ...cleanProcessEnvironment(),
+    ...base,
     MAMBA_ROOT_PREFIX: paths.mambaRoot,
     GRAPEVNE_MICROMAMBA: join(paths.bin, `micromamba${executableSuffix}`),
     GRAPEVNE_CONDA_ROOT: paths.condaRoot,
