@@ -40,8 +40,10 @@ lockfiles and save/load are wired into Electron. The default repository is
 been removed; a v1 scene importer and editor/E2E polish remain.
 Each decision is also recorded in [`adr/`](adr/README.md) (ADR-0001–0007).
 
-**Current blocker (TD-073):** there is no one-way importer for old v1 saved
-scenes. The editor/link UI and packaged v2 E2E coverage also need polish.
+**Migration status:** the v2-only application path is in place, including local
+and remote repositories, v2-native editing, the v2 module wizard, legacy scene
+import and lockfile output. Remaining work is release validation and expanded
+packaged E2E coverage (TD-074).
 
 ### 0.1 Repository workflow
 
