@@ -50,7 +50,6 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
             package_modules: false,
@@ -78,7 +77,6 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
             package_modules: false,
@@ -97,7 +95,6 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
             package_modules: false,
@@ -116,7 +113,6 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
             package_modules: true,
@@ -132,7 +128,6 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
             nodes: state.builder.nodes,
@@ -148,7 +143,6 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
             nodes: state.builder.nodes,
@@ -164,7 +158,6 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             snakemake_args: state.settings.snakemake_args,
             snakemake_backend: state.settings.snakemake_backend,
-            conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
             nodes: state.builder.nodes,
@@ -213,6 +206,14 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             action: action,
             dispatch: dispatch,
             nodeinfo: JSON.parse(state.builder.nodeinfo),
+            nodes: state.builder.nodes,
+          });
+          break;
+
+        case 'builder/update-workflow-parameter-references':
+          UpdateWorkflowParameterReferences({
+            action,
+            dispatch,
             nodes: state.builder.nodes,
           });
           break;
@@ -384,7 +385,6 @@ interface IBuildAs {
   dispatchString: TPayloadString;
   snakemake_args: string;
   snakemake_backend: string;
-  conda_backend: string;
   environment_variables: string;
   package_modules: boolean;
   nodes: Node[];
@@ -435,7 +435,6 @@ const BuildAs = async ({
   dispatchString,
   snakemake_args,
   snakemake_backend,
-  conda_backend,
   environment_variables,
   package_modules,
   nodes,
@@ -457,7 +456,6 @@ const BuildAs = async ({
       build_path: build_path,
       args: snakemake_args,
       backend: snakemake_backend,
-      conda_backend: conda_backend,
       environment_variables: environment_variables,
       package_modules: package_modules,
       workflow_alerts: workflow_alerts,
@@ -498,7 +496,6 @@ interface IBuildAndRun {
   dispatchString: TPayloadString;
   snakemake_args: string;
   snakemake_backend: string;
-  conda_backend: string;
   environment_variables: string;
   nodes: Node[];
   edges: Edge[];
@@ -511,7 +508,6 @@ const BuildAndRun = async ({
   dispatchString,
   snakemake_args,
   snakemake_backend,
-  conda_backend,
   environment_variables,
   nodes,
   edges,
@@ -531,7 +527,6 @@ const BuildAndRun = async ({
       targets: app.GetLeafNodeNames(nodes, edges),
       args: snakemake_args,
       backend: snakemake_backend,
-      conda_backend: conda_backend,
       environment_variables: environment_variables,
       workflow_alerts: workflow_alerts,
     },
@@ -539,8 +534,16 @@ const BuildAndRun = async ({
   const callback = (content: Query) => {
     ReportResponse(content);
     if (content['returncode'] !== 0) {
-      // Report error
-      dispatchString(builderUpdateStatusText('Workflow run FAILED.'));
+      const detail =
+        ((content['data'] as Record<string, unknown> | undefined)?.['stderr'] as string) ??
+        ((content['body'] as Record<string, unknown> | undefined)?.['msg'] as string) ??
+        'See the Log tab for details.';
+      const firstLine =
+        String(detail)
+          .split('\n')
+          .find((line) => line.trim()) ?? String(detail);
+      dispatchString(builderUpdateStatusText(`Workflow run failed: ${firstLine}`));
+      dispatchString(builderLogEvent(String(detail)));
       dispatchBool(builderBuildInProgress(false));
       return;
     }
@@ -550,7 +553,7 @@ const BuildAndRun = async ({
       return;
     }
     dispatchString(builderUpdateWorkdir(content['body']['workdir'] as string));
-    dispatchString(builderUpdateStatusText('')); // Idle
+    dispatchString(builderUpdateStatusText('Workflow complete.'));
     dispatchBool(builderBuildInProgress(false));
   };
   callback(await builderAPI.BuildAndRun(query));
@@ -566,7 +569,6 @@ const BuildAndRunToModule = async ({
   dispatchString,
   snakemake_args,
   snakemake_backend,
-  conda_backend,
   environment_variables,
   nodes,
   edges,
@@ -585,7 +587,6 @@ const BuildAndRunToModule = async ({
       targets: [nodename],
       args: snakemake_args,
       backend: snakemake_backend,
-      conda_backend: conda_backend,
       environment_variables: environment_variables,
       workflow_alerts: workflow_alerts,
     },
@@ -611,7 +612,6 @@ const BuildAndForceRunToModule = async ({
   dispatchString,
   snakemake_args,
   snakemake_backend,
-  conda_backend,
   environment_variables,
   nodes,
   edges,
@@ -627,7 +627,6 @@ const BuildAndForceRunToModule = async ({
     dispatchString,
     snakemake_args,
     snakemake_backend,
-    conda_backend,
     environment_variables,
     nodes,
     edges,
@@ -782,6 +781,44 @@ const UpdateNodeInfoKey = ({ action, dispatch, nodeinfo, nodes }: IUpdateNodeInf
   } else {
     console.log('Node not found: ', nodeinfo);
   }
+};
+
+const UpdateWorkflowParameterReferences = ({
+  action,
+  dispatch,
+  nodes,
+}: {
+  action: IPayloadRecord;
+  dispatch;
+  nodes: Node[];
+}) => {
+  const { renames, removed } = action.payload as {
+    renames: Record<string, string>;
+    removed: string[];
+  };
+  const rewrite = (config: Record<string, unknown>) => {
+    for (const key of Object.keys(config)) {
+      const value = config[key];
+      if (key.startsWith(':') && value && typeof value === 'object') {
+        const metadata = value as Record<string, unknown>;
+        const param = metadata['param'];
+        if (typeof param === 'string') {
+          if (removed.includes(param)) delete metadata['param'];
+          else if (renames[param]) metadata['param'] = renames[param];
+        }
+        if (Object.keys(metadata).length === 0) delete config[key];
+      } else if (value && typeof value === 'object') {
+        rewrite(value as Record<string, unknown>);
+      }
+    }
+  };
+  const updated = nodes.map((node) => {
+    const newnode = JSON.parse(JSON.stringify(node)) as Node;
+    const values = newnode.data.config.config.config;
+    if (values) rewrite(values as Record<string, unknown>);
+    return newnode;
+  });
+  dispatch(builderSetNodes(updated));
 };
 
 interface IUpdateNodeParamBinding {

@@ -14,7 +14,6 @@ import {
 import WorkflowParamBinding from './WorkflowParamBinding';
 
 import { Typography } from '@mui/material';
-import Grid from '@mui/material/GridLegacy';
 import { TreeItem } from '@mui/x-tree-view/TreeItem';
 import type {} from '@mui/x-tree-view/themeAugmentation';
 
@@ -162,7 +161,6 @@ let nodecount = 0;
 interface IHighlightJSONProps {
   keylist: string[];
   json: string;
-  setMenu: (state) => void;
   nodeid: string;
   readOnly?: boolean;
 }
@@ -171,7 +169,6 @@ interface IHighlightJSONProps {
 export const HighlightJSON = ({
   keylist,
   json,
-  setMenu,
   nodeid,
   readOnly = false,
 }: IHighlightJSONProps) => {
@@ -292,8 +289,6 @@ export const HighlightJSON = ({
     }
 
     // Determine whether parameter is connectable - simple values only for now
-    const canConnectParameter = !readOnly && isSimpleValue && !workflowParam;
-
     // If the key is a module root, substitute the module 'name' field as the label
     let label = `${key}${schemaRequired(paramsSchema, keylist, key) ? ' *' : ''}`;
     const isModuleRoot = checkParameter_IsModuleRoot(value);
@@ -316,7 +311,6 @@ export const HighlightJSON = ({
             key={(nodecount++).toString()}
             keylist={[...keylist, key]}
             json={json}
-            setMenu={setMenu}
             nodeid={nodeid}
             readOnly={readOnly}
           />
@@ -337,7 +331,6 @@ export const HighlightJSON = ({
           key={(nodecount++).toString()}
           keylist={[...keylist, key]}
           json={json}
-          setMenu={setMenu}
           nodeid={nodeid}
           readOnly={readOnly}
         />
@@ -350,42 +343,35 @@ export const HighlightJSON = ({
       dispatch(builderUpdateNodeInfoKey({ keys: [...keylist, key], value: value }));
     };
 
-    // Callback to connect parameters between modules
-    const connectParameter = () => {
-      console.log('Connect parameter: ', key);
-      setMenu({
-        id: nodeid,
-        keylist: keylist,
-        keyitem: key,
-        top: 100,
-        bottom: 100,
-        left: 100,
-        right: 100,
-        onclose: () => {
-          setMenu(null);
-        },
-      });
-    };
-
     return (
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
           cursor: 'default',
-          p: 0.2,
-          whiteSpace: 'nowrap',
+          py: 0.4,
+          px: 0.25,
+          borderBottom: 1,
+          borderColor: 'divider',
           overflowX: 'hidden',
         }}
         key={key}
         className="line"
       >
         {isSimpleValue ? (
-          <Grid container spacing={0} p={0} sx={{ alignItems: 'center' }}>
-            <Grid item xs={4} sx={{ overflowX: 'hidden' }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(110px, 30%) minmax(0, 1fr) auto',
+              alignItems: 'center',
+              gap: 0.5,
+              width: '100%',
+            }}
+          >
+            <Box sx={{ overflowX: 'hidden' }}>
               <TypoKey className="key">{label}:</TypoKey>
-            </Grid>
-            <Grid item xs={7}>
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
               {valueType === 'boolean' ? (
                 <EditBoxBoolean
                   value={value ? 'true' : 'false'}
@@ -411,8 +397,6 @@ export const HighlightJSON = ({
                   }
                   valueType={valueType}
                   onSave={setValue}
-                  canConnectParameter={canConnectParameter}
-                  connectParameter={connectParameter}
                   allowEdit={!readOnly && !isParameterConnected && !isProtectedValue}
                 />
               ) : valueType === 'folder' ? (
@@ -421,8 +405,6 @@ export const HighlightJSON = ({
                   value={value}
                   valueType={valueType}
                   onSave={setValue}
-                  canConnectParameter={canConnectParameter}
-                  connectParameter={connectParameter}
                   allowEdit={!readOnly && !isParameterConnected && !isProtectedValue}
                 />
               ) : (
@@ -431,18 +413,16 @@ export const HighlightJSON = ({
                   value={isParameterConnected ? parameterValue : value}
                   valueType={valueType}
                   onSave={setValue}
-                  canConnectParameter={canConnectParameter}
-                  connectParameter={connectParameter}
                   allowEdit={!readOnly && !isParameterConnected && !isProtectedValue}
                 />
               )}
-            </Grid>
-            <Grid item xs={1} sx={{ display: 'flex', justifyContent: 'center' }}>
+            </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
               {!isProtectedValue && !hasLink && (
                 <WorkflowParamBinding keys={[...keylist, key]} bound={workflowParam} />
               )}
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         ) : valueType === 'list' ? (
           <EditBoxList
             label={label}
@@ -463,8 +443,7 @@ export const HighlightJSON = ({
             <HighlightJSON
               keylist={[...keylist, key]}
               json={json}
-              setMenu={setMenu}
-              nodeid={nodeid}
+                nodeid={nodeid}
             />
           </TreeItem>
         )}

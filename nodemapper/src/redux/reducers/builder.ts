@@ -21,6 +21,9 @@ export interface IModulesListEntry {
   org: string;
   repo: IModulesListRepo;
   type: 'source' | 'module';
+  title?: string;
+  version?: string;
+  description?: string;
   composite?: boolean;
   scene?: string;
   params_schema?: Record<string, unknown>;
@@ -42,7 +45,6 @@ export interface IBuilderState {
   workdir: string;
   modules_loading: boolean;
   build_in_progress: boolean;
-  configfiles_list: string[];
   terminal_mounted: boolean;
   selected_nodes: Node[];
   tabs: ISceneTab[];
@@ -70,7 +72,6 @@ const builderStateInit: IBuilderState = {
   workdir: '',
   modules_loading: false,
   build_in_progress: false,
-  configfiles_list: [],
   terminal_mounted: false,
   selected_nodes: [],
   tabs: [
@@ -208,10 +209,6 @@ const builderReducer = createReducer(builderStateInit, (builder) => {
     })
     .addCase(actions.builderBuildInProgress, (state, action) => {
       state.build_in_progress = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.builderSetConfigFiles, (state, action) => {
-      state.configfiles_list = action.payload;
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.builderSetTerminalMounted, (state, action) => {

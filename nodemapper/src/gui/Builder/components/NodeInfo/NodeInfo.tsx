@@ -3,7 +3,6 @@ import Typography from '@mui/material/Typography';
 import React from 'react';
 import * as styles from './../Flow/styles.module.css';
 import ResizeHandle from './../ResizeHandle';
-import ConfigSelect from './ConfigSelect';
 import HighlightedJSON from './HighlightedJSON';
 
 import { useEffect, useState } from 'react';
@@ -93,7 +92,6 @@ const NodeInfo = () => {
             overflowY: 'auto',
           }}
         >
-          {!readOnly && <ConfigSelect />}
           <HighlightedJSON nodeid={JSON.parse(nodeinfo).id} json={nodeparams} />
         </Panel>
       </PanelGroup>

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
-import Grid from '@mui/material/GridLegacy';
+import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 
 interface RuntimeStatus {
@@ -61,12 +62,12 @@ const RuntimeOptions = () => {
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', rowGap: 1, width: '100%' }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Box>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
         <Box>
-          <Typography variant="subtitle1">Workflow runtime</Typography>
-          <Typography variant="body2">
-            Bundled micromamba + Snakemake v9. Prepared on first Build &amp; Run, or here.
+          <Typography variant="h6">Workflow runtime</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+            Bundled micromamba and Snakemake v9. Prepared automatically on the first run, or here.
           </Typography>
         </Box>
         <Chip
@@ -75,44 +76,40 @@ const RuntimeOptions = () => {
           }
           color={status?.ready ? 'success' : 'default'}
           size="small"
+          variant={status?.ready ? 'filled' : 'outlined'}
         />
       </Box>
-      <Grid container spacing={1}>
-        <Grid item xs={12}>
-          <Button id="btnRuntimePrepare" variant="outlined" onClick={prepare} disabled={busy}>
-            {busy ? 'Preparing...' : status?.ready ? 'Verify runtime' : 'Prepare runtime'}
+      <Divider sx={{ my: 2 }} />
+      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        <Button id="btnRuntimePrepare" variant="outlined" onClick={prepare} disabled={busy}>
+          {busy ? 'Preparing...' : status?.ready ? 'Verify runtime' : 'Prepare runtime'}
+        </Button>
+        {busy && (
+          <Button id="btnRuntimeCancel" variant="text" color="inherit" onClick={cancel}>
+            Cancel
           </Button>
-          {busy && (
-            <Button id="btnRuntimeCancel" variant="text" color="inherit" onClick={cancel}>
-              Cancel
-            </Button>
-          )}
-        </Grid>
-        {status && (
-          <>
-            <Grid item xs={12}>
-              <Typography variant="caption">Runtime root: {status.root}</Typography>
-            </Grid>
-            <Grid item xs={12}>
-              <Typography variant="caption">Snakemake: {status.snakemake}</Typography>
-            </Grid>
-          </>
         )}
-        {progress && (
-          <Grid item xs={12}>
-            <Typography variant="caption" color="text.secondary">
-              {progress}
-            </Typography>
-          </Grid>
-        )}
-        {error && (
-          <Grid item xs={12}>
-            <Typography variant="body2" color="error">
-              {error}
-            </Typography>
-          </Grid>
-        )}
-      </Grid>
+      </Box>
+      {status && (
+        <Box sx={{ mt: 2, display: 'grid', gap: 0.5 }}>
+          <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
+            Runtime: {status.root}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
+            Snakemake: {status.snakemake}
+          </Typography>
+        </Box>
+      )}
+      {progress && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+          {progress}
+        </Typography>
+      )}
+      {error && (
+        <Alert severity="error" sx={{ mt: 1.5 }}>
+          {error}
+        </Alert>
+      )}
     </Box>
   );
 };

@@ -56,7 +56,6 @@ const WriteStoreConfig = async (state) => {
     repositories: state.repositories,
     snakemake_backend: state.snakemake_backend,
     snakemake_args: state.snakemake_args,
-    conda_backend: state.conda_backend,
     environment_variables: state.environment_variables,
     display_module_settings: state.display_module_settings,
     dark_mode: state.dark_mode,
@@ -67,7 +66,6 @@ const WriteStoreConfig = async (state) => {
     snap_to_grid: state.snap_to_grid,
     hide_params_in_module_info: state.hide_params_in_module_info,
     workflow_alerts: state.workflow_alerts,
-    vneyard_url: state.vneyard_url,
   });
 };
 

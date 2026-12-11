@@ -747,73 +747,11 @@ const getConfigFilenameFromSnakefile_Remote = async (
   return null;
 };
 
-const GetModuleConfigFilesList = async (snakefile: Record<string, unknown> | string) => {
-  // Get list of available config.yaml files from config folder.
-  // Should work got either local or remote repositories
-
-  const configfile = getConfigFilenameFromSnakefile(snakefile);
-  const configfiles_list: string[] = [];
-
-  if (typeof snakefile === 'string') {
-    // Local repository
-    const workflow_url = snakefile as string;
-    const configfile_relative = await getConfigFilenameFromSnakefile(workflow_url);
-    if (configfile_relative) {
-      const configfile = path.join(path.dirname(workflow_url), '..', configfile_relative);
-      const configfile_path = path.dirname(configfile);
-      const configfiles = fs.readdirSync(configfile_path);
-      for (const file of configfiles) {
-        if (file.endsWith('.yaml')) {
-          configfiles_list.push(path.join(configfile_path, file));
-        }
-      }
-    }
-  } else {
-    // Remote repository
-    snakefile = snakefile as Record<string, unknown>;
-    const workflow_path = (snakefile['kwargs'] as Record<string, string>)['path'];
-    const configfile_rel = await getConfigFilenameFromSnakefile(snakefile);
-    if (configfile_rel) {
-      const repo = (snakefile['args'] as string[])[0];
-      const branch = 'main';
-      const configfile_path = [
-        url_github,
-        repo,
-        'contents',
-        workflow_path.split('/').slice(0, -2).join('/'),
-        configfile_rel.split('/').slice(0, -1).join('/'),
-      ].join('/');
-      const url_base = [
-        url_github,
-        (snakefile['args'] as string[])[0],
-        'contents',
-        'workflows',
-      ].join('/');
-      const configfiles = await api_get(configfile_path, url_base);
-      const filepath = [
-        'https://raw.githubusercontent.com',
-        repo,
-        branch,
-        'workflows',
-        configfile_path.replace(url_base, ''),
-      ].join('/');
-      for (const file of configfiles) {
-        if (file['name'].endsWith('.yaml')) {
-          configfiles_list.push([filepath, file['name']].join('/'));
-        }
-      }
-    }
-  }
-
-  return configfiles_list;
-};
-
 export {
   BackwardsCompatibility,
   GetLocalModules,
   GetModuleConfig,
   GetModuleConfigFile,
-  GetModuleConfigFilesList,
   GetModuleDocstring,
   GetModulesList,
   GetRemoteModulesGithubDirectoryListing,
@@ -828,7 +766,6 @@ module.exports = {
   ParseDocstring,
   GetLocalModules,
   GetModulesList,
-  GetModuleConfigFilesList,
   getConfigFilenameFromSnakefile,
   GetRemoteModulesGithubDirectoryListing,
   GetRemoteModulesGithubV2,

@@ -129,10 +129,6 @@ export async function builder_GetRemoteModuleConfig(event: Event, query: Query) 
   return config;
 }
 
-export async function builder_GetModuleConfigFilesList(event: Event, snakefile: Query | string) {
-  return await web.GetModuleConfigFilesList(snakefile);
-}
-
 export async function builder_GetModuleScene(event: Event, query: Query) {
   try {
     const data = query['data'] as Query;
@@ -385,12 +381,7 @@ export async function builder_GetFile(event: Event, filename: string): Promise<s
   }
 }
 
-export async function builder_GetConfigFilenameFromSnakefile(
-  event: Event,
-  snakefile: Query | string,
-) {
-  return await web.getConfigFilenameFromSnakefile(snakefile);
-}
+
 
 export async function builder_CreateFolder(event: Event, folder: string) {
   fs.mkdirSync(folder, { recursive: true });

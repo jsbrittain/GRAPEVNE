@@ -22,7 +22,7 @@ To access the repository immediately, open GRAPEVNE and go to the `Settings` pan
 
 [![Repository settings](images/repo_settings.png)](images/repo_settings.png)
 
-To test that everything is working as expected you can disable the default repository (`kramer-lab/vneyard`) and just enable your own repository. Then return to the main `Canvas` screen refresh the modules list. If everything is working correctly you should see the modules from your repository appear in the list. If you followed the guidelines above and have used the template repository, you should see a single module called `Hello` in the list:
+To test that everything is working as expected you can disable the default repository (`kramer-lab/vneyard`) and just enable your own repository. Then return to the main `Workflow` screen and refresh the modules list. If everything is working correctly you should see the modules from your repository appear in the list. If you followed the guidelines above and have used the template repository, you should see a single module called `Hello` in the list:
 
 [![Template modules list](images/repo_list_hello.png)](images/repo_list_hello.png)
 

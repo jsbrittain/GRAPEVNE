@@ -23,11 +23,7 @@ import {
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 import InputItem from './components/InputItem';
 
-interface IEmailSettings {
-  labelWidth: string;
-}
-
-const EmailSettings = ({ labelWidth }: IEmailSettings) => {
+const EmailSettings = () => {
   const dispatch = useAppDispatch();
   const email_settings = useAppSelector((state) => state.settings.workflow_alerts.email_settings);
   const setSMTPServer = (value: string) =>
@@ -54,28 +50,24 @@ const EmailSettings = ({ labelWidth }: IEmailSettings) => {
         label="SMTP Server:"
         value={email_settings.smtp_server}
         onChange={(e) => setSMTPServer(e.target.value)}
-        labelWidth={labelWidth}
       />
       <InputItem
         id="settings_workflow_alerts_email_smtp_port"
         label="SMTP Port:"
         value={email_settings.smtp_port.toString()}
         onChange={(e) => setSMTPPort(e.target.value)}
-        labelWidth={labelWidth}
       />
       <InputItem
         id="settings_workflow_alerts_email_sender"
         label="Sender:"
         value={email_settings.sender}
         onChange={(e) => setSender(e.target.value)}
-        labelWidth={labelWidth}
       />
       <InputItem
         id="settings_workflow_alerts_email_username"
         label="Username:"
         value={email_settings.username}
         onChange={(e) => setUsername(e.target.value)}
-        labelWidth={labelWidth}
       />
       <InputItem
         id="settings_workflow_alerts_email_password"
@@ -83,14 +75,12 @@ const EmailSettings = ({ labelWidth }: IEmailSettings) => {
         label="Password:"
         value={email_settings.password}
         onChange={(e) => setPassword(e.target.value)}
-        labelWidth={labelWidth}
       />
     </Box>
   );
 };
 
 interface IWorkflowAlertSettings {
-  labelWidth: string;
   alert_type: string;
   setSubject: (value: string) => void;
   setBody: (value: string) => void;
@@ -98,7 +88,6 @@ interface IWorkflowAlertSettings {
 }
 
 const WorkflowAlertSettings = ({
-  labelWidth,
   alert_type,
   setSubject,
   setBody,
@@ -117,31 +106,24 @@ const WorkflowAlertSettings = ({
         label="Subject:"
         value={message.subject}
         onChange={(e) => setSubject(e.target.value)}
-        labelWidth={labelWidth}
       />
       <InputItem
         id={'settings_workflow_alerts_' + alert_type + '_email_message'}
         label="Message:"
         value={message.body}
         onChange={(e) => setBody(e.target.value)}
-        labelWidth={labelWidth}
       />
       <InputItem
         id={'settings_workflow_alerts_' + alert_type + '_email_recipients'}
         label="Recipients:"
         value={message.recipients}
         onChange={(e) => setRecipients(e.target.value)}
-        labelWidth={labelWidth}
       />
     </Box>
   );
 };
 
-interface IWorkflowAlerts {
-  labelWidth: string;
-}
-
-const WorkflowAlerts = ({ labelWidth }: IWorkflowAlerts) => {
+const WorkflowAlerts = () => {
   const dispatch = useAppDispatch();
   const settings_onsuccess = useAppSelector((state) => state.settings.workflow_alerts.onsuccess);
   const settings_onerror = useAppSelector((state) => state.settings.workflow_alerts.onerror);
@@ -158,7 +140,7 @@ const WorkflowAlerts = ({ labelWidth }: IWorkflowAlerts) => {
         and `GRAPEVNE_EMAIL_PASSWORD` within the execution environment.
       </Alert>
       <FormGroup>
-        <EmailSettings labelWidth={labelWidth} />
+        <EmailSettings />
         <FormControlLabel
           control={
             <Checkbox
@@ -173,8 +155,7 @@ const WorkflowAlerts = ({ labelWidth }: IWorkflowAlerts) => {
         />
         {settings_onsuccess.enabled ? (
           <WorkflowAlertSettings
-            labelWidth={labelWidth}
-            alert_type="onsuccess"
+                alert_type="onsuccess"
             setSubject={(value: string) =>
               dispatch(settingsSetWorkflowAlertsOnSuccessSubject(value))
             }
@@ -198,8 +179,7 @@ const WorkflowAlerts = ({ labelWidth }: IWorkflowAlerts) => {
         />
         {settings_onerror.enabled ? (
           <WorkflowAlertSettings
-            labelWidth={labelWidth}
-            alert_type="onerror"
+                alert_type="onerror"
             setSubject={(value: string) => dispatch(settingsSetWorkflowAlertsOnErrorSubject(value))}
             setBody={(value: string) => dispatch(settingsSetWorkflowAlertsOnErrorBody(value))}
             setRecipients={(value: string) =>

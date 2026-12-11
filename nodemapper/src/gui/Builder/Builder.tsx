@@ -17,9 +17,11 @@ const Builder = () => {
         flexFlow: 'column',
       }}
     >
-      <Paper sx={{ flex: '0 1 auto', p: 1 }} square={true}>
+      <Paper square={true} elevation={0} sx={{ flex: '0 1 auto', borderBottom: 1, borderColor: 'divider' }}>
         <BuilderTabs />
-        <Header />
+        <Box sx={{ px: 2, py: 1 }}>
+          <Header />
+        </Box>
       </Paper>
       <Divider />
       <Paper sx={{ flex: '1 1 auto', overflowY: 'auto' }} square={true}>

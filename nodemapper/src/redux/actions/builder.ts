@@ -41,7 +41,6 @@ export const builderAddLink = createAction<Record<string, any> | undefined>('bui
 export const builderNodeSelected = createAction<Node>('builder/node-selected');
 export const builderNodeSelectedByID = createAction<string>('builder/node-selected-by-id');
 export const builderNodeDeselected = createAction('builder/node-deselected');
-export const builderSetConfigFiles = createAction<string[]>('builder/set-config-files');
 export const builderOpenResultsFolder = createAction('builder/open-results-folder');
 export const builderUpdateWorkdir = createAction<string>('builder/update-workdir');
 export const builderLoadScene = createAction('builder/load-scene');
@@ -62,3 +61,7 @@ export const builderBindNodeParam = createAction<{ keys: string[]; param: string
   'builder/bind-node-param',
 );
 export const builderUnbindNodeParam = createAction<string[]>('builder/unbind-node-param');
+export const builderUpdateWorkflowParameterReferences = createAction<{
+  renames: Record<string, string>;
+  removed: string[];
+}>('builder/update-workflow-parameter-references');

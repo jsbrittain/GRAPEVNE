@@ -101,6 +101,7 @@ const condaShim = String.raw`#!/usr/bin/env python3
 import json
 import os
 import subprocess
+import sys
 
 micromamba = os.environ["GRAPEVNE_MICROMAMBA"]
 root = os.environ["MAMBA_ROOT_PREFIX"]
@@ -235,7 +236,13 @@ let ensurePromise: Promise<RuntimeInfo> | null = null;
 
 export const ensureRuntime = (onLog: (line: string) => void): Promise<RuntimeInfo> => {
   const current = runtimeStatus();
-  if (current.ready) return Promise.resolve(current);
+  if (current.ready) {
+    // Shims are cheap to regenerate and may have changed between app versions
+    // without requiring a full environment rebuild.
+    const source = bundledMicromamba();
+    if (existsSync(source)) writeRuntimeFiles(runtimePaths(), source);
+    return Promise.resolve(current);
+  }
   if (ensurePromise) return ensurePromise;
 
   ensurePromise = (async () => {
@@ -339,14 +346,17 @@ export const ensureRuntime = (onLog: (line: string) => void): Promise<RuntimeInf
 };
 
 export const runtimeEnvironment = (paths = runtimePaths()): NodeJS.ProcessEnv => {
-  const pathVar = process.platform === 'win32' ? 'Path' : 'PATH';
+  const pathVar = 'PATH';
   const envPath =
     process.platform === 'win32'
       ? [paths.shims, join(paths.env, 'Scripts'), join(paths.env, 'Library', 'bin'), paths.env]
       : [paths.shims, join(paths.env, 'bin')];
-  const existing = process.env[pathVar] ?? '';
+  const existing = process.env.PATH ?? process.env.Path ?? '';
+  const base = cleanProcessEnvironment();
+  delete base.Path;
+  delete base.PATH;
   return {
-    ...cleanProcessEnvironment(),
+    ...base,
     MAMBA_ROOT_PREFIX: paths.mambaRoot,
     GRAPEVNE_MICROMAMBA: join(paths.bin, `micromamba${executableSuffix}`),
     GRAPEVNE_CONDA_ROOT: paths.condaRoot,

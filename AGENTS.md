@@ -200,7 +200,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `core`: `yarn typecheck` | passed |
 | `core`: `yarn test` | 25 passed |
 | `snakemake`: v9 CI | lint + flat/composite runs passed |
-| `nodemapper`: `yarn lint` | 0 errors, 51 warnings |
+| `nodemapper`: `yarn lint` | 0 errors, 45 warnings |
 | `nodemapper`: `yarn test` | 10 passed (6 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
 | `nodemapper`: `tsc --noEmit` | **fails** on `node_modules` typings (no `skipLibCheck`) |
@@ -236,6 +236,7 @@ Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 | Existing-module editing | `electron-app/src/newmodule.ts`, `nodemapper/src/gui/ModuleEditor` |
 | Remote composite fork | `electron-app/src/coreBridge.ts`, `nodemapper/src/redux/middleware/builder.ts` |
 | Builder scene tabs / composite preview | `nodemapper/src/redux/reducers/builder.ts`, `nodemapper/src/gui/Builder/components/BuilderTabs.tsx` |
+| Shared UI primitives / theme | `nodemapper/src/components/layout`, `nodemapper/src/gui/theme.ts` |
 | Bundled runtime / micromamba / shims | `electron-app/src/runtime.ts`, `electron-app/scripts/fetch-micromamba.mjs` |
 | Git pull/push/stage/commit UI | `core/src/git.ts`, `electron-app/src/coreGit.ts`, settings UI |
 | IPC channel list and process launching | `electron-app/src/main.ts`, `preload.ts`, `handles.ts`, `coreBridge.ts` |

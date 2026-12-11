@@ -54,8 +54,6 @@ contextBridge.exposeInMainWorld('builderAPI', {
   GetModuleScene: (query: Query) => ipcRenderer.invoke('builder/get-module-scene', query),
   SaveModuleScene: (query: Query) => ipcRenderer.invoke('builder/save-module-scene', query),
   ForkModule: (query: Query) => ipcRenderer.invoke('builder/fork-module', query),
-  GetModuleConfigFilesList: (query: Query | string) =>
-    ipcRenderer.invoke('builder/get-module-config-files-list', query),
   OpenResultsFolder: (workdir: string) =>
     ipcRenderer.invoke('builder/open-results-folder', workdir),
   logEvent: (callback: (event: Event, data: string) => void) => {
@@ -63,8 +61,6 @@ contextBridge.exposeInMainWorld('builderAPI', {
     ipcRenderer.on('builder/log-event', callback);
   },
   GetFile: (filename: string) => ipcRenderer.invoke('builder/get-file', filename),
-  GetConfigFilenameFromSnakefile: (filename: Query | string) =>
-    ipcRenderer.invoke('builder/get-config-filename-from-snakefile', filename),
   CreateFolder: (folder: string) => ipcRenderer.invoke('builder/create-folder', folder),
 });
 

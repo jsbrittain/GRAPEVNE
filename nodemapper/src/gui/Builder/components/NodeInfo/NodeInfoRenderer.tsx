@@ -34,7 +34,7 @@ const ValidateButton = (props: ValidateButtonProps) => {
       id="btnBuilderValidate"
       className="btn"
       onClick={btnValidate}
-      variant="contained"
+      variant="outlined"
       size="small"
     >
       Validate
@@ -115,7 +115,7 @@ const NodeInfoRenderer = () => {
             SetNodeName(elem.target.value);
           }}
         />
-        <Box display="flex" flexDirection="row">
+        <Box display="flex" flexDirection="row" sx={{ gap: 0.75 }}>
           <ValidateButton nodename={nodeinfo.name} />
           <OpenCompositeButton nodeinfo={nodeinfo} />
         </Box>

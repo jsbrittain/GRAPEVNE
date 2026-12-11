@@ -13,14 +13,14 @@ import Input from '@mui/material/Input';
 import InputAdornment from '@mui/material/InputAdornment';
 import Typography from '@mui/material/Typography';
 
-import { faLink } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import FolderOpenIcon from '@mui/icons-material/FolderOpen';
+
+import { parameterColors } from '../../../theme';
 
 const displayAPI = window.displayAPI;
 
 const colorFor = (t: 'string' | 'number' | 'boolean') =>
-  t === 'string' ? '#0E7569' : t === 'number' ? '#8800cc' : '#d3869b';
+  parameterColors[t] ?? parameterColors.string;
 
 interface IEditBoxText {
   id?: string;
@@ -28,8 +28,6 @@ interface IEditBoxText {
   valueType?: string;
   onSave?: (v: string) => void;
   allowEdit?: boolean;
-  canConnectParameter?: boolean;
-  connectParameter?: () => void;
 }
 
 const EditBoxTextDefaults: IEditBoxText = {
@@ -38,7 +36,6 @@ const EditBoxTextDefaults: IEditBoxText = {
   valueType: 'string',
   allowEdit: true,
   onSave: () => {},
-  canConnectParameter: false,
 };
 
 export const EditBoxText = (userprops: IEditBoxText) => {
@@ -48,8 +45,6 @@ export const EditBoxText = (userprops: IEditBoxText) => {
     valueType,
     allowEdit,
     onSave,
-    canConnectParameter,
-    connectParameter,
   }: IEditBoxText = { ...EditBoxTextDefaults, ...userprops };
   const [name, setName] = React.useState(value);
   const [hasChanged, setHasChanged] = React.useState(false);
@@ -87,13 +82,6 @@ export const EditBoxText = (userprops: IEditBoxText) => {
       slotProps={{
         input: { sx: { color: colorFor(valueType as 'string' | 'number' | 'boolean') } },
       }}
-      endAdornment={
-        <InputAdornment position="end">
-          {canConnectParameter && (
-            <ConnectParameter id={id + '_link'} connectParameter={connectParameter} />
-          )}
-        </InputAdornment>
-      }
       disabled={!allowEdit}
       size="small"
       margin="none"
@@ -253,8 +241,6 @@ interface IEditBoxFile {
   valueType?: string;
   onSave?: (v) => void;
   allowEdit?: boolean;
-  canConnectParameter?: boolean;
-  connectParameter?: () => void;
 }
 
 const EditBoxFileDefaults: IEditBoxFile = {
@@ -263,7 +249,6 @@ const EditBoxFileDefaults: IEditBoxFile = {
   valueType: 'string',
   allowEdit: true,
   onSave: () => {},
-  canConnectParameter: false,
 };
 
 export const EditBoxFile = (userprops: IEditBoxFile) => {
@@ -273,8 +258,6 @@ export const EditBoxFile = (userprops: IEditBoxFile) => {
     valueType,
     allowEdit,
     onSave,
-    canConnectParameter,
-    connectParameter,
   }: IEditBoxFile = { ...EditBoxFileDefaults, ...userprops };
   const displayValue =
     typeof value === 'string'
@@ -345,8 +328,6 @@ interface IEditBoxFolder {
   valueType?: string;
   onSave?: (v) => void;
   allowEdit?: boolean;
-  canConnectParameter?: boolean;
-  connectParameter?: () => void;
 }
 
 const EditBoxFolderDefaults: IEditBoxFolder = {
@@ -355,7 +336,6 @@ const EditBoxFolderDefaults: IEditBoxFolder = {
   valueType: 'string',
   allowEdit: true,
   onSave: () => {},
-  canConnectParameter: false,
 };
 
 export const EditBoxFolder = (userprops: IEditBoxFolder) => {
@@ -365,8 +345,6 @@ export const EditBoxFolder = (userprops: IEditBoxFolder) => {
     valueType,
     allowEdit,
     onSave,
-    canConnectParameter,
-    connectParameter,
   }: IEditBoxFolder = { ...EditBoxFolderDefaults, ...userprops };
   const [name, setName] = React.useState(value);
   const [hasChanged, setHasChanged] = React.useState(false);
@@ -428,23 +406,6 @@ export const EditBoxFolder = (userprops: IEditBoxFolder) => {
       margin="none"
       fullWidth
     />
-  );
-};
-
-const ConnectParameter = (props: { id; connectParameter }) => {
-  return (
-    <span
-      id={props.id}
-      style={{
-        cursor: 'pointer',
-        fontSize: '0.8em',
-      }}
-      onClick={() => props.connectParameter()}
-    >
-      <Typography variant="key" sx={{ marginLeft: '5px' }}>
-        <FontAwesomeIcon icon={faLink} />
-      </Typography>
-    </span>
   );
 };
 

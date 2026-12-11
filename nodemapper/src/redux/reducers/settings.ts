@@ -40,13 +40,11 @@ export interface ISettingsState {
   repositories: IRepo[];
   snakemake_backend: string;
   snakemake_args: string;
-  conda_backend: string;
   environment_variables: string;
   display_module_settings: boolean;
   hide_params_in_module_info: boolean;
   dark_mode: boolean;
   workflow_alerts: IWorkflowAlerts;
-  vneyard_url: string;
   layout_direction: string;
   edge_type: string;
   node_spacing_x: number;
@@ -69,7 +67,6 @@ const settingsStateInit: ISettingsState = {
   ],
   snakemake_backend: 'builtin', // builtin | system
   snakemake_args: '--cores 1 --use-conda',
-  conda_backend: 'builtin', // builtin | system
   environment_variables: '',
   display_module_settings: false,
   hide_params_in_module_info: true,
@@ -99,7 +96,6 @@ const settingsStateInit: ISettingsState = {
       },
     },
   },
-  vneyard_url: 'https://kraemer-lab.github.io/vneyard/',
   layout_direction: 'LR',
   edge_type: 'bezier',
   node_spacing_x: 150,
@@ -128,10 +124,6 @@ const settingsReducer = createReducer(settingsStateInit, (settings) => {
     })
     .addCase(actions.settingsSelectSnakemakeBackend, (state, action) => {
       state.snakemake_backend = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSelectCondaBackend, (state, action) => {
-      state.conda_backend = action.payload;
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.settingsSetEnvironmentVars, (state, action) => {

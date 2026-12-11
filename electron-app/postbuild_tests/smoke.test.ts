@@ -138,7 +138,7 @@ describe('v2 smoke', () => {
           content: scene,
           repoRoot: 'jsbrittain/grapevne-modules',
           targets: ['copy_run'],
-          args: '--cores 1',
+          args: '--cores 1 --use-conda',
           backend: 'builtin',
           conda_backend: 'builtin',
           environment_variables: '',
@@ -147,9 +147,14 @@ describe('v2 smoke', () => {
         },
       };
       const result = (await driver.executeScript(
-        'return window.builderAPI.BuildAndRun(arguments[0]).then((r) => ({ returncode: r.returncode, body: r.body }));',
+        'return window.builderAPI.BuildAndRun(arguments[0]).then((r) => ({ returncode: r.returncode, body: r.body, data: r.data }));',
         query,
-      )) as { returncode: number; body: { workdir?: string } };
+      )) as { returncode: number; body: { workdir?: string }; data?: Record<string, unknown> };
+      if (result.returncode !== 0) {
+        const logs = (await driver.executeScript('return document.body.innerText')) as string;
+        console.error('BuildAndRun failure', JSON.stringify(result));
+        console.error('BuildAndRun logs', logs.slice(-4000));
+      }
       expect(result.returncode).toEqual(0);
       expect(result.body.workdir).toBeTruthy();
       expect(
