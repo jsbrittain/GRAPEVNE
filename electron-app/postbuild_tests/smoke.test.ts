@@ -173,6 +173,23 @@ describe('v2 smoke', () => {
   );
 
   test(
+    'shows the prepared runtime in settings',
+    async () => {
+      await driver.findElement(By.id('btnSidenavSettings')).click();
+      const prepare = await driver.wait(
+        until.elementLocated(By.id('btnRuntimePrepare')),
+        ONE_MINUTE,
+      );
+      expect((await prepare.getText()).toLowerCase()).toContain('verify runtime');
+      await driver.wait(
+        async () => (await driver.getPageSource()).includes('Ready (9.'),
+        ONE_MINUTE,
+      );
+    },
+    ONE_MINUTE,
+  );
+
+  test(
     'saves and reloads a v2 scene',
     async () => {
       const downloads = path.join(__dirname, 'downloads');

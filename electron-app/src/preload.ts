@@ -13,14 +13,23 @@ contextBridge.exposeInMainWorld('terminalAPI', {
   },
 });
 
+let runtimeProgressListener: ((event: Electron.IpcRendererEvent, line: string) => void) | undefined;
+
 contextBridge.exposeInMainWorld('runtimeAPI', {
   Status: () => ipcRenderer.invoke('runtime/status'),
   Ensure: () => ipcRenderer.invoke('runtime/ensure'),
   Cancel: () => ipcRenderer.invoke('runtime/cancel'),
   OnProgress: (callback: (line: string) => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, line: string) => callback(line);
-    ipcRenderer.on('runtime/progress', listener);
-    return () => ipcRenderer.removeListener('runtime/progress', listener);
+    if (runtimeProgressListener) {
+      ipcRenderer.removeListener('runtime/progress', runtimeProgressListener);
+    }
+    runtimeProgressListener = (_event: Electron.IpcRendererEvent, line: string) => callback(line);
+    ipcRenderer.on('runtime/progress', runtimeProgressListener);
+  },
+  OffProgress: () => {
+    if (!runtimeProgressListener) return;
+    ipcRenderer.removeListener('runtime/progress', runtimeProgressListener);
+    runtimeProgressListener = undefined;
   },
 });
 

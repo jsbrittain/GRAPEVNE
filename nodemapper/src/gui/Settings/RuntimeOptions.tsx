@@ -31,7 +31,8 @@ const RuntimeOptions = () => {
   useEffect(() => {
     refresh();
     if (!runtimeAPI) return;
-    return runtimeAPI.OnProgress((line) => setProgress(line));
+    runtimeAPI.OnProgress((line) => setProgress(line));
+    return () => runtimeAPI.OffProgress();
   }, []);
 
   const prepare = async () => {

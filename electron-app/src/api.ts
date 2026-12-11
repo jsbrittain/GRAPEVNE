@@ -38,7 +38,8 @@ export type RuntimeAPI = {
   Status: () => Promise<Query>;
   Ensure: () => Promise<Query>;
   Cancel: () => Promise<Query>;
-  OnProgress: (callback: (line: string) => void) => () => void;
+  OnProgress: (callback: (line: string) => void) => void;
+  OffProgress: () => void;
 };
 
 export type EnvAPI = {
