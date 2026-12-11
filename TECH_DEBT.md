@@ -96,7 +96,7 @@
 | TD-071 | P2 | product/legacy | Decided | 0 | No declared support/deprecation policy for a no-user reset |
 | TD-072 | P1 | architecture/packaging | Resolved | 3 | PyInstaller sidecar removed; legacy Python dirs are dev-only |
 | TD-073 | P1 | UI/migration | Resolved | 3 | V2-native editing, wizard and legacy scene import in place |
-| TD-074 | P2 | tests/UI | In progress | 3 | Packaged E2E covers list/build/run; scene round-trip remains |
+| TD-074 | P2 | tests/UI | Resolved | 3 | Packaged E2E covers list, build, run, scene round-trip |
 
 ---
 
@@ -1356,9 +1356,9 @@ resolution; v2 scene save/load round-trip; core package schema/runtime
 resolution; build parity for flat/composite scenes; packaged app has no Python
 application process.
 
-### TD-074 — Legacy post-build E2E suite replaced by minimal v2 smoke test
+### TD-074 — Packaged v2 E2E coverage
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 3
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 3
 
 **Location:** `electron-app/postbuild_tests/`, `electron-app/package.json`,
 `.github/workflows/postbuildchecks.yml`.
@@ -1368,8 +1368,9 @@ Python sidecar. It cannot run against the v2-only application. The current
 post-build job verifies the default remote repository, module list, a v2
 workflow build and a connected multi-module build-and-run.
 
-**Fix:** Add packaged-app scene save/load coverage. Keep the current list/build/
-run checks as the fast gate until then.
+**Resolution:** The packaged suite now verifies the remote module list, a source
+workflow build, a connected multi-module build-and-run, and v2 scene save/load
+round-trip. The legacy v1 suite remains archived but is not run.
 
 **Tests:** packaged app builds; remote v2 module list loads; v2 build and scene
 round-trip succeed.

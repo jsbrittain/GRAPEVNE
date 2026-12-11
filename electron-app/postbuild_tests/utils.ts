@@ -132,7 +132,7 @@ const DragAndDrop = async (
   }
 };
 
-const DragAndDrop_script = async (
+export const DragAndDrop_script = async (
   driver: webdriver.ThenableWebDriver,
   elementFrom: webdriver.WebElement,
   elementTo: webdriver.WebElement,

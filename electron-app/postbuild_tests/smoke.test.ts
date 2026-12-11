@@ -158,4 +158,96 @@ describe('v2 smoke', () => {
     },
     2 * ONE_MINUTE,
   );
+
+
+  test(
+    'saves and reloads a v2 scene',
+    async () => {
+      const downloads = path.join(__dirname, 'downloads');
+      fs.mkdirSync(downloads, { recursive: true });
+      const scene_path = path.join(downloads, 'scene.json');
+      if (fs.existsSync(scene_path)) fs.rmSync(scene_path);
+
+      const scene = {
+        schema_version: 2,
+        nodes: [
+          {
+            id: 'n0',
+            type: 'source',
+            name: 'Touch',
+            source: remoteSource('touch'),
+            config: {},
+            position: { x: 0, y: 0 },
+          },
+        ],
+        edges: [],
+        groups: [],
+      };
+      const scene_text = JSON.stringify(scene);
+
+      const installFileInputOverride = async () =>
+        driver.executeScript(`
+          window.__gvneSceneText = arguments[0];
+          window.__gvneOrigFileClick = HTMLInputElement.prototype.click;
+          HTMLInputElement.prototype.click = function() {
+            if (this.type === 'file') {
+              window.__gvneFileInput = this;
+              return;
+            }
+            return window.__gvneOrigFileClick.call(this);
+          };
+        `, scene_text);
+
+      const clickSceneMenuItem = async (id: string) => {
+        await driver.executeScript("document.getElementById('btnGraphDropdown').click()");
+        await driver.wait(until.elementLocated(By.id(id)), ONE_MINUTE);
+        await driver.executeScript(`document.getElementById('${id}').click()`);
+      };
+
+      const dispatchFile = async () =>
+        driver.executeScript(`
+          const input = window.__gvneFileInput;
+          const file = new File([window.__gvneSceneText], 'scene.json', { type: 'application/json' });
+          input.onchange({ target: { files: [file] } });
+          HTMLInputElement.prototype.click = window.__gvneOrigFileClick;
+        `);
+
+      const hasNode = async () =>
+        (await driver.executeScript(
+          "return !!document.querySelector('.react-flow__node[data-id=\"n0\"]')",
+        )) as boolean;
+      const waitForNode = async (present: boolean) => {
+        await driver.wait(async () => (await hasNode()) === present, ONE_MINUTE);
+      };
+
+      await driver.findElement(By.xpath('//div[@id="btnSidenavBuilder"]')).click();
+
+      // Load an initial v2 scene so the round-trip test does not depend on
+      // Selenium HTML5 drag/drop behaviour.
+      await installFileInputOverride();
+      await clickSceneMenuItem('btnBuilderLoadScene');
+      await dispatchFile();
+      await waitForNode(true);
+
+      await clickSceneMenuItem('btnBuilderSaveScene');
+      for (let i = 0; i < 60 && !fs.existsSync(scene_path); i += 1) {
+        await driver.sleep(250);
+      }
+      expect(fs.existsSync(scene_path)).toBe(true);
+      const saved = JSON.parse(fs.readFileSync(scene_path, 'utf8')) as Record<string, unknown>;
+      expect(saved.schema_version).toEqual(2);
+      expect((saved.nodes as Array<Record<string, unknown>>).length).toBe(1);
+
+      await clickSceneMenuItem('btnBuilderClearScene');
+      await waitForNode(false);
+      expect(await hasNode()).toBe(false);
+
+      await installFileInputOverride();
+      await clickSceneMenuItem('btnBuilderLoadScene');
+      await dispatchFile();
+      await waitForNode(true);
+      expect(await driver.findElements(By.css('.react-flow__node[data-id="n0"]'))).toHaveLength(1);
+    },
+    2 * ONE_MINUTE,
+  );
 });
