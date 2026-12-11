@@ -1,7 +1,7 @@
 import { DialogPrompt } from 'components/DialogPrompt';
 import { DropdownMenu, NestedMenuItem, useMenu } from 'components/DropdownMenu';
-import React, { forwardRef } from 'react';
 import Toolbar from 'components/layout/Toolbar';
+import React, { forwardRef } from 'react';
 import { MenuBuildModule } from './components/MenuBuildModule';
 import WorkflowParametersDialog from './components/WorkflowParametersDialog';
 
@@ -26,16 +26,16 @@ import {
   builderSetNodes,
 } from 'redux/actions';
 
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
-import LinearProgress from '@mui/material/LinearProgress';
-import MenuItem from '@mui/material/MenuItem';
 import FolderOpenIcon from '@mui/icons-material/FolderOpen';
 import ForkRightIcon from '@mui/icons-material/ForkRight';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import SaveIcon from '@mui/icons-material/Save';
 import TuneIcon from '@mui/icons-material/Tune';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
+import LinearProgress from '@mui/material/LinearProgress';
+import MenuItem from '@mui/material/MenuItem';
 
 const displayAPI = window.displayAPI;
 
@@ -268,7 +268,14 @@ const Header = () => {
           </>
         }
         center={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              minWidth: 150,
+            }}
+          >
             <DropdownMenu
               id="btnBuildAndRunDropdown"
               label="Build & Run"
@@ -277,7 +284,9 @@ const Header = () => {
             >
               <MenuBuildAndRunDropdown promptDialog={promptDialog} ref={inputRef} />
             </DropdownMenu>
-            {build_in_progress && <LinearProgress sx={{ width: 96 }} />}
+            <Box sx={{ width: '100%', height: 4, mt: 0.5 }}>
+              {build_in_progress && <LinearProgress sx={{ height: 4, borderRadius: 2 }} />}
+            </Box>
           </Box>
         }
         right={
