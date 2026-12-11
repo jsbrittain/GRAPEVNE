@@ -23,7 +23,9 @@ if args[:2] == ["info", "--json"]:
             "conda_prefix": conda_root,
             "root_prefix": conda_root,
             "conda_version": "25.9.0",
-            "envs_dirs": data.get("envs directories", [os.path.join(conda_root, "envs")]),
+            "envs_dirs": data.get(
+                "envs directories", [os.path.join(conda_root, "envs")]
+            ),
             "pkgs_dirs": data.get("package cache", [os.path.join(conda_root, "pkgs")]),
         }
     )
