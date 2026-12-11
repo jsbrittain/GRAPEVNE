@@ -23,6 +23,8 @@ test("builds a flat v2 scene", () => {
     assert.match(snakefile, /module touch:/);
     assert.match(snakefile, /module copy_run:/);
     assert.match(snakefile, /use rule \* from copy_run/);
+    assert.match(snakefile, /default_target: True/);
+    assert.match(snakefile, /rules\.copy_run_all\.input/);
     assert.equal(
       snakefile,
       readFileSync(join(FIXTURES, "golden/flat/workflow/Snakefile"), "utf8"),

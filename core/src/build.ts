@@ -179,6 +179,18 @@ export function buildScene(scene: Scene, repo: Repository, output: string): Buil
     );
   }
 
+  const edge_sources = new Set(scene.edges.map((edge) => String(edge.source)));
+  const leaf_rules = scene.nodes
+    .filter((node) => !edge_sources.has(node.id))
+    .map((node) => rules.get(node.id))
+    .filter((rule): rule is string => Boolean(rule));
+  const targets = leaf_rules.length ? leaf_rules : [...rules.values()];
+  lines.push("rule all:", "    default_target: True", "    input:");
+  for (const target of targets) {
+    lines.push(`        rules.${target}_all.input,`);
+  }
+  lines.push("");
+
   const snakefile = join(workflowDir, "Snakefile");
   const configFile = join(configDir, "config.yaml");
   writeFileSync(snakefile, `${lines.join("\n").trimEnd()}\n`, "utf8");

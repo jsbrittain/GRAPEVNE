@@ -13,3 +13,8 @@ module copy_run:
     config:
         config["copy_run"]["config"]
 use rule * from copy_run exclude _test as copy_run_*
+
+rule all:
+    default_target: True
+    input:
+        rules.copy_run_all.input,
