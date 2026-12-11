@@ -7,14 +7,59 @@ import * as handles from './handles';
 type Event = IpcMainInvokeEvent;
 type Query = Record<string, unknown>;
 
-  const shell = os.platform() === 'win32' ? 'powershell.exe' : process.env.SHELL || 'bash';
-  let ptyProcess = pty.spawn(shell, [], {
+let ptyProcess: pty.IPty | null = null;
+let ptyDataSubscription: { dispose: () => void } | null = null;
+
+const liveWindow = (): BrowserWindow | null =>
+  BrowserWindow.getAllWindows().find((window) => !window.isDestroyed()) ?? null;
+
+const stopPty = () => {
+  if (ptyDataSubscription) {
+    try {
+      ptyDataSubscription.dispose();
+    } catch (err) {
+      console.warn('Ignoring error disposing pty listener:', err);
+    }
+    ptyDataSubscription = null;
+  }
+  if (ptyProcess) {
+    try {
+      ptyProcess.kill();
+    } catch (err) {
+      console.warn('Ignoring error when killing pty:', err);
+    }
+    ptyProcess = null;
+  }
+};
+
+const ensurePty = (): pty.IPty => {
+  if (ptyProcess) return ptyProcess;
+  const isWindows = os.platform() === 'win32';
+  const shell = isWindows ? 'powershell.exe' : '/bin/sh';
+  const args = isWindows ? ['-NoLogo', '-NoProfile'] : [];
+  ptyProcess = pty.spawn(shell, args, {
     name: 'xterm-color',
     cols: 80,
-    rows: 5,
-    cwd: process.env.HOME,
-    env: process.env,
+    rows: 24,
+    cwd: app.getPath('home'),
+    env: {
+      ...process.env,
+      GRAPEVNE_TERMINAL: '1',
+    },
   });
+  ptyDataSubscription = ptyProcess.onData((data) => {
+    const win = liveWindow();
+    if (win) win.webContents.send('terminal/receive-data', data.replace(/\r?\n/g, '\r\n'));
+  });
+  ptyProcess.onExit(() => {
+    if (ptyDataSubscription) {
+      ptyDataSubscription.dispose();
+      ptyDataSubscription = null;
+    }
+    ptyProcess = null;
+  });
+  return ptyProcess;
+};
 
 // Create electon window
 const createWindow = () => {
@@ -65,7 +110,12 @@ app.whenReady().then(() => {
   ////////////////////////
 
   const terminal_sendData = (data: string) => {
-    ptyProcess.write(data);
+    if (!data) return;
+    try {
+      ensurePty().write(data);
+    } catch (err) {
+      console.warn('Ignoring terminal write error:', err);
+    }
   };
   const clearline =
     os.platform() === 'win32'
@@ -78,17 +128,22 @@ app.whenReady().then(() => {
   ipcMain.on('terminal/send-data', (event, data: string) => {
     terminal_sendData(data);
   });
-  const sendPtyData = (data: string) => {
-    win.webContents.send('terminal/receive-data', data.replace(/\r?\n/g, '\r\n'));
-  };
-  ptyProcess.onData(sendPtyData);
+  ipcMain.handle('terminal/start', () => {
+    try {
+      ensurePty();
+      return { query: 'terminal/start', body: {}, returncode: 0 };
+    } catch (err) {
+      return { query: 'terminal/start', body: { msg: String(err) }, returncode: 1 };
+    }
+  });
 
   /////////////////////////////
   // Setup logging to front-end
   /////////////////////////////
 
   const sendLogData = (data: string) => {
-    win.webContents.send('builder/log-event', data.replace(/\r?\n/g, '\r\n'));
+    const current = liveWindow();
+    if (current) current.webContents.send('builder/log-event', data.replace(/\r?\n/g, '\r\n'));
   };
 
   ////////////////////
@@ -185,13 +240,7 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
-  if (ptyProcess) {
-    try {
-      ptyProcess.kill();
-    } catch (err) {
-      console.warn('Ignoring error when killing pty:', err);
-    }
-  }
+  stopPty();
 });
 
 app.on('will-quit', () => {

@@ -2,6 +2,7 @@ type Event = unknown;
 export type Query = Record<string, unknown>;
 
 export type TerminalAPI = {
+  start: () => Promise<Query>;
   sendData: (data: string) => void;
   receiveData: (callback: (event: Event, data: string) => void) => void;
 };
