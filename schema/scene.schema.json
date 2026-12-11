@@ -16,6 +16,12 @@
     "lockfile": {
       "type": "string"
     },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/parameter"
+      }
+    },
     "nodes": {
       "type": "array",
       "items": {
@@ -40,6 +46,28 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "parameter": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": ["string", "number", "boolean", "file", "folder", "select"]
+        },
+        "default": {},
+        "description": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "ref": {
       "type": "object",
       "required": [
@@ -88,7 +116,29 @@
           "type": "string",
           "pattern": "^modules/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
         },
-        "ref": {
+        "parameter": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": ["string", "number", "boolean", "file", "folder", "select"]
+        },
+        "default": {},
+        "description": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ref": {
           "$ref": "#/$defs/ref"
         }
       },

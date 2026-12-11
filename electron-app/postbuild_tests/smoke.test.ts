@@ -200,6 +200,7 @@ describe('v2 smoke', () => {
     'shows the prepared runtime in settings',
     async () => {
       await driver.findElement(By.id('btnSidenavSettings')).click();
+      await driver.findElement(By.id('settings-tab-execution')).click();
       const prepare = await driver.wait(
         until.elementLocated(By.id('btnRuntimePrepare')),
         ONE_MINUTE,

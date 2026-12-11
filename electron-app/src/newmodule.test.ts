@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { Build } from './newmodule';
+import { Build, LoadModule } from './newmodule';
 import {
   INewModuleStateConfig,
   INewModuleStateConfigFile,
@@ -130,6 +130,34 @@ modules: []
   expect(snakefile).toContain('test_command');
   // Remove the new module
   fs.rmSync(repo_folder, { recursive: true, force: true });
+});
+
+test('LoadModule restores a v2 module for editing', async () => {
+  const folder = path.resolve(
+    __dirname,
+    '..',
+    '..',
+    'examples',
+    'v2-repo',
+    'modules',
+    'Tutorial',
+    'copy_run',
+  );
+  const result = (await LoadModule({} as never, { data: { folder } })) as {
+    returncode: number;
+    body: Record<string, any>;
+  };
+  expect(result.returncode).toEqual(0);
+  const config = result.body.config as Record<string, any>;
+  expect(config.name).toEqual('copy_run');
+  expect(config.project).toEqual('Tutorial');
+  expect(config.ports).toEqual(['in']);
+  expect(config.input_files[0]).toMatchObject({ port: 'in', filename: 'data.csv' });
+  expect(config.output_files[0]).toMatchObject({ filename: 'data.csv' });
+  expect(config.command_directive).toEqual('shell');
+  expect(config.command).toContain('cp {input} {output}');
+  expect(config.params).toContain('input:');
+  expect(config.env).toContain('dependencies');
 });
 
 test('CondaSearch', async () => {

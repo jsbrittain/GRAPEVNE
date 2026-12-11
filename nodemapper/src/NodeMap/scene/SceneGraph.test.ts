@@ -43,6 +43,7 @@ const scene = {
 test('SceneToGraph hydrates v2 nodes from repository metadata', () => {
   const graph = SceneToGraph(scene, [moduleEntry]);
   expect(graph.nodes).toHaveLength(1);
+  expect(graph.parameters).toEqual({});
   const node = graph.nodes[0] as Node;
   expect(node.id).toEqual('copy');
   expect(node.position).toEqual({ x: 10, y: 20 });

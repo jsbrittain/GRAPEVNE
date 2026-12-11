@@ -11,6 +11,7 @@ import {
   EditBoxSelect,
   EditBoxText,
 } from './EditBox';
+import WorkflowParamBinding from './WorkflowParamBinding';
 
 import { Typography } from '@mui/material';
 import Grid from '@mui/material/GridLegacy';
@@ -20,6 +21,38 @@ import type {} from '@mui/x-tree-view/themeAugmentation';
 import Box from '@mui/material/Box';
 
 const TypoKey = (props) => <Typography variant="key" {...props} />;
+
+interface JsonSchema {
+  type?: string;
+  properties?: Record<string, JsonSchema>;
+  required?: string[];
+  enum?: unknown[];
+  [key: string]: unknown;
+}
+
+const schemaField = (
+  schema: JsonSchema | undefined,
+  keylist: string[],
+  key: string,
+): JsonSchema | undefined => {
+  let current = schema;
+  for (const part of keylist) {
+    current = current?.properties?.[part];
+  }
+  return current?.properties?.[key];
+};
+
+const schemaRequired = (
+  schema: JsonSchema | undefined,
+  keylist: string[],
+  key: string,
+): boolean => {
+  let current = schema;
+  for (const part of keylist) {
+    current = current?.properties?.[part];
+  }
+  return Array.isArray(current?.required) && current.required?.includes(key) === true;
+};
 
 const protectedNames = [
   'input_namespace',
@@ -147,6 +180,7 @@ export const HighlightJSON = ({
   const hide_params_in_module_info = useAppSelector(
     (state) => state.settings.hide_params_in_module_info,
   );
+  const workflow_parameters = useAppSelector((state) => state.builder.workflow_parameters);
   const dispatch = useAppDispatch();
   // Isolate current branch in the json tree (indexed by keylist)
   let jsonObj = json;
@@ -154,6 +188,8 @@ export const HighlightJSON = ({
     jsonObj = jsonObj[keylist[i]];
   }
   // Map the JSON sub-fields to a list of rendered elements
+  const node = getNodeById(nodeid, nodes);
+  const paramsSchema = node?.data?.config?.params_schema as JsonSchema | undefined;
   const fieldlist = Object.keys(jsonObj).map((key) => {
     let value = jsonObj[key];
     let valueType: string = typeof value;
@@ -181,9 +217,15 @@ export const HighlightJSON = ({
 
     // Check whether parameter has a corresponding metadata entry
     const metadata = lookupKey(json, keylist, ':' + key);
+    const fieldSchema = schemaField(paramsSchema, keylist, key);
     const valueOptions = [];
     let isParameterConnected = false;
     let parameterValue = '(link)';
+    const workflowParam =
+      metadata !== undefined && typeof metadata['param'] === 'string'
+        ? (metadata['param'] as string)
+        : undefined;
+    const hasLink = metadata !== undefined && metadata['link'] !== undefined;
     if (metadata !== undefined) {
       // Determine the type of the parameter
       if (typeof metadata['type'] === 'string') {
@@ -209,6 +251,16 @@ export const HighlightJSON = ({
             console.log('Unknown parameter type specified: ', metadata['type']);
         }
       }
+      // Check whether the parameter is bound to a workflow parameter
+      if (workflowParam !== undefined) {
+        const parameter = workflow_parameters[workflowParam];
+        parameterValue =
+          parameter?.default === undefined
+            ? `(workflow parameter ${workflowParam} has no default)`
+            : String(parameter.default);
+        isParameterConnected = true;
+      }
+
       // Check whether the parameter is linked to another parameter
       if (metadata['link'] !== undefined) {
         let link_from = metadata['link'];
@@ -221,11 +273,29 @@ export const HighlightJSON = ({
       }
     }
 
+    if (fieldSchema !== undefined) {
+      const ui = fieldSchema['x-grapevne-ui'] as Record<string, unknown> | undefined;
+      if (Array.isArray(fieldSchema.enum)) {
+        valueType = 'select';
+        for (const option of fieldSchema.enum) {
+          valueOptions.push({ label: String(option), value: String(option) });
+        }
+      } else if (fieldSchema.type === 'boolean') {
+        valueType = 'boolean';
+      } else if (ui?.widget === 'file') {
+        valueType = 'file';
+        isSimpleValue = true;
+      } else if (ui?.widget === 'folder') {
+        valueType = 'folder';
+        isSimpleValue = true;
+      }
+    }
+
     // Determine whether parameter is connectable - simple values only for now
-    const canConnectParameter = !readOnly && isSimpleValue;
+    const canConnectParameter = !readOnly && isSimpleValue && !workflowParam;
 
     // If the key is a module root, substitute the module 'name' field as the label
-    let label = key;
+    let label = `${key}${schemaRequired(paramsSchema, keylist, key) ? ' *' : ''}`;
     const isModuleRoot = checkParameter_IsModuleRoot(value);
     if (isModuleRoot && !display_module_settings) {
       if (jsonObj[key].name !== undefined) {
@@ -234,7 +304,6 @@ export const HighlightJSON = ({
     }
 
     // If the key is a module config, skip rendering of the key (but render children)
-    const node = getNodeById(nodeid, nodes);
     const isInModuleConfigLayer = checkParameter_IsInModuleConfigLayer(node, keylist);
     if (isInModuleConfigLayer && !display_module_settings) {
       // Of the parameters in the module config layer, continue rendering only the
@@ -316,7 +385,7 @@ export const HighlightJSON = ({
             <Grid item xs={4} sx={{ overflowX: 'hidden' }}>
               <TypoKey className="key">{label}:</TypoKey>
             </Grid>
-            <Grid item xs={8}>
+            <Grid item xs={7}>
               {valueType === 'boolean' ? (
                 <EditBoxBoolean
                   value={value ? 'true' : 'false'}
@@ -335,7 +404,11 @@ export const HighlightJSON = ({
               ) : valueType === 'file' ? (
                 <EditBoxFile
                   id={['nodeinfo', nodeid, ...keylist, key].join('-')}
-                  value={value['Folder'] + '/' + value['Filename']}
+                  value={
+                    typeof value === 'string'
+                      ? value
+                      : `${value?.['Folder'] ?? ''}/${value?.['Filename'] ?? ''}`
+                  }
                   valueType={valueType}
                   onSave={setValue}
                   canConnectParameter={canConnectParameter}
@@ -362,6 +435,11 @@ export const HighlightJSON = ({
                   connectParameter={connectParameter}
                   allowEdit={!readOnly && !isParameterConnected && !isProtectedValue}
                 />
+              )}
+            </Grid>
+            <Grid item xs={1} sx={{ display: 'flex', justifyContent: 'center' }}>
+              {!isProtectedValue && !hasLink && (
+                <WorkflowParamBinding keys={[...keylist, key]} bound={workflowParam} />
               )}
             </Grid>
           </Grid>

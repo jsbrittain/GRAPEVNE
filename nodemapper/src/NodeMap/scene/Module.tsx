@@ -55,6 +55,7 @@ export type ModuleType = {
   outputs?: ModuleOutput[];
   composite?: boolean;
   scene?: string;
+  params_schema?: Record<string, unknown>;
   config: {
     snakefile?: string | Record<string, unknown>;
     docstring?: string | null;

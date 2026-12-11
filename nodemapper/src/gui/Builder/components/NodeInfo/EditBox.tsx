@@ -249,7 +249,7 @@ export const EditBoxList = ({
 
 interface IEditBoxFile {
   id?: string;
-  value: string;
+  value: string | Record<string, string>;
   valueType?: string;
   onSave?: (v) => void;
   allowEdit?: boolean;
@@ -266,10 +266,6 @@ const EditBoxFileDefaults: IEditBoxFile = {
   canConnectParameter: false,
 };
 
-const path_sep = () => {
-  return navigator.platform.indexOf('Win') > -1 ? '\\' : '/';
-};
-
 export const EditBoxFile = (userprops: IEditBoxFile) => {
   const {
     id,
@@ -280,7 +276,11 @@ export const EditBoxFile = (userprops: IEditBoxFile) => {
     canConnectParameter,
     connectParameter,
   }: IEditBoxFile = { ...EditBoxFileDefaults, ...userprops };
-  const [name, setName] = React.useState(value);
+  const displayValue =
+    typeof value === 'string'
+      ? value
+      : [value?.['Folder'], value?.['Filename']].filter(Boolean).join('/');
+  const [name, setName] = React.useState(displayValue);
   const [hasChanged, setHasChanged] = React.useState(false);
 
   const onChangeByEdit = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -294,17 +294,8 @@ export const EditBoxFile = (userprops: IEditBoxFile) => {
   };
 
   const saveFileStruct = (v: string) => {
-    let filename = '';
-    let folder = '';
     if (v === undefined) return;
-    if (typeof v === 'string') {
-      filename = v.substring(v.lastIndexOf(path_sep()) + 1) ?? '';
-      folder = v.substring(0, v.lastIndexOf(path_sep())) ?? '';
-    }
-    onSave({
-      Filename: filename,
-      Folder: folder,
-    });
+    onSave(v);
   };
 
   const onBlur = () => {

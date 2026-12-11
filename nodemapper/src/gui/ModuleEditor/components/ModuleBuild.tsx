@@ -1,17 +1,30 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
 import Divider from '@mui/material/Divider';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import Grid from '@mui/material/GridLegacy';
 import Typography from '@mui/material/Typography';
 import DialogWait from 'components/DialogWait';
 import React from 'react';
 
-import { newmoduleBuild, newmoduleClear, newmoduleOpenModuleFolder } from 'redux/actions';
+import {
+  newmoduleBuild,
+  newmoduleClear,
+  newmoduleLoad,
+  newmoduleOpenModuleFolder,
+  newmoduleUpdateBuild,
+} from 'redux/actions';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
+
+const displayAPI = window.displayAPI;
 
 const ModuleBuild = () => {
   const moduleState = useAppSelector((state) => state.newmodule);
   const building = useAppSelector((state) => state.newmodule.result.building);
+  const overwrite = useAppSelector(
+    (state) => state.newmodule.build.overwrite_existing_module_folder,
+  );
   const dispatch = useAppDispatch();
 
   const handleBuildClick = () => {
@@ -26,6 +39,12 @@ const ModuleBuild = () => {
     dispatch(newmoduleOpenModuleFolder());
   };
 
+  const handleLoadModule = async () => {
+    const folders = await displayAPI.SelectFolder('');
+    if (folders.length === 0) return;
+    dispatch(newmoduleLoad(folders[0]));
+  };
+
   return (
     <Box sx={{ width: '100%' }}>
       <Typography variant="h6" gutterBottom>
@@ -37,6 +56,11 @@ const ModuleBuild = () => {
       <Divider />
       <Box sx={{ mt: 2 }}>
         <Grid container spacing={1} alignItems="center" justifyContent="center">
+          <Grid item>
+            <Button id="btnNewModuleLoad" variant="outlined" onClick={handleLoadModule}>
+              Open existing module
+            </Button>
+          </Grid>
           <Grid item>
             <Button id="btnNewModuleBuild" variant="contained" onClick={handleBuildClick}>
               Build
@@ -68,6 +92,22 @@ const ModuleBuild = () => {
             </Button>
           </Grid>
         </Grid>
+        <FormControlLabel
+          control={
+            <Checkbox
+              id="newmodule-overwrite"
+              checked={overwrite}
+              onChange={(event) =>
+                dispatch(
+                  newmoduleUpdateBuild({
+                    overwrite_existing_module_folder: event.target.checked,
+                  }),
+                )
+              }
+            />
+          }
+          label="Overwrite existing module folder"
+        />
         <DialogWait open={building} text={'Building module...'} />
       </Box>
     </Box>

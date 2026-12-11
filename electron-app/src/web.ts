@@ -254,6 +254,17 @@ const GetLocalModulesV2 = (
     }
     const ports = (module.ports ?? []) as Record<string, unknown>[];
     const outputs = (module.outputs ?? []) as Record<string, unknown>[];
+    let params_schema: Record<string, unknown> | undefined;
+    if (typeof params.schema === 'string') {
+      const schemaPath = path.join(moduleDir, params.schema);
+      if (fs.existsSync(schemaPath)) {
+        try {
+          params_schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8')) as Record<string, unknown>;
+        } catch {
+          params_schema = undefined;
+        }
+      }
+    }
     const entrypoint = String(module.entrypoint ?? 'workflow/Snakefile');
     const parts = modulePath.split('/');
     modules.push({
@@ -278,6 +289,7 @@ const GetLocalModulesV2 = (
       },
       ports,
       outputs,
+      params_schema,
       composite: Boolean(module.scene),
       scene: module.scene,
       config: {
@@ -395,6 +407,19 @@ const GetRemoteModulesGithubV2 = async (
 
     const ports = (module.ports ?? []) as Record<string, unknown>[];
     const outputs = (module.outputs ?? []) as Record<string, unknown>[];
+    let params_schema: Record<string, unknown> | undefined;
+    if (typeof params.schema === 'string') {
+      const schema_text = await GetRawGithubFile(
+        `${base}/${module_path}/${params.schema}`,
+      );
+      if (schema_text) {
+        try {
+          params_schema = JSON.parse(schema_text) as Record<string, unknown>;
+        } catch {
+          params_schema = undefined;
+        }
+      }
+    }
     const entrypoint = String(module.entrypoint ?? 'workflow/Snakefile');
     const parts = module_path.split('/');
     modules.push({
@@ -419,6 +444,7 @@ const GetRemoteModulesGithubV2 = async (
       },
       ports,
       outputs,
+      params_schema,
       composite: Boolean(module.scene),
       scene: module.scene,
       config: {

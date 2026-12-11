@@ -110,6 +110,12 @@ As you have seen already, changing the parameters of this analysis is extremely 
 Snakemake will know that the parameters of the analysis have changed and will automatically re-process the necessary steps to produce the required analysis.
 ```
 
+### Reusing values with workflow parameters
+
+Use the **PARAMETERS** button in the builder header to define workflow parameters. Each parameter has a type and default value. In a module's configuration pane, use the label icon beside a simple parameter to bind it to a workflow parameter. Bound values are resolved when the workflow is built and are exported with the saved scene.
+
+This is useful when several modules should share one value, such as a filtering threshold or input path, without maintaining duplicate edits.
+
 ## Building workflows for use outside of GRAPEVNE
 
 Although this extends slightly beyond the basic usage of GRAPEVNE, it is useful to consider two scenarios where we may want to build a workflow and distribute it. The first is building the workflow for others to use, outside of GRAPEVNE.

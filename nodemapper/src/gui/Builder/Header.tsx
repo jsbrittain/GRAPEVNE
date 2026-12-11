@@ -2,6 +2,7 @@ import { DialogPrompt } from 'components/DialogPrompt';
 import { DropdownMenu, NestedMenuItem, useMenu } from 'components/DropdownMenu';
 import React, { forwardRef } from 'react';
 import { MenuBuildModule } from './components/MenuBuildModule';
+import WorkflowParametersDialog from './components/WorkflowParametersDialog';
 
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 
@@ -169,6 +170,7 @@ const Header = () => {
   const [promptDialogValue, setPromptDialogValue] = React.useState('');
   const [promptDialogContent, setPromptDialogContent] = React.useState('');
   const [promptDialogConfirm, setPromptDialogConfirm] = React.useState(() => () => {});
+  const [workflowParametersOpen, setWorkflowParametersOpen] = React.useState(false);
   const inputRef = React.useRef(null);
 
   const promptDialog: HeaderDialogPromptProps = {
@@ -221,12 +223,26 @@ const Header = () => {
         }}
       />
 
+      <WorkflowParametersDialog
+        open={workflowParametersOpen}
+        onClose={() => setWorkflowParametersOpen(false)}
+      />
+
       {/* Header menu bar */}
       <Stack direction="row" spacing={1} justifyContent="center">
         {/* Scene menu */}
         <DropdownMenu id="btnGraphDropdown" label="SCENE" disabled={readOnly}>
           <MenuGraphDropdown />
         </DropdownMenu>
+
+        <Button
+          id="btnWorkflowParameters"
+          onClick={() => setWorkflowParametersOpen(true)}
+          variant="outlined"
+          disabled={readOnly}
+        >
+          PARAMETERS
+        </Button>
 
         {/* Build and run menu */}
         <Box>

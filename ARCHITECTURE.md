@@ -263,13 +263,35 @@ substitutes the value, detects cycles, and strips the `:key` metadata before the
 workflow config is written. Links can chain. The builder resolves links by node
 name; renaming a node updates links that refer to it.
 
-### 6.5 Builder workspace tabs
+### 6.5 Workflow parameters and bindings
+
+A v2 scene may define workflow parameters under `parameters`. Module parameters
+can bind to one of these values using the same metadata mechanism as parameter
+links:
+
+```yaml
+input: results/in/data.csv
+":input":
+  param: input_path
+```
+
+`parameters` entries carry a type, default, description and optional choices.
+`resolveParameterLinks` resolves both node-to-node links and workflow-parameter
+bindings, detects cycles and strips all `:key` metadata before the generated
+workflow config is written. Workflow parameters are edited from the builder
+header and exported with the scene.
+
+### 6.6 Builder workspace tabs
 
 The builder keeps a root workflow tab and opens composite modules as additional
 read-only scene tabs. Double-clicking a composite node (or using **Open module**)
 loads the module's `module.yaml: scene` through `builder/get-module-scene`.
 Building still happens from the root workflow and flattens composite modules in
 the core. Editing/forking a nested remote module is a later step.
+
+The Node Inspector is schema-driven when a module provides `params.schema`:
+enums, booleans, files and folders are rendered with the appropriate control and
+required fields are marked.
 
 ## 7. Security and trust boundaries
 

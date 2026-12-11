@@ -68,6 +68,12 @@ test('GetSceneJSON writes v2 nodes and preserves UI metadata', () => {
   expect((groups[0]['x-ui'] as Record<string, unknown>).position).toEqual({ x: 0, y: 0 });
 });
 
+test('GetSceneJSON includes workflow parameters', () => {
+  const parameters = { threshold: { type: 'number', default: 0.5 } };
+  const scene = new NodeMapEngine().GetSceneJSON(nodes, edges, parameters) as Record<string, unknown>;
+  expect(scene.parameters).toEqual(parameters);
+});
+
 test('CheckNodeDependencies validates required ports locally', () => {
   const node = {
     id: 'n0',

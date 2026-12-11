@@ -68,6 +68,7 @@ contextBridge.exposeInMainWorld('builderAPI', {
 
 contextBridge.exposeInMainWorld('newmoduleAPI', {
   Build: (query: Query) => ipcRenderer.invoke('newmodule/build', query),
+  Load: (query: Query) => ipcRenderer.invoke('newmodule/load', query),
   CondaSearch: (query: Query) => ipcRenderer.invoke('newmodule/env-conda-search', query),
   OpenModuleFolder: (folder: string) => ipcRenderer.invoke('newmodule/open-module-folder', folder),
 });

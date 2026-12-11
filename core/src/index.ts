@@ -21,6 +21,7 @@ export type {
   Repository,
   Scene,
   SceneNode,
+  SceneParameter,
   SceneRef,
   SceneSource,
 } from "./model.js";

@@ -198,14 +198,14 @@ cd electron-app && ./run_postbuild_tests.sh
 | Check | Result |
 | --- | --- |
 | `core`: `yarn typecheck` | passed |
-| `core`: `yarn test` | 23 passed |
+| `core`: `yarn test` | 24 passed |
 | `snakemake`: v9 CI | lint + flat/composite runs passed |
-| `nodemapper`: `yarn lint` | 0 errors, 46 warnings |
-| `nodemapper`: `yarn test` | 9 passed (6 suites) |
+| `nodemapper`: `yarn lint` | 0 errors, 48 warnings |
+| `nodemapper`: `yarn test` | 10 passed (6 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
 | `nodemapper`: `tsc --noEmit` | **fails** on `node_modules` typings (no `skipLibCheck`) |
 | `nodemapper`: `yarn madge` | **no-op**: “Processed 0 files” |
-| `electron-app`: `yarn test` | 12 passed |
+| `electron-app`: `yarn test` | 13 passed |
 | `electron-app`: `yarn build` | passed |
 | `electron-app`: `yarn lint` | **no-op**: every file is ignored by the config |
 | `electron-app`: packaged build | passed (`./build.sh`) |
@@ -231,7 +231,9 @@ Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 | Ports/namespaces/link resolution | `core/src/model.ts`, `core/src/module-utils.ts`, `nodemapper/src/NodeMap` |
 | Remote module fetch/cache | `core/src/remote.ts`, `electron-app/src/web.ts` |
 | Snakemake invocation / DAG / lint / targets | `core/src/execute.ts`, `electron-app/src/coreBridge.ts` |
-| Parameter-link resolution | `core/src/parameter-links.ts` |
+| Parameter-link/workflow-parameter resolution | `core/src/parameter-links.ts` |
+| Workflow parameter editor | `nodemapper/src/gui/Builder/components/WorkflowParametersDialog.tsx` |
+| Existing-module editing | `electron-app/src/newmodule.ts`, `nodemapper/src/gui/ModuleEditor` |
 | Builder scene tabs / composite preview | `nodemapper/src/redux/reducers/builder.ts`, `nodemapper/src/gui/Builder/components/BuilderTabs.tsx` |
 | Bundled runtime / micromamba / shims | `electron-app/src/runtime.ts`, `electron-app/scripts/fetch-micromamba.mjs` |
 | Git pull/push/stage/commit UI | `core/src/git.ts`, `electron-app/src/coreGit.ts`, settings UI |

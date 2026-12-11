@@ -13,7 +13,7 @@ import {
   RunV2Snakemake,
 } from './coreBridge';
 import { Core } from './coreGit';
-import { Build, CondaSearch, INewModuleState } from './newmodule';
+import { Build, CondaSearch, INewModuleState, LoadModule } from './newmodule';
 import { cancelRuntimeWork, ensureRuntime, runtimeStatus } from './runtime';
 
 async function loadStore() {
@@ -390,6 +390,14 @@ export async function newmodule_Build(event: Event, moduleState: INewModuleState
     };
   } catch (err) {
     return ErrorReturn('newmodule/build', err as Query);
+  }
+}
+
+export async function newmodule_Load(event: Event, query: Query) {
+  try {
+    return await LoadModule(event, query);
+  } catch (err) {
+    return ErrorReturn(query['query'] as string, err as Query);
   }
 }
 

@@ -37,7 +37,7 @@ const findModule = (source: AnyRecord | undefined, modules: AnyRecord[]): AnyRec
 export const SceneToGraph = (
   scene: Record<string, unknown>,
   modules: AnyRecord[] = [],
-): { nodes: Node[]; edges: Edge[] } => {
+): { nodes: Node[]; edges: Edge[]; parameters: Record<string, unknown> } => {
   const groups = ((scene['groups'] ?? []) as AnyRecord[]).map((group) => {
     const ui = (group['x-ui'] ?? {}) as AnyRecord;
     return {
@@ -76,6 +76,7 @@ export const SceneToGraph = (
           ...moduleConfig,
           composite: moduleConfig.composite ?? module['composite'],
           scene: moduleConfig.scene ?? module['scene'],
+          params_schema: moduleConfig.params_schema ?? module['params_schema'],
         },
       };
     }
@@ -100,6 +101,7 @@ export const SceneToGraph = (
           outputs: module?.['outputs'] ?? [],
           composite: Boolean(module?.['composite']),
           scene: module?.['scene'],
+          params_schema: module?.['params_schema'],
           docstring: module?.['docstring'] ?? module?.['description'] ?? '',
           config: {
             ...moduleConfig,
@@ -125,5 +127,6 @@ export const SceneToGraph = (
   return {
     nodes: [...groups, ...nodes],
     edges: ((scene['edges'] ?? []) as Edge[]).map((edge) => ({ ...edge })),
+    parameters: (scene['parameters'] ?? {}) as Record<string, unknown>,
   };
 };

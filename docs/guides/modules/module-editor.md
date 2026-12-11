@@ -23,7 +23,7 @@ The Module Editor is divided into several sections, each of which is described b
 
 Give your module a name, and select where it will be saved. You can save the module to a Project folder in a local repository, or to a zip file. You cannot save a module directly to a remote repository, although you can save to a local clone and then commit those changes manually.
 
-There is also an option to export and import module configurations, which can be helpful when developing the module. At present you cannot import a 'built' module.
+There is also an option to export and import module configurations, which can be helpful when developing the module. **Open existing module** loads a local v2 module folder back into the editor. Enable **Overwrite existing module folder** before rebuilding it if you want to replace the source module in place.
 
 ![Repository](images/module_editor_repository.png)
 
