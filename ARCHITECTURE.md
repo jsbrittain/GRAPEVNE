@@ -41,10 +41,6 @@ service. Everything runs locally; GitHub is used only for module distribution.
   permanent contract.
 - **Snakemake v9 is the target** through an execution adapter; v8 is the
   temporary fallback and v7 is unsupported. v9 is default only after parity.
-- The external `grapevne` package is **dormant/unmaintained for planning**.
-  Recent work is expected to refresh it, but the architecture must not depend on
-  upstream releases. The recommended hedge is to own the schema and keep
-  `grapevne` behind an adapter/vendored compatibility layer.
 - The Node-first layout keeps the platform open to a **new or adjacent
   direction** (CLI, CI, notebook, other UI shell) without committing to one
   desktop shell.
@@ -59,19 +55,17 @@ flowchart LR
   user([User]) -->|drag/drop, configure| grapevne[GRAPEVNE desktop app]
   grapevne -->|build/zip| artifacts[Snakemake workflow]
   grapevne -->|HTTPS raw + REST| github[(GitHub module repos)]
-  grapevne -->|git CLI via GitPython| localrepos[(Local module repos)]
-  grapevne -->|in-process or subprocess| snakemake[Snakemake v8/v9 adapter]
+  grapevne -->|git CLI| localrepos[(Local module repos)]
+  grapevne -->|external CLI| snakemake[Snakemake v9 adapter]
   snakemake -->|--use-conda| conda[(Miniforge / conda envs)]
   artifacts -->|run outside app| snakemake
-  grapevne -->|pip runtime fallback| pypi[(PyPI: grapevne)]
 ```
 
 Key external contracts:
 
 | Dependency | Used for | Coupling |
 | --- | --- | --- |
-| `grapevne` PyPI package | `Module`, `Port`, `Snakefile` definitions; `get_port_spec`, `get_port_namespace`; helper injected into generated workflows | **Semantic contract, currently dormant.** Version `0.2.5` pinned in `uv.lock`. Treat as unmaintained for planning; vendor or adapt locally. Recent work is expected to refresh it. |
-| Snakemake v8/v9 | DAG generation, linting, execution, `--list`, `--delete-all-output` | CLI plus **private internals** (`snakemake.deployment.conda.Conda`). Target v9; v8 fallback; v7 unsupported. |
+| Snakemake v9 | DAG generation, linting, execution, `--list`, `--delete-all-output` | External CLI through the execution adapter; v8 fallback, v7 unsupported. |
 | GitHub raw content / REST | Module listing, config/docstring fetch, module packaging | Unauthenticated; rate-limited; `main` assumed in several places. |
 | `manifest.json` in module repos | Optional fast directory listing (avoids GitHub API) | Schema is implicit; only `children/name/type` are used. |
 | `electron-store` | Local settings persistence | Unversioned JSON blob under key `config`. |
@@ -83,17 +77,14 @@ Key external contracts:
 | --- | --- | --- | --- |
 | `nodemapper` | `src/index.tsx` → `gui/App.tsx` | ~10.8k lines TS/TSX (excluding stories) | UI, graph editing, settings, module editor, terminal view, build orchestration via Redux middleware. |
 | `electron-app` | `src/main.ts` | ~2.4k lines TS | Electron window, IPC, v2 discovery, module generator, core/Snakemake bridging, process management. |
-| `builder` | `builder/builder/builder.py` | ~1.1k lines | Legacy workflow model/serializer; retained for history/tests, not shipped. |
-| `runner` | `runner/runner/runner.py` | ~1.6k lines | Legacy Snakemake/Git wrapper; retained for history/tests, not shipped. |
 | `core` | `core/src/` | ~2.2k lines | TypeScript/Node v2 schema/model/repository validation, remote fetch/cache, flat/composite build, lockfile, Node Git, Snakemake CLI adapter and `gvne` CLI. |
 | `schema` | `schema/*.schema.json` | 4 schemas | v2 module, scene, repository and lockfile contracts. |
 | `docs` | `docs/index.md` | ~85 files | Sphinx/MyST user guide and tutorials. |
 
 There is no shared Python package metadata file at the root, no Yarn workspace,
 and no root task runner. Each component is installed and tested independently.
-`core` is the new TypeScript/Node core for the v2 contract. `builder`/`runner`
-remain the legacy path until the Node core build/Git and Snakemake CLI adapter
-reach parity.
+`core` is the TypeScript/Node core for the v2 contract; the legacy Python
+builder/runner packages have been removed.
 
 ## 4. Process and deployment model
 
@@ -247,19 +238,12 @@ build/
 └── workflow/
     ├── Snakefile
     ├── grapevne_helper.py
-    ├── sendmail.py                 # only when workflow alerts are configured
-    └── modules/                    # only when package_modules=True
-        ├── local/<repo>/workflows/<project>/<types>/<module>/
-        └── <owner>/<repo>/workflows/<project>/<types>/<module>/
+    └── modules/                    # copied module sources
+        └── <rule>/
 ```
 
-`grapevne_helper.py` imports `grapevne`, bootstraps `pip` and installs it at
-workflow runtime if missing, then calls `grapevne.install(version)` and
-`helpers.init(workflow)`. Generated workflows therefore depend on PyPI/network
-availability on first run unless the environment already has `grapevne`. With
-`grapevne` dormant, this is both a reproducibility and supply-chain risk
-(`TD-070`); the migration plan removes the runtime install and vendors or
-replaces the minimal API.
+`gvne_helper.py` is a small dependency-free boundary helper. It never installs
+packages or accesses the network.
 
 ### 6.4 Parameter links
 
@@ -315,16 +299,13 @@ flowchart LR
 
 | Layer | Location | Coverage / characteristics |
 | --- | --- | --- |
-| Builder unit/integration | `builder/builder/tests/` | 34 tests: model, connectors, imports, packaging (remote mocked), YAML quoting. |
-| Runner unit/integration | `runner/runner/**/*_test.py` | 33 tests + 1 skipped: tokenizer, Snakefile build/lint/run, Git (mocked/network?). |
-| Electron unit | `electron-app/src/*.test.ts` | 10 tests: docstring/config parsing, new-module generation. One placeholder `index.test.ts`. |
-| Renderer unit | `nodemapper/src/**/*.test.tsx` | 3 smoke tests: app renders, dropdown interaction. |
-| End-to-end | `electron-app/postbuild_tests/` | Selenium + chromedriver against a packaged app; stateful and ordered; includes container tests. |
+| Electron unit | `electron-app/src/*.test.ts` | 12 tests: docstring/config parsing, new-module generation. |
+| Renderer unit | `nodemapper/src/**/*.test.tsx` | 6 tests: app render, dropdown, scene serialisation/import, node validation. |
+| End-to-end | `electron-app/postbuild_tests/smoke.test.ts` | Packaged Selenium test: remote list, build, multi-module run, scene round-trip. |
 | Lint/quality | Ruff, ESLint, Prettier, madge | Ruff is real; electron-app ESLint is a no-op; madge is a no-op. |
 | CI | `.github/workflows/` | Component jobs on PRs; post-build checks on PRs; nightly multi-OS builds; publish on `v*` tags. |
 
-There are no coverage thresholds, no contract tests for the IPC protocol, and no
-Python type checking (`mypy` is present only as commented-out commands).
+There are no coverage thresholds or formal contract tests for the IPC protocol.
 
 ## 10. Architectural assessment
 
@@ -341,34 +322,20 @@ Python type checking (`mypy` is present only as commented-out commands).
 
 ### Weaknesses
 
-1. **Implicit contracts.** The IPC protocol, manifest schema, generated config
-   schema and the `grapevne` API are not versioned or validated. `grapevne` is
-   also effectively unmaintained, so the semantic contract currently has no
-   upstream owner.
-2. **Leaky abstractions.** Python build logic is reached through a one-shot
-   CLI-like sidecar; UI logic duplicates parts of the model (`NodeMapEngine`
-   versus `builder.Model`).
-3. **Global side effects.** Logging, YAML representers, and Snakemake monkey
-   patches execute at import time.
-4. **String-built code and commands.** Snakefile fragments, alert templates,
-   shell commands and terminal wrappers are assembled by interpolation.
-5. **Duplicated/generated sources.** `api.ts`/`types.ts` are copied between
-   packages; `GetModuleListJSON` and `getModuleListJSONFromNodes` overlap;
-   `docs/CONTRIBUTING.md` duplicates the root file.
-6. **Weak quality gates.** ESLint and madge are effectively disabled; nodemapper
-   has no strict typecheck; Python lacks types and coverage enforcement.
-7. **Destructive operations lack containment.** Build paths are deleted
-   recursively; secrets are stored in plaintext.
-8. **Version/release drift.** Last tag `v0.3.1`, package versions `0.4.2`
-   (electron-app Python package still `0.4.1`), inconsistent licences.
-9. **Operational assumptions.** Unauthenticated GitHub access, unpinned Miniforge
-   downloads, no HTTP timeouts, private Snakemake API use.
-10. **Bug concentration in workflow alerts and group handling** (see
-    `TECH_DEBT.md`): features that are untested and break generated output.
-11. **Legacy policy recorded but partly implemented.** The Node-first/v2-only
-    direction is decided (TD-071/072); the TypeScript core exists for validation,
-    but the legacy Python build/run paths and old module layout remain until
-    porting completes.
+1. **Implicit contracts.** The IPC protocol and generated config schema are not
+   formally versioned; keep scene/repository schemas authoritative.
+2. **Duplicated graph logic.** `NodeMapEngine` and the core still contain
+   overlapping serialisation/validation paths.
+3. **Weak quality gates.** Electron ESLint and madge are effectively disabled;
+   nodemapper has no strict standalone typecheck.
+4. **Destructive operations need care.** Build output paths are user-selected;
+   guard against deleting source repositories.
+5. **Version/release drift.** Package metadata and tags must be aligned before a
+   release cut.
+6. **Operational assumptions.** GitHub API rate limits and external
+   Snakemake/conda availability must be documented and surfaced.
+7. **Legacy policy is now implemented.** The TypeScript/v2 path is the only
+   application path; Python is external execution only.
 
 ### Planned architectural direction
 

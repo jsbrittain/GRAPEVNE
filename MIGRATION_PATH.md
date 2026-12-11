@@ -284,10 +284,9 @@ GRAPEVNE/
     └── fixtures/           # flat, multi-port, hierarchical, alerts, legacy
 ```
 
-Names are provisional. The existing Python `builder`/`runner` remain until the
-Node core build/Git and Snakemake CLI adapter reach parity. `schema/` owns the
-contract; `apps/` are consumers; `runtime/` provisions the Python execution
-dependency.
+Names are provisional. The legacy Python `builder`/`runner` have been removed;
+the Node core owns build/Git and the CLI adapter owns execution. `schema/` owns
+the contract and `runtime/` contains the dependency-free workflow helper.
 
 ### 3.6 Module repository v2 (redesignable)
 
@@ -397,9 +396,9 @@ existing modules/scenes during migration; there is no dual writer.
 
 **Decision (approved; ADR-0007):** move the application core to TypeScript/Node.
 Do not keep a Python application daemon or PyInstaller sidecar. Use a strangler
-pattern: the legacy Python builder/runner remains until the TypeScript core and
-Snakemake CLI adapter reach parity, then it is removed from the shipped app.
-Python remains only as the Snakemake/conda execution runtime.
+pattern used during the reset is complete: the TypeScript core and Snakemake CLI
+adapter are the application path, and the legacy Python builder/runner have been
+removed. Python remains only as the Snakemake/conda execution runtime.
 
 ### D2b — Product surface (decided)
 
