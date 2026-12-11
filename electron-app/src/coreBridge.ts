@@ -118,6 +118,32 @@ export const GetV2ModuleScene = async (
   };
 };
 
+export const SaveV2ModuleScene = async (
+  source: Record<string, unknown>,
+  repoRoot: string | undefined,
+  scene: Record<string, unknown>,
+): Promise<Record<string, unknown>> => {
+  if (source['type'] !== 'local' || !repoRoot) {
+    throw new Error('Only local modules can be edited in place');
+  }
+  const core = await Core();
+  const repository = core.loadRepository(repoRoot);
+  const sourcePath = String(source['path'] ?? '').replace(/\\/g, '/');
+  const module = (repository.modules as Array<Record<string, any>>).find((candidate) => {
+    const modulePath = path
+      .relative(repository.root as string, core.moduleDirectory(candidate))
+      .split(path.sep)
+      .join('/');
+    return modulePath === sourcePath;
+  });
+  if (!module) throw new Error(`Module not found in repository: ${sourcePath}`);
+  if (!module.scene) throw new Error(`${module.name} is not a composite module`);
+  core.validateDocument(scene, 'scene', String(module.scene));
+  const scenePath = path.join(core.moduleDirectory(module), module.scene as string);
+  fs.writeFileSync(scenePath, `${JSON.stringify(scene, null, 2)}\n`, 'utf8');
+  return { path: scenePath };
+};
+
 export const BuildV2SceneTo = async (
   scene: SceneDocument,
   repoRoot: string,

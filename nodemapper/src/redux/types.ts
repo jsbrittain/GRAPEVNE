@@ -17,6 +17,8 @@ export interface ISceneTab {
   nodes: Node[];
   edges: Edge[];
   source?: Record<string, unknown>;
+  repoRoot?: string;
+  parameters?: Record<string, unknown>;
 }
 
 enum ConfigPaneDisplay {

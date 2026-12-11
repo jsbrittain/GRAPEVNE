@@ -21,6 +21,7 @@ export type BuilderAPI = {
   GetRemoteModules: (query: Query) => Promise<Query>;
   GetRemoteModuleConfig: (query: Query) => Promise<Query>;
   GetModuleScene: (query: Query) => Promise<Query>;
+  SaveModuleScene: (query: Query) => Promise<Query>;
   GetModuleConfigFilesList: (query: Query | string) => Promise<string[]>;
   OpenResultsFolder: (workdir: string) => Promise<Query>;
   logEvent: (callback: (event: Event, data: string) => void) => void;

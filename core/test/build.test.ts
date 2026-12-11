@@ -130,6 +130,20 @@ test("resolves workflow parameter bindings", () => {
   }
 });
 
+test("resolves inherited workflow parameters in composite scenes", () => {
+  const scene = loadScene(join(FIXTURES, "modules/Tutorial/pipeline/scene.json"));
+  const repo = loadRepository(REPO);
+  scene.nodes[0].config = {
+    input: "ignored",
+    ":input": { param: "root_input" },
+  };
+  const resolved = resolveParameterLinks(scene, repo, {
+    root_input: { type: "string", default: "results/root/input.csv" },
+  });
+  const values = resolved.nodes[0].config as Record<string, unknown>;
+  assert.equal(values.input, "results/root/input.csv");
+});
+
 test("rejects an unconnected required port", () => {
   const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
   const scenePath = join(output, "scene.json");

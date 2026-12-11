@@ -304,6 +304,10 @@ export const builderMiddleware = ({ getState, dispatch }) => {
           });
           break;
 
+        case 'builder/save-module-scene':
+          SaveModuleScene({ dispatch, state });
+          break;
+
         case 'builder/open-composite':
           OpenComposite({
             nodeId: action.payload,
@@ -975,7 +979,39 @@ const SetEdges = ({ edges, edge_type, dispatch }: ISetEdges) => {
   }
 };
 
+const SaveModuleScene = async ({ dispatch, state }: { dispatch: any; state: IState }) => {
+  const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
+  if (!tab || !tab.source || tab.readonly) return;
+  dispatch(builderUpdateStatusText(`Saving ${tab.title}...`));
+  try {
+    const scene = BuilderEngine.Instance.GetSceneJSON(
+      state.builder.nodes,
+      state.builder.edges,
+      tab.parameters ?? {},
+    );
+    const response = await builderAPI.SaveModuleScene({
+      query: 'builder/save-module-scene',
+      data: {
+        source: tab.source,
+        repoRoot: tab.repoRoot,
+        scene,
+      },
+    });
+    if (response['returncode'] !== 0) {
+      const detail =
+        ((response['data'] as Record<string, unknown> | undefined)?.['stderr'] as string) ??
+        'Unable to save module scene.';
+      dispatch(builderUpdateStatusText(detail));
+      return;
+    }
+    dispatch(builderUpdateStatusText(`Saved ${tab.title}.`));
+  } catch (error) {
+    dispatch(builderUpdateStatusText(`Unable to save module: ${String(error)}`));
+  }
+};
+
 interface IOpenComposite {
+
   nodeId: string;
   dispatch: any;
   state: IState;
@@ -1032,13 +1068,21 @@ const OpenComposite = async ({ nodeId, dispatch, state }: IOpenComposite) => {
         title: String(entry.name),
         parentId: state.builder.activeTabId,
         parentNodeId: nodeId,
-        readonly: true,
+        readonly: source.type !== 'local',
         nodes: graph.nodes,
         edges: graph.edges,
         source,
+        repoRoot: (entry.repo as Record<string, unknown> | undefined)?.url as string | undefined,
+        parameters: graph.parameters,
       }),
     );
-    dispatch(builderUpdateStatusText(`Opened ${entry.name} (read-only).`));
+    dispatch(
+      builderUpdateStatusText(
+        source.type === 'local'
+          ? `Opened ${entry.name}.`
+          : `Opened ${entry.name} (read-only).`,
+      ),
+    );
   } catch (error) {
     dispatch(builderUpdateStatusText(`Unable to open module: ${String(error)}`));
   }

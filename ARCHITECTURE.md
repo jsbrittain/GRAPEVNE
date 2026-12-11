@@ -284,10 +284,13 @@ header and exported with the scene.
 ### 6.6 Builder workspace tabs
 
 The builder keeps a root workflow tab and opens composite modules as additional
-read-only scene tabs. Double-clicking a composite node (or using **Open module**)
-loads the module's `module.yaml: scene` through `builder/get-module-scene`.
-Building still happens from the root workflow and flattens composite modules in
-the core. Editing/forking a nested remote module is a later step.
+scene tabs. Double-clicking a composite node (or using **Open module**) loads the
+module's `module.yaml: scene` through `builder/get-module-scene`. Local composite
+tabs are editable and can be written back with **Save module**; modules from
+GitHub remain read-only until forked locally. Building still happens from the
+root workflow and flattens composite modules in the core. Workflow parameters
+are inherited by nested scenes, so an inner parameter can bind to a root
+workflow parameter.
 
 The Node Inspector is schema-driven when a module provides `params.schema`:
 enums, booleans, files and folders are rendered with the appropriate control and

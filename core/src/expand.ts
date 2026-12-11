@@ -26,6 +26,7 @@ export function expandScene(
   scene: Scene,
   repo: Repository,
   stack: Set<string> = new Set(),
+  inheritedParameters: Record<string, unknown> = {},
 ): Scene {
   const nodes: SceneNode[] = [];
   const edges: Record<string, unknown>[] = [];
@@ -45,9 +46,13 @@ export function expandScene(
 
     const embeddedPath = join(moduleDirectory(module), module.scene);
     const embedded = expandScene(
-      resolveParameterLinks(loadScene(embeddedPath), repo),
+      resolveParameterLinks(loadScene(embeddedPath), repo, {
+        ...inheritedParameters,
+        ...(scene.parameters ?? {}),
+      }),
       repo,
       new Set([...stack, module.name]),
+      { ...inheritedParameters, ...(scene.parameters ?? {}) },
     );
     const embeddedDir = dirname(embeddedPath);
 

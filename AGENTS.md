@@ -198,9 +198,9 @@ cd electron-app && ./run_postbuild_tests.sh
 | Check | Result |
 | --- | --- |
 | `core`: `yarn typecheck` | passed |
-| `core`: `yarn test` | 24 passed |
+| `core`: `yarn test` | 25 passed |
 | `snakemake`: v9 CI | lint + flat/composite runs passed |
-| `nodemapper`: `yarn lint` | 0 errors, 48 warnings |
+| `nodemapper`: `yarn lint` | 0 errors, 49 warnings |
 | `nodemapper`: `yarn test` | 10 passed (6 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
 | `nodemapper`: `tsc --noEmit` | **fails** on `node_modules` typings (no `skipLibCheck`) |
