@@ -3,7 +3,7 @@ import { By, until } from 'selenium-webdriver';
 import * as webdriver from 'selenium-webdriver';
 import * as chrome from 'selenium-webdriver/chrome';
 
-import { DragAndDrop, RedirectConsoleLog, WaitForReturnCode } from './utils';
+import { BuildAsWorkflow, DragAndDrop, RedirectConsoleLog, WaitForReturnCode } from './utils';
 
 const ONE_MINUTE = 60 * 1000;
 
@@ -55,11 +55,7 @@ describe('v2 smoke', () => {
       await DragAndDrop(driver, module, canvas);
       await driver.wait(until.elementLocated(By.xpath('//div[@data-id="n0"]')), ONE_MINUTE);
 
-      // Use DOM clicks: MUI's invisible modal backdrop can intercept WebDriver
-      // pointer events on Linux after drag/drop.
-      await driver.executeScript("document.getElementById('btnBuildAndRunDropdown').click()");
-      await driver.wait(until.elementLocated(By.id('btnBuilderBuildAsWorkflow')), ONE_MINUTE);
-      await driver.executeScript("document.getElementById('btnBuilderBuildAsWorkflow').click()");
+      await BuildAsWorkflow(driver);
       const msg = await WaitForReturnCode(driver, 'builder/build-as-workflow');
       expect(msg.returncode).toEqual(0);
     },
