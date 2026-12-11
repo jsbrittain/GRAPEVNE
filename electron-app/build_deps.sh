@@ -14,7 +14,7 @@ cp src/api.ts ../nodemapper/src
 cp src/types.ts ../nodemapper/src
 
 # Prepare corepack / yarn
-corepack prepare yarn@latest --activate
+corepack prepare yarn@4.19.0 --activate
 export COREPACK_ENABLE_NETWORK=true
 
 # Build nodemapper (front-end)

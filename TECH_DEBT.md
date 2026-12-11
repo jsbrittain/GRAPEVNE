@@ -97,6 +97,7 @@
 | TD-072 | P1 | architecture/packaging | Resolved | 3 | PyInstaller sidecar removed; legacy Python dirs are dev-only |
 | TD-073 | P1 | UI/migration | Resolved | 3 | V2-native editing, wizard and legacy scene import in place |
 | TD-074 | P2 | tests/UI | Resolved | 3 | Packaged E2E covers list, build, run, scene round-trip |
+| TD-075 | P2 | dependencies | Open | 0 | Deferred major upgrades: TS 6/7, MUI 9, ESLint 10, Forge 8 |
 
 ---
 
@@ -1374,6 +1375,25 @@ round-trip. The legacy v1 suite remains archived but is not run.
 
 **Tests:** packaged app builds; remote v2 module list loads; v2 build and scene
 round-trip succeed.
+
+### TD-075 — Deferred major dependency upgrades
+
+**Status:** Open · **Evidence:** Upgrade review · **Stage:** 0
+
+**Location:** `electron-app/package.json`, `nodemapper/package.json`,
+`core/package.json`.
+
+**Problem:** The safe toolchain upgrade moved the app to Node 24 LTS, Yarn
+4.19.0, Electron 44, React 19.3 and current minor releases. Several majors were
+deliberately deferred because they need migration work:
+
+- TypeScript 6/7 (stricter tsconfig and type errors in the renderer),
+- MUI 9 (component API changes),
+- ESLint 10 and its config migration,
+- Electron Forge 8.
+
+**Fix:** Upgrade one group at a time behind the existing build, test and
+packaged smoke gates. Do not combine them with a release cut.
 
 ---
 

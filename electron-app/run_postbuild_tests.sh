@@ -14,6 +14,11 @@ done
 
 RUNNER_OS=${RUNNER_OS:-$(uname)}
 
+if [ ! -x node_modules/electron-chromedriver/bin/chromedriver ] && [ ! -x node_modules/electron-chromedriver/bin/chromedriver.exe ]; then
+    node node_modules/electron-chromedriver/download-chromedriver.js
+fi
+export PATH="$(pwd)/node_modules/electron-chromedriver/bin:$PATH"
+
 # launch GRAPEVNE in the background and in debug mode
 PKG=$(ls ./out | grep GRAPEVNE)
 if [[ "$RUNNER_OS" == "Windows" ]]; then

@@ -11,7 +11,7 @@ set -eoux
 
 # Prepare corepack / yarn
 # corepack enable
-corepack prepare yarn@latest --activate
+corepack prepare yarn@4.19.0 --activate
 export COREPACK_ENABLE_NETWORK=true
 
 # compile build dependencies

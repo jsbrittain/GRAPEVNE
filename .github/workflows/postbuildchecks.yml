@@ -28,7 +28,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -45,9 +45,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
 
-      - uses: nanasess/setup-chromedriver@v2
-        with:
-          chromedriver-version: "138.0.7204.243"
 
       - name: install MacOS (M1) build dependencies
         shell: bash
