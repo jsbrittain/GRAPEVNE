@@ -8,6 +8,7 @@ import { dialog, IpcMainInvokeEvent, shell } from 'electron';
 import {
   BuildV2SceneTo,
   BuildV2SceneZip,
+  ForkV2Module,
   GetV2ModuleScene,
   IsV2Scene,
   RunV2Snakemake,
@@ -152,6 +153,20 @@ export async function builder_SaveModuleScene(event: Event, query: Query) {
       data['source'] as Query,
       typeof data['repoRoot'] === 'string' ? data['repoRoot'] : undefined,
       data['scene'] as Query,
+    );
+    return { query: query['query'], body, returncode: 0 };
+  } catch (err) {
+    return ErrorReturn(query['query'] as string, err as Query);
+  }
+}
+
+export async function builder_ForkModule(event: Event, query: Query) {
+  try {
+    const data = query['data'] as Query;
+    const body = await ForkV2Module(
+      data['source'] as Query,
+      String(data['destinationRepo'] ?? ''),
+      typeof data['repoRoot'] === 'string' ? data['repoRoot'] : undefined,
     );
     return { query: query['query'], body, returncode: 0 };
   } catch (err) {

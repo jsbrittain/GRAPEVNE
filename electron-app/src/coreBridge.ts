@@ -2,6 +2,7 @@ import fs from 'fs';
 import JSZip from 'jszip';
 import os from 'os';
 import path from 'path';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
 import { Core } from './coreModule';
 import { ensureRuntime, runtimeEnvironment } from './runtime';
@@ -115,6 +116,88 @@ export const GetV2ModuleScene = async (
       ports: module.ports,
       outputs: module.outputs,
     },
+  };
+};
+
+export const ForkV2Module = async (
+  source: Record<string, unknown>,
+  destinationRepo: string,
+  sourceRepoRoot?: string,
+): Promise<Record<string, unknown>> => {
+  if (!destinationRepo) throw new Error('A destination repository is required');
+  const core = await Core();
+  const ref = source['ref'] as { kind: 'branch' | 'tag' | 'commit'; value: string } | undefined;
+  let repository: Record<string, any>;
+  if (source['type'] === 'github') {
+    if (!ref || !ref.kind || !ref.value) throw new Error('Module source has no valid ref');
+    repository = await core.fetchRemoteRepository(String(source['repo']), ref);
+  } else if (source['type'] === 'local' && sourceRepoRoot) {
+    repository = core.loadRepository(sourceRepoRoot);
+  } else {
+    throw new Error('Unable to resolve the source repository');
+  }
+  const sourcePath = String(source['path'] ?? '').replace(/\\/g, '/');
+  const module = (repository.modules as Array<Record<string, any>>).find((candidate) => {
+    const modulePath = path
+      .relative(repository.root as string, core.moduleDirectory(candidate))
+      .split(path.sep)
+      .join('/');
+    return modulePath === sourcePath;
+  });
+  if (!module) throw new Error(`Module not found in repository: ${sourcePath}`);
+
+  const destinationRoot = path.resolve(destinationRepo);
+  const manifestPath = path.join(destinationRoot, 'grapevne.repo.yaml');
+  if (!fs.existsSync(manifestPath)) throw new Error('Destination is not a v2 repository');
+  const destinationModule = path.resolve(destinationRoot, sourcePath);
+  if (!destinationModule.startsWith(`${destinationRoot}${path.sep}`)) {
+    throw new Error('Invalid module path');
+  }
+  if (fs.existsSync(destinationModule)) {
+    throw new Error(`Destination module already exists: ${sourcePath}`);
+  }
+  fs.mkdirSync(path.dirname(destinationModule), { recursive: true });
+  fs.cpSync(core.moduleDirectory(module), destinationModule, { recursive: true });
+
+  const manifest = (parseYaml(fs.readFileSync(manifestPath, 'utf8')) as Record<string, any>) ?? {};
+  const modules = Array.isArray(manifest.modules) ? manifest.modules : [];
+  if (!modules.some((entry: Record<string, unknown>) => entry.path === sourcePath)) {
+    modules.push({ path: sourcePath, version: module.version });
+  }
+  manifest.modules = modules;
+  fs.writeFileSync(manifestPath, stringifyYaml(manifest, { lineWidth: -1 }), 'utf8');
+
+  const destination = core.loadRepository(destinationRoot);
+  const copied = (destination.modules as Array<Record<string, any>>).find((candidate) => {
+    const modulePath = path
+      .relative(destination.root as string, core.moduleDirectory(candidate))
+      .split(path.sep)
+      .join('/');
+    return modulePath === sourcePath;
+  });
+  if (!copied) throw new Error('Forked module could not be loaded');
+  let scene: Record<string, unknown> | undefined;
+  if (copied.scene) {
+    const scenePath = path.join(core.moduleDirectory(copied), copied.scene as string);
+    scene = JSON.parse(fs.readFileSync(scenePath, 'utf8')) as Record<string, unknown>;
+  }
+  return {
+    scene,
+    module: {
+      name: copied.name,
+      title: copied.title,
+      path: copied.path,
+      scene: copied.scene,
+      ports: copied.ports,
+      outputs: copied.outputs,
+    },
+    source: {
+      ...source,
+      type: 'local',
+      repo: destination.manifest.name,
+      ref: { kind: 'branch', value: 'main' },
+    },
+    repoRoot: destinationRoot,
   };
 };
 

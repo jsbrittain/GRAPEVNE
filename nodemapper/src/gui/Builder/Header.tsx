@@ -14,6 +14,7 @@ import {
   builderCleanBuildFolder,
   builderExportAsPNG,
   builderExportAsSVG,
+  builderForkModule,
   builderLoadScene,
   builderNodeDeselected,
   builderOpenResultsFolder,
@@ -30,6 +31,8 @@ import Divider from '@mui/material/Divider';
 import LinearProgress from '@mui/material/LinearProgress';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
+
+const displayAPI = window.displayAPI;
 
 const MenuGraphDropdown = () => {
   const dispatch = useAppDispatch();
@@ -195,6 +198,12 @@ const Header = () => {
   );
   const readOnly = activeTab?.readonly ?? false;
   const isModuleTab = activeTab !== undefined && activeTab.id !== 'root';
+  const canFork = readOnly && activeTab?.source?.type === 'github';
+
+  const forkModule = async () => {
+    const folders = await displayAPI.SelectFolder('');
+    if (folders.length > 0) dispatch(builderForkModule(folders[0]));
+  };
 
   // Has a test build been run yet?
   const hasTestRun = useAppSelector((state) => state.builder.workdir !== '');
@@ -252,6 +261,11 @@ const Header = () => {
             variant="outlined"
           >
             SAVE MODULE
+          </Button>
+        )}
+        {isModuleTab && canFork && (
+          <Button id="btnForkModule" onClick={forkModule} variant="outlined">
+            FORK MODULE
           </Button>
         )}
 
