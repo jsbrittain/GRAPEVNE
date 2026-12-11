@@ -261,8 +261,8 @@ paths.
    - v9 CI job lints and runs flat/composite examples successfully.
 4. **Remove the Python application path (`TD-072`) — done.**
    - Replaced GitPython with Node Git.
-   - Removed `pyrunner`, PyInstaller and Python app queries from the shipped
-     app and build scripts; `builder/`/`runner/` remain historical test code.
+   - Removed `pyrunner`, PyInstaller, Python app queries, `builder/` and
+     `runner/` from the repository and build scripts.
 5. **Renderer graph engine (`TD-045`).**
    - One serialiser, one expander, one connector builder; unit-test groups,
      multi-port modules, partial selections and hierarchical expansion.

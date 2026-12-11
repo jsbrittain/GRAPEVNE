@@ -23,14 +23,14 @@
 
 | ID | Sev | Area | Status | Stage | Title |
 | --- | --- | --- | --- | --- | --- |
-| TD-001 | P0 | builder/UI | Open | 1 | Build can recursively delete a user-selected directory |
+| TD-001 | P0 | builder/UI | Archived | 1 | Build can recursively delete a user-selected directory |
 | TD-002 | P0 | alerts/settings | Open | 1 | SMTP credentials stored and emitted in plaintext |
-| TD-003 | P0 | builder | Open | 1 | Alert values injected unescaped into generated Python |
-| TD-004 | P0 | builder/UI | Open | 1 | Group nodes crash workflow builds |
-| TD-005 | P1 | builder | Open | 1 | Workflow alerts emitted once per module |
-| TD-006 | P1 | builder | Open | 1 | `WorkflowAlerts` shares mutable class-level state |
-| TD-007 | P1 | renderer | Open | 1 | “Delete Results” invokes `LoadWorkflow` |
-| TD-008 | P1 | runner/Git | Open | 1 | `Commit` returns `None` when there is nothing to commit |
+| TD-003 | P0 | builder | Archived | 1 | Alert values injected unescaped into generated Python |
+| TD-004 | P0 | builder/UI | Archived | 1 | Group nodes crash workflow builds |
+| TD-005 | P1 | builder | Archived | 1 | Workflow alerts emitted once per module |
+| TD-006 | P1 | builder | Archived | 1 | `WorkflowAlerts` shares mutable class-level state |
+| TD-007 | P1 | renderer | Resolved | 1 | “Delete Results” invokes `LoadWorkflow` |
+| TD-008 | P1 | runner/Git | Archived | 1 | `Commit` returns `None` when there is nothing to commit |
 | TD-009 | P1 | renderer/settings | Open | 1 | Several settings are never persisted; one phantom key |
 | TD-010 | P1 | module wizard | Open | 1 | Modules without an env still declare `conda: env("env.yaml")` |
 | TD-011 | P1 | electron-app | Open | 0 | ESLint config ignores every source file |
@@ -42,48 +42,48 @@
 | TD-017 | P1 | renderer | Open | 1 | Folder state built by string-concatenated JSON |
 | TD-018 | P1 | renderer | Open | 1 | Build errors reported as success |
 | TD-019 | P2 | build | Open | 2 | Shared TS contracts copied into a second package |
-| TD-020 | P2 | pyrunner | Open | 1 | Dead/invalid builder dispatch entries |
+| TD-020 | P2 | pyrunner | Archived | 1 | Dead/invalid builder dispatch entries |
 | TD-021 | P2 | IPC | Open | 2 | Query protocol is untyped and internally inconsistent |
 | TD-022 | P1 | module wizard | Open | 1 | Generated Snakefile/params assumptions break edge cases |
 | TD-023 | P1 | runner/electron | Open | 2 | Shell command construction is fragile and injectable |
 | TD-024 | P2 | release | Open | 0 | Version, tag and licence drift |
-| TD-025 | P2 | runner | Open | 1 | `IsolatedTempFile` leaks on exception |
-| TD-026 | P2 | runner | Open | 1 | Missing-dependency loop is unbounded |
-| TD-027 | P2 | runner | Open | 2 | Snakemake private API monkey-patched at import |
+| TD-025 | P2 | runner | Archived | 1 | `IsolatedTempFile` leaks on exception |
+| TD-026 | P2 | runner | Archived | 1 | Missing-dependency loop is unbounded |
+| TD-027 | P2 | runner | Archived | 2 | Snakemake private API monkey-patched at import |
 | TD-028 | P2 | HTTP | Open | 1 | No request timeouts or status checks |
-| TD-029 | P2 | builder | Open | 2 | `YAMLToConfig` generates Python by string interpolation |
-| TD-030 | P2 | builder | Open | 1 | Library code calls `exit(1)` |
-| TD-031 | P2 | builder | Open | 2 | Packaging mutates `node.snakefile` |
-| TD-032 | P2 | builder | Open | 2 | String connectors overwrite port metadata |
-| TD-033 | P3 | builder | Open | 2 | Unused direct Snakemake dependency |
-| TD-034 | P2 | Python | Open | 2 | Import-time global side effects |
-| TD-035 | P3 | repo hygiene | Open | 0 | Generated/cache files tracked in git |
-| TD-036 | P2 | build script | Open | 0 | `build.sh` backgrounds a `source` command |
-| TD-037 | P3 | scripts | Open | 0 | Broken shebangs in Python test scripts |
+| TD-029 | P2 | builder | Archived | 2 | `YAMLToConfig` generates Python by string interpolation |
+| TD-030 | P2 | builder | Archived | 1 | Library code calls `exit(1)` |
+| TD-031 | P2 | builder | Archived | 2 | Packaging mutates `node.snakefile` |
+| TD-032 | P2 | builder | Archived | 2 | String connectors overwrite port metadata |
+| TD-033 | P3 | builder | Archived | 2 | Unused direct Snakemake dependency |
+| TD-034 | P2 | Python | Archived | 2 | Import-time global side effects |
+| TD-035 | P3 | repo hygiene | Resolved | 0 | Generated/cache files tracked in git |
+| TD-036 | P2 | build script | Resolved | 0 | `build.sh` backgrounds a `source` command |
+| TD-037 | P3 | scripts | Resolved | 0 | Broken shebangs in Python test scripts |
 | TD-038 | P2 | renderer | Open | 2 | Log text grows without bound |
 | TD-039 | P3 | electron-app | Open | 2 | Preload global typings omit APIs |
-| TD-040 | P2 | electron-app | Open | 2 | `ProcessQuery` can throw/hang; no timeout |
+| TD-040 | P2 | electron-app | Resolved | 2 | `ProcessQuery` can throw/hang; no timeout |
 | TD-041 | P2 | electron-app | Open | 1 | `ErrorReturn` can itself throw |
 | TD-042 | P2 | security | Open | 2 | Electron renderer has Node integration and no CSP |
-| TD-043 | P3 | electron-app | Open | 2 | PTY created before app readiness; `HOME` assumption |
+| TD-043 | P3 | electron-app | Resolved | 2 | PTY created before app readiness; `HOME` assumption |
 | TD-044 | P3 | module wizard | Open | 2 | Dead code and magic strings in wizard |
 | TD-045 | P3 | renderer | Open | 3 | Duplicate graph-serialisation implementations |
-| TD-046 | P2 | tests | Open | 2 | No Python type/coverage gates; thin TS tests |
-| TD-047 | P2 | supply chain | Open | 1 | Miniforge downloaded from unpinned `latest` URLs |
+| TD-046 | P2 | tests | Resolved | 2 | No Python type/coverage gates; thin TS tests |
+| TD-047 | P2 | supply chain | Resolved | 1 | Miniforge downloaded from unpinned `latest` URLs |
 | TD-048 | P3 | tests | Open | 0 | Tests are CWD/network sensitive and partly commented out |
 | TD-049 | P3 | docs | Open | 0 | Documentation duplication/drift |
 | TD-050 | P2 | CI | Open | 0 | Quality gates are green by accident; platform gaps |
-| TD-051 | P2 | builder/web | Open | 1 | Config path assumed instead of read from Snakefile |
-| TD-052 | P1 | runner/model | Open | 1 | Hierarchical node dependency checks always pass |
-| TD-053 | P2 | renderer/model | Open | 3 | Docstrings lost when hierarchical modules expand |
-| TD-054 | P1 | builder/model | Open | 1 | Unconnected input namespaces can remain dangling |
+| TD-051 | P2 | builder/web | Archived | 1 | Config path assumed instead of read from Snakefile |
+| TD-052 | P1 | runner/model | Resolved | 1 | Hierarchical node dependency checks always pass |
+| TD-053 | P2 | renderer/model | Archived | 3 | Docstrings lost when hierarchical modules expand |
+| TD-054 | P1 | builder/model | Resolved | 1 | Unconnected input namespaces can remain dangling |
 | TD-055 | P1 | renderer/settings | Open | 1 | Local repository entries are not reliably retained |
 | TD-056 | P2 | module model | Open | 4 | Lockfile exists; module update/version UX remains |
 | TD-057 | P2 | runner/supply chain | Resolved | 2/4 | v9 CLI parity gate passing; app uses external runtime |
 | TD-058 | P2 | tests/platform | Resolved | 2 | Legacy E2E suite retired; v2 coverage tracked by TD-074 |
 | TD-059 | P3 | CI | Open | 0 | Intermittent PR test failures |
 | TD-060 | P3 | packaging | Open | 3 | Renaming the macOS app can break launching |
-| TD-061 | P1 | builder/runner | Open | 1 | Hierarchical leaf target mapping raises `NotImplementedError` |
+| TD-061 | P1 | builder/runner | Archived | 1 | Hierarchical leaf target mapping raises `NotImplementedError` |
 | TD-062 | P3 | config model | Open | 3 | No direct JSON Schema support; bespoke config metadata |
 | TD-063 | P3 | UI/model | Open | 4 | No extendable inputs or editable key-value parameters |
 | TD-064 | P3 | execution | Open | 5 | No foreign workflow-system support |
@@ -98,6 +98,9 @@
 | TD-073 | P1 | UI/migration | Resolved | 3 | V2-native editing, wizard and legacy scene import in place |
 | TD-074 | P2 | tests/UI | Resolved | 3 | Packaged E2E covers list, build, run, scene round-trip |
 | TD-075 | P2 | dependencies | Open | 0 | Deferred major upgrades: TS 6/7, MUI 9, ESLint 10, Forge 8 |
+
+> Items marked **Archived** cover the deleted legacy Python builder/runner code.
+> They are retained for historical context only.
 
 ---
 
@@ -182,7 +185,7 @@ and issue-derived entries rather than creating a parallel list.
 
 ### TD-001 — Build can recursively delete a user-selected directory
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `builder/builder/builder.py:528-558` (`SaveWorkflow`),
 `electron-app/src/pyrunner/pyrunner.py:223-265`,
@@ -238,7 +241,7 @@ does not appear.
 
 ### TD-003 — Alert values injected unescaped into generated Python
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `builder/builder/builder.py:183-205`.
 
@@ -255,7 +258,7 @@ non-ASCII.
 
 ### TD-004 — Group nodes crash workflow builds
 
-**Status:** Open · **Evidence:** Runtime (reproduced) · **Stage:** 1
+**Status:** Archived · **Evidence:** Runtime (reproduced) · **Stage:** 1
 
 **Location:** `builder/builder/builder.py:984-998`;
 `nodemapper/src/gui/Builder/components/SelectionContextMenu.tsx:54-80`.
@@ -280,7 +283,7 @@ building succeeds.
 
 ### TD-005 — Workflow alerts emitted once per module
 
-**Status:** Open · **Evidence:** Runtime (reproduced) · **Stage:** 1
+**Status:** Archived · **Evidence:** Runtime (reproduced) · **Stage:** 1
 
 **Location:** `builder/builder/builder.py:129-147`.
 
@@ -296,7 +299,7 @@ exactly one of each handler.
 
 ### TD-006 — `WorkflowAlerts` shares mutable class-level state
 
-**Status:** Open · **Evidence:** Runtime (reproduced) · **Stage:** 1
+**Status:** Archived · **Evidence:** Runtime (reproduced) · **Stage:** 1
 
 **Location:** `builder/builder/workflow_alerts.py:24-30`.
 
@@ -312,7 +315,7 @@ also makes the builder non-reentrant.
 
 ### TD-007 — “Delete Results” invokes `LoadWorkflow`
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `nodemapper/src/redux/middleware/runner.ts:28-36`.
 
@@ -327,7 +330,7 @@ on the console response channel.
 
 ### TD-008 — `Commit` returns `None` when there is nothing to commit
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `runner/runner/github/github.py:335-379`.
 
@@ -570,7 +573,7 @@ gitignored directory) and import it from both. Stop copying files during build.
 
 ### TD-020 — Dead/invalid builder dispatch entries
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `electron-app/src/pyrunner/pyrunner.py:266-279`.
 
@@ -627,7 +630,7 @@ before the next release.
 
 ### TD-025 — `IsolatedTempFile` leaks on exception
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `runner/runner/snakemake_runner/snakefile.py:495-510`.
 
@@ -642,7 +645,7 @@ test by forcing an exception inside the context.
 
 ### TD-026 — Missing-dependency loop is unbounded
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `runner/runner/snakemake_runner/snakefile.py:426-442`.
 
@@ -657,7 +660,7 @@ error listing unresolved inputs.
 
 ### TD-027 — Snakemake private API monkey-patched at import
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 2
 
 **Location:** `runner/runner/snakemake_runner/snakefile.py:37-63`.
 
@@ -690,7 +693,7 @@ user-visible retry guidance. Cache/backoff for GitHub.
 
 ### TD-029 — `YAMLToConfig` generates Python by string interpolation
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 2
 
 **Location:** `builder/builder/builder.py:900-933`.
 
@@ -706,7 +709,7 @@ and `json.loads` at runtime. Add round-trip tests with quotes/newlines.
 
 ### TD-030 — Library code calls `exit(1)`
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `builder/builder/builder.py:936-948`.
 
@@ -721,7 +724,7 @@ in the CLI `__main__` and in `pyrunner.post`.
 
 ### TD-031 — Packaging mutates `node.snakefile`
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 2
 
 **Location:** `builder/builder/builder.py:373-385`, `:464-475`.
 
@@ -736,7 +739,7 @@ during serialisation.
 
 ### TD-032 — String connectors overwrite port metadata
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 2
 
 **Location:** `builder/builder/builder.py:643-664`.
 
@@ -752,7 +755,7 @@ document the intended precedence.
 
 ### TD-034 — Import-time global side effects
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 2
 
 **Location:** `builder/builder/builder.py:32-39`;
 `runner/.../snakefile.py:69-77`;
@@ -783,7 +786,7 @@ or repeated test builds cause unbounded renderer memory and slow re-renders.
 
 ### TD-040 — `ProcessQuery` can throw/hang; no timeout
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 2
 
 **Location:** `electron-app/src/pyrunner.ts:26-82`.
 
@@ -832,7 +835,7 @@ CSP; validate/sanitise remote content.
 
 ### TD-046 — No Python type/coverage gates; thin TS tests
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 2
 
 **Location:** `builder/run_tests.sh`, `runner/run_tests.sh`,
 `builder/pyproject.toml`, `runner/pyproject.toml`,
@@ -850,7 +853,7 @@ component tests for the bugs in this register, and a coverage report in CI.
 
 ### TD-047 — Miniforge downloaded from unpinned `latest` URLs
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `electron-app/install_miniforge.sh`;
 `electron-app/src/pyrunner/Dockerfile`.
@@ -867,7 +870,7 @@ change can break releases.
 
 ### TD-033 — Unused direct Snakemake dependency
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Archived · **Evidence:** Inspection · **Stage:** 2
 
 `builder/pyproject.toml` declares `snakemake<9`, but `builder` code does not
 import Snakemake directly (it is imported by `runner` and `grapevne`). Remove it
@@ -875,17 +878,15 @@ if the lock resolves without it, to shrink the build/test environment.
 
 ### TD-035 — Generated/cache files tracked in git
 
-**Status:** Open · **Evidence:** Runtime · **Stage:** 0
+**Status:** Resolved · **Evidence:** Runtime · **Stage:** 0
 
-`electron-app/.yarn/install-state.gz`, `nodemapper/.yarn/install-state.gz`,
-`docs/getting_started/.DS_Store`, `docs/images/.DS_Store` are tracked. Running
-`yarn install` dirties the tree. Remove them from the index, add ignore rules
-(`.yarn/install-state.gz`, `.DS_Store`), and keep `.yarn/releases` +
-`.yarnrc.yml` (intentional Yarn pinning).
+These generated files were removed from the index and ignore rules were added.
+Yarn is now pinned through `packageManager` rather than a checked-in release
+binary.
 
 ### TD-036 — `build.sh` backgrounds a `source` command
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 0
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 0
 
 `electron-app/build.sh` has `source .venv/bin/activate & source
 .venv/Scripts/activate`, which backgrounds the first activation. Use the same
@@ -893,7 +894,7 @@ if the lock resolves without it, to shrink the build/test environment.
 
 ### TD-037 — Broken shebangs in Python test scripts
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 0
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 0
 
 `builder/run_tests.sh` and `runner/run_tests.sh` begin with `#/usr/bin/env bash`
 (missing `!`). They work only because the invoking shell falls back to reading
@@ -910,7 +911,7 @@ Import the shared types and declare all six.
 
 ### TD-043 — PTY created before app readiness; `HOME` assumption
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 2
 
 `electron-app/src/main.ts:10-17` spawns the shell at module load, before
 `app.whenReady()`, and uses `cwd: process.env.HOME` (undefined on some Windows
@@ -976,7 +977,7 @@ observations remain traceable.
 
 ### TD-051 — Config path assumed instead of read from Snakefile
 
-**Status:** Open · **Evidence:** Inspection/upstream #16 · **Stage:** 1
+**Status:** Archived · **Evidence:** Inspection/upstream #16 · **Stage:** 1
 
 **Location:** `builder/builder/builder.py:58-76` (`_GetConfigFileinfo`);
 `electron-app/src/web.ts:89-170` (TODO at `:103`).
@@ -992,7 +993,7 @@ for `config/config.yaml`, `config/custom.yaml` and nested paths.
 
 ### TD-052 — Hierarchical node dependency checks always pass
 
-**Status:** Open · **Evidence:** Inspection/upstream #103 · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection/upstream #103 · **Stage:** 1
 
 **Location:** `runner/runner/snakemake_runner/snakefile.py:318-354`;
 `nodemapper/src/NodeMap/scene/NodeMapEngine.tsx:73-92`.
@@ -1010,7 +1011,7 @@ Add a hierarchical-module dependency test that fails when an input is missing.
 
 ### TD-053 — Docstrings lost when hierarchical modules expand
 
-**Status:** Open · **Evidence:** Inspection/upstream #164 · **Stage:** 3
+**Status:** Archived · **Evidence:** Inspection/upstream #164 · **Stage:** 3
 
 **Location:** `electron-app/src/web.ts:137-191`;
 `nodemapper/src/NodeMap/scene/NodeMapEngine.tsx:222-300`.
@@ -1026,7 +1027,7 @@ subnode and a composite summary. Cache docs by pinned revision.
 
 ### TD-054 — Unconnected input namespaces can remain dangling
 
-**Status:** Open · **Evidence:** Inspection/upstream #308 · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection/upstream #308 · **Stage:** 1
 
 **Location:** `builder/builder/builder.py:611-664` (`AddConnector`), `:691-759`
 (orphan exposure), `:269-313` (config construction).
@@ -1140,7 +1141,7 @@ installation layout.
 
 ### TD-061 — Hierarchical leaf target mapping raises `NotImplementedError`
 
-**Status:** Open · **Evidence:** Upstream jsbrittain#13, TD-004 · **Stage:** 1
+**Status:** Archived · **Evidence:** Upstream jsbrittain#13, TD-004 · **Stage:** 1
 
 **Location:** `electron-app/src/pyrunner/pyrunner.py:83-110`;
 `builder/builder/builder.py:879-897` (`LookupRuleName`).
