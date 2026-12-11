@@ -7,7 +7,6 @@ import {
   builderNodeDeselected,
   builderNodeSelected,
   builderOpenComposite,
-  builderSetConfigFiles,
   builderSetEdges,
   builderSetNodes,
   builderSetSelectedNodes,
@@ -28,6 +27,7 @@ import ReactFlow, {
 } from 'reactflow';
 
 import Box from '@mui/material/Box';
+import { useTheme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import dagre from 'dagre';
@@ -93,11 +93,6 @@ const getLayoutedElements = (
   return newnodes;
 };
 
-const getConfigFiles = async (snakefile: Record<string, unknown> | string): Promise<string[]> => {
-  console.log('Getting config files for: ', snakefile);
-  return await builderAPI.GetModuleConfigFilesList(snakefile);
-};
-
 const Flow = () => {
   const dispatch = useAppDispatch();
   const nodes = useAppSelector((state) => state.builder.nodes);
@@ -111,6 +106,7 @@ const Flow = () => {
     state.builder.tabs.find((tab) => tab.id === state.builder.activeTabId),
   );
   const readOnly = activeTab?.readonly ?? false;
+  const theme = useTheme();
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [interactive] = useState(true);
   const [showNodeContextMenu, setShowNodeContextMenu] = useState(null);
@@ -303,7 +299,7 @@ const Flow = () => {
           // Extract docstring
           const docstring = config['docstring'];
           delete config['docstring'];
-          (module_config).config = config;
+          module_config.config = config;
           (data.config as Query).docstring = docstring;
           // Add node to graph
           const newnode = {
@@ -321,10 +317,6 @@ const Flow = () => {
           // Add node to graph
           dispatch(builderAddNode(newnode));
           dispatch(builderUpdateStatusText(`Module loaded.`));
-          // Get configuration file list (alternative config files)
-          getConfigFiles(snakefile).then((configfile_list) => {
-            dispatch(builderSetConfigFiles(configfile_list));
-          });
         })
         .catch((error) => {
           console.error(error);
@@ -336,13 +328,12 @@ const Flow = () => {
         id: app.getUniqueNodeID(nodes),
         type: 'standard',
         data: {
+          color,
           config: { ...data, name: app.EnsureUniqueName(module_name, nodes) },
         },
         position: point,
       } as Node;
       dispatch(builderAddNode(newnode));
-      // Set configuration file list (alternative config files) empty
-      dispatch(builderSetConfigFiles([]));
     }
     document.body.style.cursor = 'default';
   };
@@ -412,7 +403,19 @@ const Flow = () => {
         nodesDraggable={!readOnly}
         nodesConnectable={!readOnly}
       >
-        <MiniMap pannable zoomable />
+        <MiniMap
+          pannable
+          zoomable
+          style={{
+            width: 110,
+            height: 70,
+            backgroundColor: theme.palette.background.paper,
+            border: `1px solid ${theme.palette.divider}`,
+            borderRadius: 6,
+          }}
+          maskColor={theme.palette.action.disabledBackground}
+          nodeColor={theme.palette.primary.main}
+        />
         <Controls showInteractive={interactive} />
         <Background />
         <Panel position="top-right">

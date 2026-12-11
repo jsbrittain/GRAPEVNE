@@ -19,10 +19,8 @@ const BuilderTabs = () => {
       sx={{
         display: 'flex',
         alignItems: 'center',
-        minHeight: 40,
-        borderBottom: 1,
-        borderColor: 'divider',
-        px: 0.5,
+        minHeight: 44,
+        px: 1,
       }}
     >
       <Tabs
@@ -30,13 +28,13 @@ const BuilderTabs = () => {
         onChange={(_event, value) => dispatch(builderActivateSceneTab(value))}
         variant="scrollable"
         scrollButtons="auto"
-        sx={{ minHeight: 40 }}
+        sx={{ minHeight: 44 }}
       >
         {tabs.map((tab) => (
           <Tab
             key={tab.id}
             value={tab.id}
-            sx={{ minHeight: 40, textTransform: 'none' }}
+            sx={{ minHeight: 44, textTransform: 'none', px: 2 }}
             label={
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                 {tab.readonly && <LockOutlinedIcon sx={{ fontSize: 14 }} />}

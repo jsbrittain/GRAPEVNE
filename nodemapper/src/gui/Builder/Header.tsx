@@ -1,6 +1,7 @@
 import { DialogPrompt } from 'components/DialogPrompt';
 import { DropdownMenu, NestedMenuItem, useMenu } from 'components/DropdownMenu';
 import React, { forwardRef } from 'react';
+import Toolbar from 'components/layout/Toolbar';
 import { MenuBuildModule } from './components/MenuBuildModule';
 import WorkflowParametersDialog from './components/WorkflowParametersDialog';
 
@@ -30,7 +31,11 @@ import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import LinearProgress from '@mui/material/LinearProgress';
 import MenuItem from '@mui/material/MenuItem';
-import Stack from '@mui/material/Stack';
+import FolderOpenIcon from '@mui/icons-material/FolderOpen';
+import ForkRightIcon from '@mui/icons-material/ForkRight';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import SaveIcon from '@mui/icons-material/Save';
+import TuneIcon from '@mui/icons-material/Tune';
 
 const displayAPI = window.displayAPI;
 
@@ -71,21 +76,21 @@ const MenuGraphDropdown = () => {
   return (
     <>
       <MenuItem id="btnBuilderLoadScene" onClick={btnLoadScene}>
-        LOAD
+        Load scene
       </MenuItem>
       <MenuItem id="btnBuilderSaveScene" onClick={btnSaveScene}>
-        SAVE
+        Save scene
       </MenuItem>
       <NestedMenuItem label="EXPORT">
         <MenuItem id="btnBuilderExportAsPNG" onClick={btnBuilderExportAsPNG}>
-          PNG
+          PNG image
         </MenuItem>
         <MenuItem id="btnBuilderExportAsSVG" onClick={btnBuilderExportAsSVG}>
-          SVG
+          SVG image
         </MenuItem>
       </NestedMenuItem>
       <MenuItem id="btnBuilderClearScene" onClick={btnClearScene}>
-        CLEAR
+        Clear scene
       </MenuItem>
     </>
   );
@@ -129,10 +134,10 @@ const MenuBuildAndRunDropdown = forwardRef(
     return (
       <>
         <MenuItem id="btnBuilderBuildAndTest" onClick={btnTestBuild}>
-          TEST BUILD
+          Test build
         </MenuItem>
         <MenuItem id="btnCleanBuildFolder" onClick={btnCleanBuildFolder}>
-          DELETE TEST BUILD
+          Delete test build
         </MenuItem>
         <Divider />
         <MenuBuildModule
@@ -150,10 +155,10 @@ const MenuBuildAndRunDropdown = forwardRef(
         />
         <Divider />
         <MenuItem id="btnBuilderBuildAsWorkflow" onClick={btnBuildAsWorkflow}>
-          BUILD WORKFLOW
+          Build workflow
         </MenuItem>
         <MenuItem id="btnBuilderPackageWorkflow" onClick={btnPackageWorkflow}>
-          PACKAGE WORKFLOW
+          Package workflow
         </MenuItem>
       </>
     );
@@ -240,58 +245,76 @@ const Header = () => {
       />
 
       {/* Header menu bar */}
-      <Stack direction="row" spacing={1} justifyContent="center">
-        {/* Scene menu */}
-        <DropdownMenu id="btnGraphDropdown" label="SCENE" disabled={readOnly || isModuleTab}>
-          <MenuGraphDropdown />
-        </DropdownMenu>
-
-        <Button
-          id="btnWorkflowParameters"
-          onClick={() => setWorkflowParametersOpen(true)}
-          variant="outlined"
-          disabled={readOnly}
-        >
-          PARAMETERS
-        </Button>
-        {isModuleTab && !readOnly && (
-          <Button
-            id="btnSaveModuleScene"
-            onClick={() => dispatch(builderSaveModuleScene())}
-            variant="outlined"
-          >
-            SAVE MODULE
-          </Button>
-        )}
-        {isModuleTab && canFork && (
-          <Button id="btnForkModule" onClick={forkModule} variant="outlined">
-            FORK MODULE
-          </Button>
-        )}
-
-        {/* Build and run menu */}
-        <Box>
-          <DropdownMenu
-            id="btnBuildAndRunDropdown"
-            label="BUILD & RUN"
-            disabled={build_in_progress || readOnly || isModuleTab}
-          >
-            <MenuBuildAndRunDropdown promptDialog={promptDialog} ref={inputRef} />
-          </DropdownMenu>
-          {build_in_progress && <LinearProgress />}
-        </Box>
-
-        {/* Open results folder */}
-        <Button
-          id="btnBuilderOpenResultsFolder"
-          className="btn"
-          onClick={btnOpenResultsFolder}
-          variant="contained"
-          disabled={!hasTestRun || readOnly || isModuleTab}
-        >
-          OPEN RESULTS
-        </Button>
-      </Stack>
+      <Toolbar
+        left={
+          <>
+            <DropdownMenu
+              id="btnGraphDropdown"
+              label="Scene"
+              disabled={readOnly || isModuleTab}
+              variant="outlined"
+            >
+              <MenuGraphDropdown />
+            </DropdownMenu>
+            <Button
+              id="btnWorkflowParameters"
+              onClick={() => setWorkflowParametersOpen(true)}
+              variant="outlined"
+              startIcon={<TuneIcon />}
+              disabled={readOnly}
+            >
+              Parameters
+            </Button>
+          </>
+        }
+        center={
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <DropdownMenu
+              id="btnBuildAndRunDropdown"
+              label="Build & Run"
+              disabled={build_in_progress || readOnly || isModuleTab}
+              startIcon={<PlayArrowIcon />}
+            >
+              <MenuBuildAndRunDropdown promptDialog={promptDialog} ref={inputRef} />
+            </DropdownMenu>
+            {build_in_progress && <LinearProgress sx={{ width: 96 }} />}
+          </Box>
+        }
+        right={
+          <>
+            {isModuleTab && !readOnly && (
+              <Button
+                id="btnSaveModuleScene"
+                onClick={() => dispatch(builderSaveModuleScene())}
+                variant="contained"
+                startIcon={<SaveIcon />}
+              >
+                Save module
+              </Button>
+            )}
+            {isModuleTab && canFork && (
+              <Button
+                id="btnForkModule"
+                onClick={forkModule}
+                variant="outlined"
+                startIcon={<ForkRightIcon />}
+              >
+                Fork module
+              </Button>
+            )}
+            <Button
+              id="btnBuilderOpenResultsFolder"
+              className="btn"
+              onClick={btnOpenResultsFolder}
+              variant="outlined"
+              startIcon={<FolderOpenIcon />}
+              disabled={!hasTestRun || readOnly || isModuleTab}
+            >
+              Open results
+            </Button>
+          </>
+        }
+      />
     </>
   );
 };

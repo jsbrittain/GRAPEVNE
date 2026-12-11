@@ -233,7 +233,7 @@ export const GithubMenu = ({ repo, branch }: GithubMenuProps) => {
           {ghIndicator === 'up-to-date' && (
             <Tooltip title={ghStatus.message}>
               <GitHubIcon
-                style={{ color: '#424242' }}
+                sx={{ color: 'text.secondary' }}
                 onClick={() => {
                   RefreshGhStatus();
                 }}
@@ -250,12 +250,12 @@ export const GithubMenu = ({ repo, branch }: GithubMenuProps) => {
           )}
           {ghIndicator === 'modified' && (
             <Tooltip title={ghStatus.message}>
-              <GitHubIcon style={{ color: 'orange' }} />
+              <GitHubIcon sx={{ color: 'warning.main' }} />
             </Tooltip>
           )}
           {ghStatus.status === 'error' && (
             <Tooltip title={ghStatus.message}>
-              <GitHubIcon style={{ color: 'red' }} />
+              <GitHubIcon sx={{ color: 'error.main' }} />
             </Tooltip>
           )}
         </IconButton>

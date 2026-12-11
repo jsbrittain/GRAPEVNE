@@ -1,4 +1,5 @@
 import LabelOutlinedIcon from '@mui/icons-material/LabelOutlined';
+import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -19,18 +20,35 @@ const WorkflowParamBinding = ({ keys, bound }: Props) => {
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
   const names = Object.keys(parameters);
 
+  const openMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorEl(event.currentTarget);
+
   return (
     <>
-      <Tooltip title={bound ? `Workflow parameter: ${bound}` : 'Bind to workflow parameter'}>
-        <IconButton
-          id={`workflow-param-bind-${keys.join('-')}`}
-          size="small"
-          color={bound ? 'primary' : 'default'}
-          onClick={(event) => setAnchorEl(event.currentTarget)}
-        >
-          <LabelOutlinedIcon fontSize="small" />
-        </IconButton>
-      </Tooltip>
+      {bound ? (
+        <Tooltip title="Workflow parameter binding">
+          <Chip
+            id={`workflow-param-bind-${keys.join('-')}`}
+            size="small"
+            icon={<LabelOutlinedIcon />}
+            label={bound}
+            color="primary"
+            variant="outlined"
+            onClick={openMenu}
+            sx={{ maxWidth: 160 }}
+          />
+        </Tooltip>
+      ) : (
+        <Tooltip title="Bind to workflow parameter">
+          <IconButton
+            id={`workflow-param-bind-${keys.join('-')}`}
+            size="small"
+            onClick={openMenu}
+            sx={{ opacity: 0.65 }}
+          >
+            <LabelOutlinedIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      )}
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
         {names.length === 0 && <MenuItem disabled>No workflow parameters</MenuItem>}
         {names.map((name) => (
