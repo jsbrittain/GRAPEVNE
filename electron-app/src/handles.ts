@@ -11,6 +11,7 @@ import {
   GetV2ModuleScene,
   IsV2Scene,
   RunV2Snakemake,
+  SaveV2ModuleScene,
 } from './coreBridge';
 import { Core } from './coreGit';
 import { Build, CondaSearch, INewModuleState, LoadModule } from './newmodule';
@@ -137,6 +138,20 @@ export async function builder_GetModuleScene(event: Event, query: Query) {
     const body = await GetV2ModuleScene(
       data['source'] as Query,
       typeof data['repoRoot'] === 'string' ? data['repoRoot'] : undefined,
+    );
+    return { query: query['query'], body, returncode: 0 };
+  } catch (err) {
+    return ErrorReturn(query['query'] as string, err as Query);
+  }
+}
+
+export async function builder_SaveModuleScene(event: Event, query: Query) {
+  try {
+    const data = query['data'] as Query;
+    const body = await SaveV2ModuleScene(
+      data['source'] as Query,
+      typeof data['repoRoot'] === 'string' ? data['repoRoot'] : undefined,
+      data['scene'] as Query,
     );
     return { query: query['query'], body, returncode: 0 };
   } catch (err) {

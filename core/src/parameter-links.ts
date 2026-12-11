@@ -1,5 +1,5 @@
 import { SchemaValidationError } from "./errors.js";
-import type { Repository, Scene, SceneNode } from "./model.js";
+import type { Repository, Scene, SceneNode, SceneParameter } from "./model.js";
 import { moduleForNode, readValues } from "./module-utils.js";
 
 type Values = Record<string, unknown>;
@@ -38,14 +38,19 @@ function valueAt(values: Values, path: string[]): unknown {
  * resolver detects cycles and reports stale links instead of silently
  * exporting a value that does not reflect what the UI showed.
  */
-export function resolveParameterLinks(scene: Scene, repo: Repository): Scene {
+export function resolveParameterLinks(
+  scene: Scene,
+  repo: Repository,
+  inheritedParameters: Record<string, unknown> = {},
+): Scene {
   const byName = new Map<string, SceneNode>();
   for (const node of scene.nodes) byName.set(node.name, node);
   const resolved = new Map<string, Values>();
 
   const resolveWorkflowParameter = (name: unknown): unknown => {
     const key = String(name ?? "");
-    const parameter = scene.parameters?.[key];
+    const parameter =
+      scene.parameters?.[key] ?? (inheritedParameters[key] as SceneParameter | undefined);
     if (!parameter) {
       throw new SchemaValidationError(`Unknown workflow parameter '${key}'`);
     }

@@ -53,6 +53,7 @@ export const builderOpenComposite = createAction<string>('builder/open-composite
 export const builderAddSceneTab = createAction<ISceneTab>('builder/add-scene-tab');
 export const builderActivateSceneTab = createAction<string>('builder/activate-scene-tab');
 export const builderCloseSceneTab = createAction<string>('builder/close-scene-tab');
+export const builderSaveModuleScene = createAction('builder/save-module-scene');
 export const builderSetWorkflowParameters = createAction<
   Record<string, IWorkflowParameter>
 >('builder/set-workflow-parameters');

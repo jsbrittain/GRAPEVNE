@@ -18,6 +18,7 @@ import {
   builderNodeDeselected,
   builderOpenResultsFolder,
   builderPackageWorkflow,
+  builderSaveModuleScene,
   builderSaveScene,
   builderSetEdges,
   builderSetNodes,
@@ -189,10 +190,11 @@ const Header = () => {
 
   const dispatch = useAppDispatch();
   const build_in_progress = useAppSelector((state) => state.builder.build_in_progress);
-  const readOnly = useAppSelector((state) => {
-    const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
-    return tab?.readonly ?? false;
-  });
+  const activeTab = useAppSelector((state) =>
+    state.builder.tabs.find((item) => item.id === state.builder.activeTabId),
+  );
+  const readOnly = activeTab?.readonly ?? false;
+  const isModuleTab = activeTab !== undefined && activeTab.id !== 'root';
 
   // Has a test build been run yet?
   const hasTestRun = useAppSelector((state) => state.builder.workdir !== '');
@@ -231,7 +233,7 @@ const Header = () => {
       {/* Header menu bar */}
       <Stack direction="row" spacing={1} justifyContent="center">
         {/* Scene menu */}
-        <DropdownMenu id="btnGraphDropdown" label="SCENE" disabled={readOnly}>
+        <DropdownMenu id="btnGraphDropdown" label="SCENE" disabled={readOnly || isModuleTab}>
           <MenuGraphDropdown />
         </DropdownMenu>
 
@@ -243,13 +245,22 @@ const Header = () => {
         >
           PARAMETERS
         </Button>
+        {isModuleTab && !readOnly && (
+          <Button
+            id="btnSaveModuleScene"
+            onClick={() => dispatch(builderSaveModuleScene())}
+            variant="outlined"
+          >
+            SAVE MODULE
+          </Button>
+        )}
 
         {/* Build and run menu */}
         <Box>
           <DropdownMenu
             id="btnBuildAndRunDropdown"
             label="BUILD & RUN"
-            disabled={build_in_progress || readOnly}
+            disabled={build_in_progress || readOnly || isModuleTab}
           >
             <MenuBuildAndRunDropdown promptDialog={promptDialog} ref={inputRef} />
           </DropdownMenu>
@@ -262,7 +273,7 @@ const Header = () => {
           className="btn"
           onClick={btnOpenResultsFolder}
           variant="contained"
-          disabled={!hasTestRun || readOnly}
+          disabled={!hasTestRun || readOnly || isModuleTab}
         >
           OPEN RESULTS
         </Button>

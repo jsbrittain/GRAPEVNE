@@ -235,6 +235,8 @@ const builderReducer = createReducer(builderStateInit, (builder) => {
         existing.nodes = tab.nodes;
         existing.edges = tab.edges;
         existing.source = tab.source;
+        existing.repoRoot = tab.repoRoot;
+        existing.parameters = tab.parameters;
         state.activeTabId = existing.id;
         state.nodes = existing.nodes;
         state.edges = existing.edges;
