@@ -183,9 +183,9 @@ run requests stream Snakemake stdout/stderr to the terminal panel.
    `rule all` with input/output/log/conda.
 5. Optionally zip the module in memory (JSZip).
 
-It does **not** call the Python builder; the generated Snakefile is a template.
-The wizard still emits the legacy repository layout; v2 module generation is
-tracked in TD-073.
+It does **not** call the Python builder; it writes a v2 `module.yaml`, config
+values, and a `gvne_helper`-based Snakefile. The wizard updates the repository
+manifest and supports zip export.
 
 ### 5.5 Git operations
 
