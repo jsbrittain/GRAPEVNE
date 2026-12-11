@@ -223,6 +223,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `runner`: `ruff check runner` | passed |
 | `core`: `yarn typecheck` | passed |
 | `core`: `yarn test` | 22 passed |
+| `snakemake`: v9 CI | lint + flat/composite runs passed |
 | `nodemapper`: `yarn lint` | 0 errors, 41 warnings |
 | `nodemapper`: `yarn test` | 6 passed (4 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |

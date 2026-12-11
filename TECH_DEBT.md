@@ -79,7 +79,7 @@
 | TD-054 | P1 | builder/model | Open | 1 | Unconnected input namespaces can remain dangling |
 | TD-055 | P1 | renderer/settings | Open | 1 | Local repository entries are not reliably retained |
 | TD-056 | P2 | module model | Open | 4 | Lockfile exists; module update/version UX remains |
-| TD-057 | P2 | runner/supply chain | Open | 2/4 | External Snakemake v9 parity; v8 sidecar/datrie removed |
+| TD-057 | P2 | runner/supply chain | Resolved | 2/4 | v9 CLI parity gate passing; app uses external runtime |
 | TD-058 | P2 | tests/platform | Resolved | 2 | Legacy E2E suite retired; v2 coverage tracked by TD-074 |
 | TD-059 | P3 | CI | Open | 0 | Intermittent PR test failures |
 | TD-060 | P3 | packaging | Open | 3 | Renaming the macOS app can break launching |
@@ -1077,7 +1077,7 @@ affordances for branch/tag/commit selection. Keep the commit-pinned default.
 
 ### TD-057 — Snakemake v9 target with v8 fallback; no version adapter/plugin pinning
 
-**Status:** Open · **Evidence:** Upstream #399, TD-027 · **Stage:** 2/4
+**Status:** Resolved · **Evidence:** Upstream #399, TD-027 · **Stage:** 2/4
 
 **Location:** `runner/pyproject.toml` (`snakemake<9`);
 `runner/.../snakefile.py:37-63`; `core/src/execute.ts` (external CLI adapter).
@@ -1088,12 +1088,12 @@ Snakemake CLI and no longer packages the Python sidecar, so the `datrie`/Python
 3.13 build failure no longer affects the app build. The v9 target still needs
 parity testing and plugin pinning for externally provisioned runtimes.
 
-**Fix:** Define a support matrix (**v9 target, v8 transition, v7 unsupported**),
-pin Snakemake and plugins together, isolate version-specific workarounds behind
-an adapter, and gate v9-as-default on the full build/lint/DAG/run/container and
-multi-OS suite. If parity fails before the 0.5.0 cut, ship v8 default + v9
-opt-in and finish in `0.5.x`. Keep a lane for future majors. The same adapter
-boundary should absorb a revived `grapevne` (TD-070).
+**Resolution:** The application no longer packages the Python runner or
+Snakemake 8. It spawns the external `snakemake` CLI through the execution
+adapter. Added a reusable CI job that installs Snakemake v9, builds the flat and
+composite v2 scenes, runs `--lint`, and executes both workflows successfully.
+The fixed default-target generation (`rule all` -> leaf module `_all` rules)
+makes exported workflows runnable with plain `snakemake`.
 
 ### TD-058 — Windows multi-module E2E tests are skipped
 

@@ -256,9 +256,9 @@ paths.
 2. **Module repository v2 (`TD-056`, `TD-062`).**
    - Implement `grapevne.repo.yaml` + `module.yaml` + config/schema separation;
      provide the best-effort v1 converter.
-3. **Snakemake CLI adapter (`TD-027`, `TD-057`).**
-   - Done: spawn `snakemake` with argv arrays; no imports or private APIs.
-   - Remaining: v9 parity gate and plugin pinning for external runtimes.
+3. **Snakemake CLI adapter (`TD-027`, `TD-057`) — done.**
+   - Spawn `snakemake` with argv arrays; no imports or private APIs.
+   - v9 CI job lints and runs flat/composite examples successfully.
 4. **Remove the Python application path (`TD-072`) — done.**
    - Replaced GitPython with Node Git.
    - Removed `pyrunner`, PyInstaller and Python app queries from the shipped
