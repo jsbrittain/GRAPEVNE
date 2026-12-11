@@ -3,12 +3,6 @@ import { createAction } from '@reduxjs/toolkit';
 export const settingsSetDisplayModuleSettings = createAction<boolean>(
   'settings/set-display-module-settings',
 );
-export const settingsSetAutoValidateConnections = createAction<boolean>(
-  'settings/set-auto-validate-connections',
-);
-export const settingsToggleAutoValidateConnections = createAction(
-  'settings/toggle-auto-validate-connections',
-);
 export const settingsSetHideParamsInModuleInfo = createAction<boolean>(
   'settings/set-hide-params-in-module-info',
 );

@@ -5,7 +5,13 @@ import path from 'path';
 import web from './web';
 
 import { dialog, IpcMainInvokeEvent, shell } from 'electron';
-import { BuildV2SceneTo, BuildV2SceneZip, IsV2Scene, RunV2Snakemake } from './coreBridge';
+import {
+  BuildV2SceneTo,
+  BuildV2SceneZip,
+  GetV2ModuleScene,
+  IsV2Scene,
+  RunV2Snakemake,
+} from './coreBridge';
 import { Core } from './coreGit';
 import { Build, CondaSearch, INewModuleState } from './newmodule';
 import { cancelRuntimeWork, ensureRuntime, runtimeStatus } from './runtime';
@@ -123,6 +129,19 @@ export async function builder_GetRemoteModuleConfig(event: Event, query: Query) 
 
 export async function builder_GetModuleConfigFilesList(event: Event, snakefile: Query | string) {
   return await web.GetModuleConfigFilesList(snakefile);
+}
+
+export async function builder_GetModuleScene(event: Event, query: Query) {
+  try {
+    const data = query['data'] as Query;
+    const body = await GetV2ModuleScene(
+      data['source'] as Query,
+      typeof data['repoRoot'] === 'string' ? data['repoRoot'] : undefined,
+    );
+    return { query: query['query'], body, returncode: 0 };
+  } catch (err) {
+    return ErrorReturn(query['query'] as string, err as Query);
+  }
 }
 
 const UnsupportedBuild = (query: Query): Record<string, unknown> => ({

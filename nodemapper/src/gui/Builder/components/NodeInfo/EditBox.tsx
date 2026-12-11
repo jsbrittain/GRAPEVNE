@@ -106,14 +106,16 @@ interface IEditBoxSelect {
   value: string;
   options: { label: string; value: string }[];
   onSave;
+  disabled?: boolean;
 }
 
-export const EditBoxSelect = ({ value, options, onSave }: IEditBoxSelect) => {
+export const EditBoxSelect = ({ value, options, onSave, disabled }: IEditBoxSelect) => {
   const [name, setName] = React.useState(value);
 
   return (
     <Select
       value={name}
+      disabled={disabled}
       size="small"
       variant="standard"
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
@@ -139,14 +141,16 @@ export const EditBoxSelect = ({ value, options, onSave }: IEditBoxSelect) => {
 interface IEditBoxBoolean {
   value: string;
   onSave;
+  disabled?: boolean;
 }
 
-export const EditBoxBoolean = ({ value, onSave }: IEditBoxBoolean) => {
+export const EditBoxBoolean = ({ value, onSave, disabled }: IEditBoxBoolean) => {
   const [name, setName] = React.useState(value);
 
   return (
     <Select
       value={name}
+      disabled={disabled}
       size="small"
       variant="standard"
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
@@ -177,9 +181,18 @@ interface IEditBoxList {
   json;
   onSave: (v) => void;
   nodecount: string;
+  readOnly?: boolean;
 }
 
-export const EditBoxList = ({ label, keyitem, keylist, json, onSave, nodecount }: IEditBoxList) => {
+export const EditBoxList = ({
+  label,
+  keyitem,
+  keylist,
+  json,
+  onSave,
+  nodecount,
+  readOnly = false,
+}: IEditBoxList) => {
   // Isolate current branch in the json tree (indexed by keylist)
   let jsonObj = json;
   for (let i = 0; i < keylist.length; i++) {
@@ -194,6 +207,7 @@ export const EditBoxList = ({ label, keyitem, keylist, json, onSave, nodecount }
       <Box key={key} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
         <IconButton
           size="small"
+          disabled={readOnly}
           onClick={() => {
             jsonObj = jsonObj.filter((_, i) => i !== parseInt(key));
             onSave(jsonObj);
@@ -205,6 +219,7 @@ export const EditBoxList = ({ label, keyitem, keylist, json, onSave, nodecount }
           key={key}
           id={key}
           value={jsonObj[key]}
+          allowEdit={!readOnly}
           onSave={(v) => {
             jsonObj[key] = v;
             onSave(jsonObj);
@@ -220,6 +235,7 @@ export const EditBoxList = ({ label, keyitem, keylist, json, onSave, nodecount }
 
       <IconButton
         size="small"
+        disabled={readOnly}
         onClick={() => {
           jsonObj.push('');
           onSave(jsonObj);

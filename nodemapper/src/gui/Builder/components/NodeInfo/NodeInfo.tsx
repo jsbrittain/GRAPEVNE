@@ -42,6 +42,10 @@ const NodeInfo = () => {
   const [nodeparams, setNodeparams] = useState('');
   const [docstring, setDocstring] = useState('');
   const nodeinfo = useAppSelector((state) => state.builder.nodeinfo);
+  const readOnly = useAppSelector((state) => {
+    const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
+    return tab?.readonly ?? false;
+  });
 
   useEffect(() => {
     if (nodeinfo === '') {
@@ -89,7 +93,7 @@ const NodeInfo = () => {
             overflowY: 'auto',
           }}
         >
-          <ConfigSelect />
+          {!readOnly && <ConfigSelect />}
           <HighlightedJSON nodeid={JSON.parse(nodeinfo).id} json={nodeparams} />
         </Panel>
       </PanelGroup>

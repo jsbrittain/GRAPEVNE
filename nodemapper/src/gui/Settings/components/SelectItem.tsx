@@ -40,7 +40,7 @@ const SelectItem = ({ id, type, label, value, list, onChange, labelWidth }: IInp
       >
         <Typography variant="body1">{label}</Typography>
       </Box>
-      <Select defaultValue={value} onChange={onChange} style={{ width: '100%' }} size="small">
+      <Select value={value} onChange={onChange} style={{ width: '100%' }} size="small">
         {list.map((item) => (
           <MenuItem value={item.value}>{item.label}</MenuItem>
         ))}

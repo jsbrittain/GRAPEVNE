@@ -53,6 +53,8 @@ export type ModuleType = {
   repo?: ModuleRepository;
   ports?: ModulePort[];
   outputs?: ModuleOutput[];
+  composite?: boolean;
+  scene?: string;
   config: {
     snakefile?: string | Record<string, unknown>;
     docstring?: string | null;

@@ -73,6 +73,51 @@ const RepositoryForScene = async (scene: SceneDocument, repoRoot: string) => {
   return core.loadRepository(repoRoot);
 };
 
+export const GetV2ModuleScene = async (
+  source: Record<string, unknown>,
+  repoRoot?: string,
+): Promise<Record<string, unknown>> => {
+  const core = await Core();
+  const sourceType = String(source['type'] ?? '');
+  const ref = source['ref'] as { kind: 'branch' | 'tag' | 'commit'; value: string } | undefined;
+  if (!ref || !ref.kind || !ref.value) throw new Error('Module source has no valid ref');
+
+  let repository: Record<string, any>;
+  if (sourceType === 'github') {
+    repository = await core.fetchRemoteRepository(String(source['repo']), ref);
+  } else if (sourceType === 'local' && repoRoot) {
+    repository = core.loadRepository(repoRoot);
+  } else {
+    throw new Error('Unable to resolve a repository for this module');
+  }
+
+  const sourcePath = String(source['path'] ?? '').replace(/\\/g, '/');
+  const module = (repository.modules as Array<Record<string, any>>).find((candidate) => {
+    const modulePath = path
+      .relative(repository.root as string, core.moduleDirectory(candidate))
+      .split(path.sep)
+      .join('/');
+    return modulePath === sourcePath;
+  });
+  if (!module) throw new Error(`Module not found in repository: ${sourcePath}`);
+  if (!module.scene) throw new Error(`${module.name} is not a composite module`);
+
+  const moduleDir = core.moduleDirectory(module);
+  const scenePath = path.join(moduleDir, module.scene as string);
+  const scene = JSON.parse(fs.readFileSync(scenePath, 'utf8')) as Record<string, unknown>;
+  return {
+    scene,
+    module: {
+      name: module.name,
+      title: module.title,
+      path: module.path,
+      scene: module.scene,
+      ports: module.ports,
+      outputs: module.outputs,
+    },
+  };
+};
+
 export const BuildV2SceneTo = async (
   scene: SceneDocument,
   repoRoot: string,

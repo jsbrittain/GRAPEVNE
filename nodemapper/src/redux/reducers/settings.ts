@@ -43,7 +43,6 @@ export interface ISettingsState {
   conda_backend: string;
   environment_variables: string;
   display_module_settings: boolean;
-  auto_validate_connections: boolean;
   hide_params_in_module_info: boolean;
   dark_mode: boolean;
   workflow_alerts: IWorkflowAlerts;
@@ -73,7 +72,6 @@ const settingsStateInit: ISettingsState = {
   conda_backend: 'builtin', // builtin | system
   environment_variables: '',
   display_module_settings: false,
-  auto_validate_connections: false,
   hide_params_in_module_info: true,
   dark_mode: false,
   workflow_alerts: {
@@ -126,14 +124,6 @@ const settingsReducer = createReducer(settingsStateInit, (settings) => {
     })
     .addCase(actions.settingsSetHideParamsInModuleInfo, (state, action) => {
       state.hide_params_in_module_info = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetAutoValidateConnections, (state, action) => {
-      state.auto_validate_connections = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsToggleAutoValidateConnections, (state, action) => {
-      state.auto_validate_connections = !state.auto_validate_connections;
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.settingsSelectSnakemakeBackend, (state, action) => {

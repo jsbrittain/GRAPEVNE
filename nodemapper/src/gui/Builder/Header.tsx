@@ -187,6 +187,10 @@ const Header = () => {
 
   const dispatch = useAppDispatch();
   const build_in_progress = useAppSelector((state) => state.builder.build_in_progress);
+  const readOnly = useAppSelector((state) => {
+    const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
+    return tab?.readonly ?? false;
+  });
 
   // Has a test build been run yet?
   const hasTestRun = useAppSelector((state) => state.builder.workdir !== '');
@@ -220,7 +224,7 @@ const Header = () => {
       {/* Header menu bar */}
       <Stack direction="row" spacing={1} justifyContent="center">
         {/* Scene menu */}
-        <DropdownMenu id="btnGraphDropdown" label="SCENE">
+        <DropdownMenu id="btnGraphDropdown" label="SCENE" disabled={readOnly}>
           <MenuGraphDropdown />
         </DropdownMenu>
 
@@ -229,7 +233,7 @@ const Header = () => {
           <DropdownMenu
             id="btnBuildAndRunDropdown"
             label="BUILD & RUN"
-            disabled={build_in_progress}
+            disabled={build_in_progress || readOnly}
           >
             <MenuBuildAndRunDropdown promptDialog={promptDialog} ref={inputRef} />
           </DropdownMenu>
@@ -242,7 +246,7 @@ const Header = () => {
           className="btn"
           onClick={btnOpenResultsFolder}
           variant="contained"
-          disabled={hasTestRun ? false : true}
+          disabled={!hasTestRun || readOnly}
         >
           OPEN RESULTS
         </Button>

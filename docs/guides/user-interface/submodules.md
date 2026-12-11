@@ -44,13 +44,9 @@ Once you have found it, drag the module onto the canvas. Select the module on th
 
 ![Repo list FilterAndAgg](images/repo_list_filterandagg.png)
 
-While viewing the module information you may have noticed the presense of a new button in the top-right corner. The `Expand` button is available as this is a module containing submodules. We can therefore expand the module to recover it's original structure. Let's do that now.
+While viewing the module information you may have noticed the `Open module` button in the top-right corner. The same action is available by double-clicking the module on the canvas. This opens the module's internal scene in a new, read-only tab so you can inspect how it is composed without replacing the parent workflow. Use the tab strip to return to the root workflow.
 
-![Submodule listing](images/module_contents.png)
-
-As you can see the module has expanded to reveal the `Filter` and `AggregateByMonth`, connected in the correct order. By comparing these modules to the original workflow you can see that the workflow has been faithfully reconstructed, although some of the module names may have changed to prevent conflicts.
-
-![Module expanded](images/expanded_module.png)
+The parent canvas is not modified by opening a composite module. Building still runs from the root workflow and flattens composite modules in the core. Editing nested modules in place, or forking a remote module into a local repository, is not yet part of this preview.
 
 Let's try running some workflows with the new module. First, clear the scene by selecting `Build & Run` and then `Delete Test Build` from the drop-down menu. Now drag the `FilterAndAgg` module onto the canvas, along with the `Download` module and the `Plot` module. Connect them together so that `Download` - `FilterAndAgg` - `Plot`. Remember to change the parameters of `Download` so that we download the correct data:
 ```{yaml}

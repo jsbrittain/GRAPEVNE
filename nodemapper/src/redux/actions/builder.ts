@@ -2,6 +2,7 @@ import { createAction } from '@reduxjs/toolkit';
 import { Node } from 'gui/Builder/components/Flow';
 import { Edge } from 'reactflow';
 import { IModulesList } from 'redux/reducers/builder';
+import { ISceneTab } from 'redux/types';
 
 export const builderSetNodes = createAction<Node[]>('builder/set-nodes');
 export const builderAddNode = createAction<Node>('builder/add-node');
@@ -48,3 +49,7 @@ export const builderSaveScene = createAction('builder/save-scene');
 export const builderSetModulesLoading = createAction<boolean>('builder/set-modules-loading');
 export const builderSetTerminalMounted = createAction<boolean>('builder/set-terminal-mounted');
 export const builderSetSelectedNodes = createAction<Node[]>('builder/set-selected-nodes');
+export const builderOpenComposite = createAction<string>('builder/open-composite');
+export const builderAddSceneTab = createAction<ISceneTab>('builder/add-scene-tab');
+export const builderActivateSceneTab = createAction<string>('builder/activate-scene-tab');
+export const builderCloseSceneTab = createAction<string>('builder/close-scene-tab');

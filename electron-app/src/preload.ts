@@ -51,6 +51,7 @@ contextBridge.exposeInMainWorld('builderAPI', {
   GetRemoteModules: (query: Query) => ipcRenderer.invoke('builder/get-remote-modules', query),
   GetRemoteModuleConfig: (query: Query) =>
     ipcRenderer.invoke('builder/get-remote-module-config', query),
+  GetModuleScene: (query: Query) => ipcRenderer.invoke('builder/get-module-scene', query),
   GetModuleConfigFilesList: (query: Query | string) =>
     ipcRenderer.invoke('builder/get-module-config-files-list', query),
   OpenResultsFolder: (workdir: string) =>

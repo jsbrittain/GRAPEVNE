@@ -7,7 +7,13 @@ import test from "node:test";
 
 import { parse as parseYaml } from "yaml";
 
-import { buildScene, loadRepository, loadScene, SchemaValidationError } from "../src/index.js";
+import {
+  buildScene,
+  loadRepository,
+  loadScene,
+  resolveParameterLinks,
+  SchemaValidationError,
+} from "../src/index.js";
 
 const FIXTURES = fileURLToPath(new URL("../../examples/v2-repo/", import.meta.url));
 const REPO = FIXTURES;
@@ -74,6 +80,30 @@ test("expands a composite module", () => {
     assert.equal(gvne.namespace, "copy_run");
     assert.deepEqual(gvne.inputs, { in: "touch" });
     assert.deepEqual(gvne.outputs, { out: "copy_run" });
+  } finally {
+    rmSync(output, { recursive: true, force: true });
+  }
+});
+
+test("resolves parameter links and strips link metadata", () => {
+  const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
+  try {
+    const scene = loadScene(SCENE);
+    scene.nodes[1].config = {
+      input: "ignored",
+      ":input": { link: ["Touch", "output"] },
+    };
+    const resolved = resolveParameterLinks(scene, loadRepository(REPO));
+    const values = resolved.nodes[1].config as Record<string, unknown>;
+    assert.equal(values.input, "results/out/touched.txt");
+    assert.equal(values[":input"], undefined);
+
+    const result = buildScene(scene, loadRepository(REPO), output);
+    const config = parseYaml(readFileSync(result.config, "utf8")) as Record<string, unknown>;
+    const copyRun = config.copy_run as Record<string, unknown>;
+    const inner = copyRun.config as Record<string, unknown>;
+    assert.equal(inner.input, "results/out/touched.txt");
+    assert.equal(inner[":input"], undefined);
   } finally {
     rmSync(output, { recursive: true, force: true });
   }

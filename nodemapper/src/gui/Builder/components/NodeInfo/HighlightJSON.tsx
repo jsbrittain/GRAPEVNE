@@ -46,6 +46,7 @@ export const lookupKey = (json, keylist: string[], key: string) => {
 };
 
 const lookupKeyGlobal = (
+  nodes,
   json,
   node_name: string,
   keylist: string[],
@@ -67,7 +68,6 @@ const lookupKeyGlobal = (
   }
 
   // First, determine which module to look up the key in
-  const nodes = useAppSelector((state) => state.builder.nodes);
   const node = getNodeByName(node_name, nodes);
   if (node === undefined) {
     return undefined;
@@ -86,7 +86,7 @@ const lookupKeyGlobal = (
     let link_from = metadata['link'];
     const link_node = link_from[0];
     link_from = link_from.slice(1, link_from.length);
-    return lookupKeyGlobal(json, link_node, link_from, '', lookup_count + 1);
+    return lookupKeyGlobal(nodes, json, link_node, link_from, '', lookup_count + 1);
   } else {
     // Otherwise, return the simple value
     return value;
@@ -131,10 +131,17 @@ interface IHighlightJSONProps {
   json: string;
   setMenu: (state) => void;
   nodeid: string;
+  readOnly?: boolean;
 }
 
 // Recursive function to render the JSON tree
-export const HighlightJSON = ({ keylist, json, setMenu, nodeid }: IHighlightJSONProps) => {
+export const HighlightJSON = ({
+  keylist,
+  json,
+  setMenu,
+  nodeid,
+  readOnly = false,
+}: IHighlightJSONProps) => {
   const nodes = useAppSelector((state) => state.builder.nodes);
   const display_module_settings = useAppSelector((state) => state.settings.display_module_settings);
   const hide_params_in_module_info = useAppSelector(
@@ -207,7 +214,7 @@ export const HighlightJSON = ({ keylist, json, setMenu, nodeid }: IHighlightJSON
         let link_from = metadata['link'];
         const link_node = link_from[0];
         link_from = link_from.slice(1, link_from.length);
-        parameterValue = lookupKeyGlobal(json, link_node, link_from, '');
+        parameterValue = lookupKeyGlobal(nodes, json, link_node, link_from, '');
         if (parameterValue === undefined) parameterValue = '(linked value is undefined)';
         if (parameterValue === '') parameterValue = '(linked value is empty)';
         isParameterConnected = true;
@@ -215,7 +222,7 @@ export const HighlightJSON = ({ keylist, json, setMenu, nodeid }: IHighlightJSON
     }
 
     // Determine whether parameter is connectable - simple values only for now
-    const canConnectParameter = isSimpleValue;
+    const canConnectParameter = !readOnly && isSimpleValue;
 
     // If the key is a module root, substitute the module 'name' field as the label
     let label = key;
@@ -242,6 +249,7 @@ export const HighlightJSON = ({ keylist, json, setMenu, nodeid }: IHighlightJSON
             json={json}
             setMenu={setMenu}
             nodeid={nodeid}
+            readOnly={readOnly}
           />
         );
       }
@@ -262,12 +270,14 @@ export const HighlightJSON = ({ keylist, json, setMenu, nodeid }: IHighlightJSON
           json={json}
           setMenu={setMenu}
           nodeid={nodeid}
+          readOnly={readOnly}
         />
       );
     }
 
     // Callback to update field in central state (triggers re-render)
     const setValue = (value) => {
+      if (readOnly) return;
       dispatch(builderUpdateNodeInfoKey({ keys: [...keylist, key], value: value }));
     };
 
@@ -310,12 +320,18 @@ export const HighlightJSON = ({ keylist, json, setMenu, nodeid }: IHighlightJSON
               {valueType === 'boolean' ? (
                 <EditBoxBoolean
                   value={value ? 'true' : 'false'}
+                  disabled={readOnly}
                   onSave={(value) => {
                     setValue(value === 'true');
                   }}
                 />
               ) : valueType === 'select' ? (
-                <EditBoxSelect value={value} options={valueOptions} onSave={setValue} />
+                <EditBoxSelect
+                  value={value}
+                  options={valueOptions}
+                  onSave={setValue}
+                  disabled={readOnly}
+                />
               ) : valueType === 'file' ? (
                 <EditBoxFile
                   id={['nodeinfo', nodeid, ...keylist, key].join('-')}
@@ -324,7 +340,7 @@ export const HighlightJSON = ({ keylist, json, setMenu, nodeid }: IHighlightJSON
                   onSave={setValue}
                   canConnectParameter={canConnectParameter}
                   connectParameter={connectParameter}
-                  allowEdit={!isParameterConnected && !isProtectedValue}
+                  allowEdit={!readOnly && !isParameterConnected && !isProtectedValue}
                 />
               ) : valueType === 'folder' ? (
                 <EditBoxFolder
@@ -334,7 +350,7 @@ export const HighlightJSON = ({ keylist, json, setMenu, nodeid }: IHighlightJSON
                   onSave={setValue}
                   canConnectParameter={canConnectParameter}
                   connectParameter={connectParameter}
-                  allowEdit={!isParameterConnected && !isProtectedValue}
+                  allowEdit={!readOnly && !isParameterConnected && !isProtectedValue}
                 />
               ) : (
                 <EditBoxText
@@ -344,7 +360,7 @@ export const HighlightJSON = ({ keylist, json, setMenu, nodeid }: IHighlightJSON
                   onSave={setValue}
                   canConnectParameter={canConnectParameter}
                   connectParameter={connectParameter}
-                  allowEdit={!isParameterConnected && !isProtectedValue}
+                  allowEdit={!readOnly && !isParameterConnected && !isProtectedValue}
                 />
               )}
             </Grid>
@@ -357,6 +373,7 @@ export const HighlightJSON = ({ keylist, json, setMenu, nodeid }: IHighlightJSON
             json={json}
             onSave={setValue}
             nodecount={(nodecount++).toString()}
+            readOnly={readOnly}
           />
         ) : (
           <TreeItem

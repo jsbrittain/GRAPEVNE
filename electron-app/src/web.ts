@@ -245,7 +245,8 @@ const GetLocalModulesV2 = (
       const defaultsPath = path.join(moduleDir, defaultsFile);
       if (fs.existsSync(defaultsPath)) {
         try {
-          values = (yaml.load(fs.readFileSync(defaultsPath, 'utf8')) as Record<string, unknown>) ?? {};
+          values =
+            (yaml.load(fs.readFileSync(defaultsPath, 'utf8')) as Record<string, unknown>) ?? {};
         } catch {
           values = {};
         }
@@ -277,6 +278,8 @@ const GetLocalModulesV2 = (
       },
       ports,
       outputs,
+      composite: Boolean(module.scene),
+      scene: module.scene,
       config: {
         snakefile: path.join(moduleDir, entrypoint),
         config: values,
@@ -380,9 +383,7 @@ const GetRemoteModulesGithubV2 = async (
     const params = (module.params ?? {}) as Record<string, unknown>;
     let values: Record<string, unknown> = {};
     if (typeof params.defaults === 'string') {
-      const defaults_text = await GetRawGithubFile(
-        `${base}/${module_path}/${params.defaults}`,
-      );
+      const defaults_text = await GetRawGithubFile(`${base}/${module_path}/${params.defaults}`);
       if (defaults_text) {
         try {
           values = (yaml.load(defaults_text) as Record<string, unknown>) ?? {};
@@ -418,6 +419,8 @@ const GetRemoteModulesGithubV2 = async (
       },
       ports,
       outputs,
+      composite: Boolean(module.scene),
+      scene: module.scene,
       config: {
         snakefile: {
           function: 'github',

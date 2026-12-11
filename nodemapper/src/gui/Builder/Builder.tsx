@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import Paper from '@mui/material/Paper';
 import React from 'react';
+import BuilderTabs from './components/BuilderTabs';
 import Header from './Header';
 import MainBody from './MainBody';
 import StatusBar from './StatusBar';
@@ -17,6 +18,7 @@ const Builder = () => {
       }}
     >
       <Paper sx={{ flex: '0 1 auto', p: 1 }} square={true}>
+        <BuilderTabs />
         <Header />
       </Paper>
       <Divider />

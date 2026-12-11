@@ -2,7 +2,6 @@ import React from 'react';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 
 import {
-  settingsSetAutoValidateConnections,
   settingsSetDisplayModuleSettings,
   settingsSetEdgeType,
   settingsSetHideParamsInModuleInfo,
@@ -38,12 +37,6 @@ const InterfaceOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
   );
   const SetHideParamsInModuleInfo = (value: boolean) =>
     dispatch(settingsSetHideParamsInModuleInfo(value));
-
-  const auto_validate_connections = useAppSelector(
-    (state) => state.settings.auto_validate_connections,
-  );
-  const SetAutoValidateConnections = (value: boolean) =>
-    dispatch(settingsSetAutoValidateConnections(value));
 
   const layout_direction = useAppSelector((state) => state.settings.layout_direction);
   const setLayoutDirection = (value: string) => {
@@ -144,16 +137,6 @@ const InterfaceOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
             />
           }
           label="Hide 'params' in module configuration"
-        />
-        <FormControlLabel
-          control={
-            <Checkbox
-              id="auto_validate_connections"
-              checked={auto_validate_connections}
-              onChange={(e) => SetAutoValidateConnections(e.target.checked)}
-            />
-          }
-          label="Auto-validate connections"
         />
       </FormGroup>
     </>

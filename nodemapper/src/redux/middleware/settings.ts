@@ -59,13 +59,15 @@ const WriteStoreConfig = async (state) => {
     conda_backend: state.conda_backend,
     environment_variables: state.environment_variables,
     display_module_settings: state.display_module_settings,
-    auto_validate_connections: state.auto_validate_connections,
-    package_modules_in_workflow: state.package_modules_in_workflow,
     dark_mode: state.dark_mode,
     layout_direction: state.layout_direction,
     edge_type: state.edge_type,
     node_spacing_x: state.node_spacing_x,
     node_spacing_y: state.node_spacing_y,
+    snap_to_grid: state.snap_to_grid,
+    hide_params_in_module_info: state.hide_params_in_module_info,
+    workflow_alerts: state.workflow_alerts,
+    vneyard_url: state.vneyard_url,
   });
 };
 

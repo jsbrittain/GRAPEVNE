@@ -1,6 +1,9 @@
 import BuilderEngine from 'gui/Builder/components/BuilderEngine';
+import { SceneToGraph } from 'NodeMap/scene/SceneGraph';
 
 import {
+  builderActivateSceneTab,
+  builderAddSceneTab,
   builderBuildInProgress,
   builderGetRemoteModules,
   builderLogEvent,
@@ -268,6 +271,14 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatch: dispatch,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
+          });
+          break;
+
+        case 'builder/open-composite':
+          OpenComposite({
+            nodeId: action.payload,
+            dispatch,
+            state,
           });
           break;
 
@@ -655,6 +666,7 @@ const NodeSelected = ({ node, dispatchString }: INodeSelected) => {
     id: node.id,
     name: node.data.config.name,
     type: node.data.config.type,
+    composite: node.data.config.composite ?? false,
     nodeparams: JSON.stringify(
       {
         ...(node.data.config.config.config ?? {}),
@@ -730,14 +742,35 @@ interface IUpdateNodeInfoName {
   nodes: Node[];
 }
 
+const renameLinkTargets = (nodes: Node[], oldName: string, newName: string): Node[] => {
+  const rename = (config: Record<string, unknown>) => {
+    for (const key of Object.keys(config)) {
+      const value = config[key];
+      if (key.startsWith(':') && value && typeof value === 'object') {
+        const link = (value as Record<string, unknown>)['link'];
+        if (Array.isArray(link) && link[0] === oldName) link[0] = newName;
+      } else if (value && typeof value === 'object') {
+        rename(value as Record<string, unknown>);
+      }
+    }
+  };
+  return nodes.map((item) => {
+    const newnode = JSON.parse(JSON.stringify(item)) as Node;
+    const values = newnode.data.config.config.config as Record<string, unknown>;
+    if (values) rename(values);
+    return newnode;
+  });
+};
+
 const UpdateNodeInfoName = ({ action, dispatch, nodeinfo, nodes }: IUpdateNodeInfoName): void => {
   // Update field for node
   console.log('Middleware: UpdateNodeInfoName');
   const builder = BuilderEngine.Instance;
   const node = getNodeById(nodeinfo.id, nodes) as Node;
   if (node !== null) {
+    const oldName = node.data.config.name;
     const name = builder.EnsureUniqueName(action.payload, nodes);
-    const newnodes = setNodeName(nodes, node.id, name);
+    const newnodes = renameLinkTargets(setNodeName(nodes, node.id, name), oldName, name);
     if (newnodes !== null) {
       dispatch(builderSetNodes(newnodes));
       const newnode = getNodeById(nodeinfo.id, newnodes);
@@ -855,6 +888,72 @@ const SetEdges = ({ edges, edge_type, dispatch }: ISetEdges) => {
   }
 };
 
+interface IOpenComposite {
+  nodeId: string;
+  dispatch: any;
+  state: IState;
+}
+
+const OpenComposite = async ({ nodeId, dispatch, state }: IOpenComposite) => {
+  const node = getNodeById(nodeId, state.builder.nodes);
+  if (!node) return;
+  const entry = node.data.config as Record<string, any>;
+  const source = entry.source as Record<string, unknown> | undefined;
+  if (!source) {
+    dispatch(builderUpdateStatusText('This node has no module source to open.'));
+    return;
+  }
+
+  const existing = state.builder.tabs.find(
+    (tab) => tab.parentNodeId === nodeId && tab.parentId === state.builder.activeTabId,
+  );
+  if (existing) {
+    dispatch(builderActivateSceneTab(existing.id));
+    return;
+  }
+
+  dispatch(builderUpdateStatusText(`Opening ${entry.name}...`));
+  try {
+    const response = await builderAPI.GetModuleScene({
+      query: 'builder/get-module-scene',
+      data: {
+        source,
+        repoRoot: (entry.repo as Record<string, unknown> | undefined)?.url,
+      },
+    });
+    if (response['returncode'] !== 0) {
+      const detail =
+        ((response['data'] as Record<string, unknown> | undefined)?.['stderr'] as string) ??
+        'Unable to open module.';
+      dispatch(builderUpdateStatusText(detail));
+      return;
+    }
+    const body = response['body'] as Record<string, unknown>;
+    const scene = body['scene'] as Record<string, unknown> | undefined;
+    if (!scene || scene['schema_version'] !== 2) {
+      dispatch(builderUpdateStatusText('Module did not expose a valid v2 scene.'));
+      return;
+    }
+    const graph = SceneToGraph(scene, state.builder.modules_list as unknown as Record<string, any>[]);
+    const tabId = `tab-${state.builder.activeTabId}-${nodeId}`;
+    dispatch(
+      builderAddSceneTab({
+        id: tabId,
+        title: String(entry.name),
+        parentId: state.builder.activeTabId,
+        parentNodeId: nodeId,
+        readonly: true,
+        nodes: graph.nodes,
+        edges: graph.edges,
+        source,
+      }),
+    );
+    dispatch(builderUpdateStatusText(`Opened ${entry.name} (read-only).`));
+  } catch (error) {
+    dispatch(builderUpdateStatusText(`Unable to open module: ${String(error)}`));
+  }
+};
+
 interface ILoadScene {
   dispatchString: TPayloadString;
   dispatchNodeList: TPayloadNodeList;
@@ -875,59 +974,9 @@ const LoadScene = ({ dispatchString, dispatchNodeList, dispatchEdgeList, modules
     reader.onload = (e) => {
       const scene = JSON.parse(e.target.result as string);
       if (scene.schema_version === 2) {
-        const groups = (scene.groups ?? []).map((group: Record<string, unknown>) => {
-          const ui = (group['x-ui'] ?? {}) as Record<string, unknown>;
-          return {
-            id: group.id,
-            type: 'group',
-            position: ui.position ?? { x: 0, y: 0 },
-            style: ui.style,
-            extent: ui.extent,
-            width: ui.width,
-            height: ui.height,
-            data: ui.data ?? {
-              color: 'rgba(207, 182, 255, 0.4)',
-              config: {
-                name: group.name,
-                type: null,
-                config: {
-                  snakefile: '',
-                  config: { ports: [], namespace: null },
-                },
-              },
-            },
-          };
-        });
-        const nodes = (scene.nodes ?? []).map((node: Record<string, unknown>) => {
-          const ui = (node['x-ui'] ?? {}) as Record<string, unknown>;
-          const entry =
-            ui.data ??
-            {
-              color: BuilderEngine.GetModuleTypeColor(String(node.type)),
-              config: {
-                name: node.name,
-                type: node.type,
-                source: node.source,
-                config: {
-                  snakefile: '',
-                  config: node.config ?? {},
-                },
-              },
-            };
-          return {
-            id: node.id,
-            type: 'standard',
-            position: node.position ?? { x: 0, y: 0 },
-            parentId: node.parentId,
-            extent: ui.extent ?? (node.parentId ? 'parent' : undefined),
-            style: ui.style,
-            width: ui.width,
-            height: ui.height,
-            data: entry,
-          };
-        });
-        dispatchNodeList(builderSetNodes([...groups, ...nodes]));
-        dispatchEdgeList(builderSetEdges(scene.edges ?? []));
+        const graph = SceneToGraph(scene, modules as unknown as Record<string, any>[]);
+        dispatchNodeList(builderSetNodes(graph.nodes));
+        dispatchEdgeList(builderSetEdges(graph.edges));
         dispatchString(builderUpdateStatusText('Scene loaded.'));
         return;
       }
