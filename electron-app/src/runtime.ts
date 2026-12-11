@@ -101,6 +101,7 @@ const condaShim = String.raw`#!/usr/bin/env python3
 import json
 import os
 import subprocess
+import sys
 
 micromamba = os.environ["GRAPEVNE_MICROMAMBA"]
 root = os.environ["MAMBA_ROOT_PREFIX"]
@@ -235,7 +236,13 @@ let ensurePromise: Promise<RuntimeInfo> | null = null;
 
 export const ensureRuntime = (onLog: (line: string) => void): Promise<RuntimeInfo> => {
   const current = runtimeStatus();
-  if (current.ready) return Promise.resolve(current);
+  if (current.ready) {
+    // Shims are cheap to regenerate and may have changed between app versions
+    // without requiring a full environment rebuild.
+    const source = bundledMicromamba();
+    if (existsSync(source)) writeRuntimeFiles(runtimePaths(), source);
+    return Promise.resolve(current);
+  }
   if (ensurePromise) return ensurePromise;
 
   ensurePromise = (async () => {

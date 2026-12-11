@@ -138,7 +138,7 @@ describe('v2 smoke', () => {
           content: scene,
           repoRoot: 'jsbrittain/grapevne-modules',
           targets: ['copy_run'],
-          args: '--cores 1',
+          args: '--cores 1 --use-conda',
           backend: 'builtin',
           conda_backend: 'builtin',
           environment_variables: '',

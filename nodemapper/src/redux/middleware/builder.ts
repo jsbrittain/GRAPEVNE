@@ -534,8 +534,16 @@ const BuildAndRun = async ({
   const callback = (content: Query) => {
     ReportResponse(content);
     if (content['returncode'] !== 0) {
-      // Report error
-      dispatchString(builderUpdateStatusText('Workflow run FAILED.'));
+      const detail =
+        ((content['data'] as Record<string, unknown> | undefined)?.['stderr'] as string) ??
+        ((content['body'] as Record<string, unknown> | undefined)?.['msg'] as string) ??
+        'See the Log tab for details.';
+      const firstLine =
+        String(detail)
+          .split('\n')
+          .find((line) => line.trim()) ?? String(detail);
+      dispatchString(builderUpdateStatusText(`Workflow run failed: ${firstLine}`));
+      dispatchString(builderLogEvent(String(detail)));
       dispatchBool(builderBuildInProgress(false));
       return;
     }
@@ -545,7 +553,7 @@ const BuildAndRun = async ({
       return;
     }
     dispatchString(builderUpdateWorkdir(content['body']['workdir'] as string));
-    dispatchString(builderUpdateStatusText('')); // Idle
+    dispatchString(builderUpdateStatusText('Workflow complete.'));
     dispatchBool(builderBuildInProgress(false));
   };
   callback(await builderAPI.BuildAndRun(query));
@@ -619,7 +627,7 @@ const BuildAndForceRunToModule = async ({
     dispatchString,
     snakemake_args,
     snakemake_backend,
-      environment_variables,
+    environment_variables,
     nodes,
     edges,
     workflow_alerts,
