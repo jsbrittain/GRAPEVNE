@@ -17,6 +17,7 @@ review**.
 | [0005](0005-release-and-snakemake-version-policy.md) | 0.5.0 pre-release; Snakemake v9 target, v8 fallback | Accepted |
 | [0006](0006-grapevne-optional.md) | `grapevne` is optional/dormant; own the contract locally | Accepted |
 | [0007](0007-node-first-core-python-execution-runtime.md) | Node-first core; Python limited to Snakemake execution | Accepted |
+| [0008](0008-bundled-micromamba-runtime.md) | Bundle micromamba; create a pinned per-user Snakemake runtime | Accepted |
 
 ## Format
 

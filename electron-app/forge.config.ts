@@ -37,6 +37,7 @@ module.exports = {
     ],
     extraResource: [
       './resources/grapevne_helper.py',
+      './resources/micromamba',
     ],
     icon: "images/icon",
     ...codesignConfig(),

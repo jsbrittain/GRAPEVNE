@@ -16,6 +16,8 @@ export * from './types';
 
 import { IpcMainInvokeEvent } from 'electron';
 
+import { bundledMicromamba, runtimeEnvironment, runtimePaths } from './runtime';
+
 export type Event = IpcMainInvokeEvent;
 export type Query = Record<string, unknown>;
 
@@ -117,16 +119,28 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
     module_yaml.resources = config.resources.map((resource) => `resources/${resource.filename}`);
   }
 
-  fs.writeFileSync(path.join(module_folder, 'module.yaml'), yaml.dump(module_yaml, { lineWidth: -1 }));
-  fs.writeFileSync(path.join(module_folder, 'config', 'config.yaml'), yaml.dump(params, { lineWidth: -1 }));
+  fs.writeFileSync(
+    path.join(module_folder, 'module.yaml'),
+    yaml.dump(module_yaml, { lineWidth: -1 }),
+  );
+  fs.writeFileSync(
+    path.join(module_folder, 'config', 'config.yaml'),
+    yaml.dump(params, { lineWidth: -1 }),
+  );
 
   if (config.env) {
-    fs.writeFileSync(path.join(module_folder, 'workflow', 'envs', 'env.yaml'), config.env as string);
+    fs.writeFileSync(
+      path.join(module_folder, 'workflow', 'envs', 'env.yaml'),
+      config.env as string,
+    );
   }
 
   const param_alias: Record<string, string> = {};
   for (const key of Object.keys(params)) {
-    let alias = key.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+    let alias = key
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '_')
+      .replace(/^_+|_+$/g, '');
     if (!alias) alias = 'param';
     if (/^[0-9]/.test(alias)) alias = `param_${alias}`;
     param_alias[key] = alias;
@@ -140,19 +154,35 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
   }
 
   const rule_name =
-    config.foldername.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'module';
+    config.foldername
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'module';
   const snakefile: string[] = [];
   if (config.docstring) snakefile.push(`"""${config.docstring}\n"""`);
-  snakefile.push('configfile: "config/config.yaml"', '', 'from gvne_helper import Gvne', '', 'gvne = Gvne(config)', '');
+  snakefile.push(
+    'configfile: "config/config.yaml"',
+    '',
+    'from gvne_helper import Gvne',
+    '',
+    'gvne = Gvne(config)',
+    '',
+  );
   snakefile.push('rule all:', '    input:');
   if (config.output_files.length === 0) {
     snakefile.push('        []');
   } else {
     for (const output of config.output_files as INewModuleStateConfigOutputFilesRow[]) {
-      snakefile.push(`        ${output.label ? `${output.label} = ` : ''}gvne.output("out", "${output.filename}"),`);
+      snakefile.push(
+        `        ${output.label ? `${output.label} = ` : ''}gvne.output("out", "${output.filename}"),`,
+      );
     }
   }
-  snakefile.push('', `rule ${/^[0-9]/.test(rule_name) ? `m_${rule_name}` : rule_name}:`, '    input:');
+  snakefile.push(
+    '',
+    `rule ${/^[0-9]/.test(rule_name) ? `m_${rule_name}` : rule_name}:`,
+    '    input:',
+  );
   const inputs: string[] = [];
   for (const input of config.input_files as INewModuleStateConfigInputFilesRow[]) {
     inputs.push(
@@ -160,10 +190,14 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
     );
   }
   for (const script of config.scripts) {
-    inputs.push(`        ${script.label ? `${script.label} = ` : ''}"workflow/scripts/${script.filename}",`);
+    inputs.push(
+      `        ${script.label ? `${script.label} = ` : ''}"workflow/scripts/${script.filename}",`,
+    );
   }
   for (const resource of config.resources) {
-    inputs.push(`        ${resource.label ? `${resource.label} = ` : ''}"resources/${resource.filename}",`);
+    inputs.push(
+      `        ${resource.label ? `${resource.label} = ` : ''}"resources/${resource.filename}",`,
+    );
   }
   if (inputs.length === 0) inputs.push('        []');
   snakefile.push(...inputs, '    output:');
@@ -171,7 +205,9 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
     snakefile.push('        []');
   } else {
     for (const output of config.output_files as INewModuleStateConfigOutputFilesRow[]) {
-      snakefile.push(`        ${output.label ? `${output.label} = ` : ''}gvne.output("out", "${output.filename}"),`);
+      snakefile.push(
+        `        ${output.label ? `${output.label} = ` : ''}gvne.output("out", "${output.filename}"),`,
+      );
     }
   }
   if (Object.keys(params).length > 0) {
@@ -182,7 +218,13 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
   }
   snakefile.push('    log:', `        "logs/${config.foldername}.log"`);
   if (config.env) snakefile.push('    conda:', '        "envs/env.yaml"');
-  snakefile.push(`    ${config.command_directive}:`, '        """', `        ${command.replace(/\n/g, '\n        ')}`, '        """', '');
+  snakefile.push(
+    `    ${config.command_directive}:`,
+    '        """',
+    `        ${command.replace(/\n/g, '\n        ')}`,
+    '        """',
+    '',
+  );
   fs.writeFileSync(path.join(module_folder, 'workflow', 'Snakefile'), snakefile.join('\n'));
 
   const modules = Array.isArray(manifest.modules) ? (manifest.modules as Query[]) : [];
@@ -201,143 +243,97 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
 };
 
 export const CondaSearch = async (event: Event, query: Query): Promise<Query> => {
-  const process_mamba_search_output = (json: Query) => {
-    type Item = {
-      id: number;
-      name: string;
-      version: string;
-      build: string;
-      channel: string;
-    };
-
-    if (json['error']) {
-      return [];
-    }
-
-    const entries: Item[] = [];
-    let index = 0;
-    for (const key in json) {
-      entries.push(
-        ...(json[key] as Item[]).map((item: Item) => {
-          return {
-            id: index++,
-            name: item['name'],
-            version: item['version'],
-            build: item['build'],
-            channel: new URL(item['channel']).pathname.split('/').filter((s) => s != '')[0],
-          };
-        }),
-      );
-    }
-
-    return entries;
+  type Item = {
+    id: number;
+    name: string;
+    version: string;
+    build: string;
+    channel: string;
   };
 
-  return new Promise((resolve, reject) => {
-    let channel_args: string[] = [];
-    if (query['channels']) {
-      const channels = query['channels'] as string[];
-      if (channels.length > 0) {
-        channel_args = channels
-          .map((c: string) => '--channel ' + c)
-          .join(' ')
-          .split(' ');
-        channel_args.unshift('--override-channels');
-      }
+  const channelName = (value: unknown): string => {
+    const channel = String(value ?? '');
+    if (!channel) return '';
+    try {
+      const parsed = new URL(channel);
+      return parsed.pathname.split('/').filter(Boolean)[0] ?? parsed.hostname;
+    } catch {
+      return channel.split('/')[0];
     }
-    const args = ['search', query['searchterm'] as string, '--json', ...channel_args];
-    let stdout = ''; // collate return data
-    let stderr = ''; // collate error data
+  };
 
-    // Launch child process; note that this does NOT use the system shell
-    const proc = child.spawn('mamba', args);
+  const parseSearchOutput = (json: Query): Item[] => {
+    const result = json['result'] as Query | undefined;
+    const resultPackages = result?.['pkgs'];
+    const packages: Query[] = Array.isArray(resultPackages)
+      ? (resultPackages as Query[])
+      : Object.values(json)
+          .filter(Array.isArray)
+          .flatMap((value) => value as Query[]);
 
-    // backend process closes; either successfully (stdout return)
-    // or with an error (stderr return)
+    return packages
+      .filter((item) => item['name'] && item['version'])
+      .map((item, index) => ({
+        id: index,
+        name: String(item['name']),
+        version: String(item['version']),
+        build: String(item['build'] ?? item['build_string'] ?? ''),
+        channel: channelName(item['channel']),
+      }));
+  };
+
+  return new Promise((resolve) => {
+    const requested = (query['channels'] as string[] | undefined) ?? [];
+    const channels = requested.length > 0 ? requested : ['conda-forge', 'bioconda'];
+    const channelArgs = [
+      '--override-channels',
+      ...channels.flatMap((channel) => ['--channel', channel]),
+    ];
+    const args = ['search', String(query['searchterm'] ?? ''), '--json', ...channelArgs];
+    let stdout = '';
+    let stderr = '';
+
+    const runtime = runtimePaths();
+    fs.mkdirSync(runtime.mambaRoot, { recursive: true });
+    const proc = child.spawn(bundledMicromamba(), args, {
+      env: runtimeEnvironment(runtime),
+      shell: false,
+    });
+
+    const failure = (code: number, msg: string): Query => ({
+      query: 'error',
+      returncode: 1,
+      data: { code, msg, stdout, stderr },
+    });
+
     proc.on('close', () => {
-      console.log(`close: ${stdout} ${stderr}`);
-      if (stdout === '')
-        // Empty return, most likely a failure in python
-        resolve({
-          query: 'error',
-          returncode: 1,
-          data: {
-            code: 1,
-            msg: 'Error calling mamba search',
-            stdout: stdout,
-            stderr: stderr,
-          },
-        });
-      // Normal return route
-      else {
-        let json;
-        try {
-          json = JSON.parse(stdout);
-        } catch (e) {
-          let msg;
-          if (e instanceof ReferenceError) {
-            // JSON.parse failed
-            msg = 'Error parsing mamba search output: ' + e;
-          } else {
-            msg = 'Unexpected error in mamba search: ' + e;
-          }
-          console.log(`error: ${e}`);
-          reject({
-            query: 'error',
-            returncode: 1,
-            data: {
-              code: 1,
-              msg: msg,
-              stdout: stdout,
-              stderr: stderr,
-            },
-          });
-        }
-        if (json['error']) {
-          console.log(`error: ${json['error']}`);
-          reject({
-            query: 'error',
-            returncode: 1,
-            data: {
-              code: 1,
-              msg: json['error'],
-              stdout: stdout,
-              stderr: stderr,
-            },
-          });
-        }
-        resolve({
-          returncode: 0,
-          data: process_mamba_search_output(json as Query),
-        });
+      if (stdout === '') {
+        resolve(failure(1, 'Error calling micromamba search'));
+        return;
       }
+      let json: Query;
+      try {
+        json = JSON.parse(stdout) as Query;
+      } catch (error) {
+        resolve(failure(1, `Error parsing micromamba search output: ${String(error)}`));
+        return;
+      }
+      if (json['error']) {
+        resolve(failure(1, String(json['error'])));
+        return;
+      }
+      resolve({ returncode: 0, data: parseSearchOutput(json) });
     });
 
-    // the backend will only fail under exceptional circumstances;
-    // most python related errors are relayed as stderr messages
-    proc.on('error', (code: number) => {
-      console.log(`error: ${code}`);
-      reject({
-        query: 'error',
-        returncode: 1,
-        data: {
-          code: code,
-          stdout: stdout,
-          stderr: stderr,
-        },
-      });
+    proc.on('error', (error) => {
+      resolve(failure(1, `Error calling micromamba search: ${String(error)}`));
     });
 
-    // collate stdout data
-    proc.stdout.on('data', function (data: string) {
-      console.log(`stdout: ${data}`);
-      stdout += data;
+    proc.stdout.on('data', (data: Buffer) => {
+      stdout += String(data);
     });
-
-    // collate stderr data
-    proc.stderr.on('data', function (data: string) {
-      console.log(`stderr: ${data}`);
-      stderr += data;
+    proc.stderr.on('data', (data: Buffer) => {
+      stderr += String(data);
     });
   });
 };

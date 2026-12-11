@@ -1,6 +1,6 @@
 import { app, BrowserWindow, ipcMain, IpcMainInvokeEvent } from 'electron';
-import * as os from 'node:os';
 import * as pty from 'node-pty';
+import * as os from 'node:os';
 import path from 'path';
 import * as handles from './handles';
 
@@ -128,6 +128,7 @@ app.whenReady().then(() => {
   ipcMain.on('terminal/send-data', (event, data: string) => {
     terminal_sendData(data);
   });
+
   ipcMain.handle('terminal/start', () => {
     try {
       ensurePty();
@@ -153,6 +154,17 @@ app.whenReady().then(() => {
   const status_callback = (data: string) => sendLogData(data + '\r\n');
   const stdout_callback = (data: string) => sendLogData(data + '\r\n');
   const stderr_callback = (data: string) => sendLogData(data + '\r\n');
+
+  // Runtime
+  ipcMain.handle('runtime/status', () => handles.runtime_Status());
+  ipcMain.handle('runtime/ensure', () =>
+    handles.runtime_Ensure((line) => {
+      status_callback(line);
+      const current = liveWindow();
+      if (current) current.webContents.send('runtime/progress', line);
+    }),
+  );
+  ipcMain.handle('runtime/cancel', () => handles.runtime_Cancel());
 
   // Display
   ipcMain.handle('display/folderinfo', (event: Event, data: Query) =>
@@ -193,7 +205,6 @@ app.whenReady().then(() => {
   ipcMain.handle('builder/create-folder', (event: Event, folder: string) =>
     handles.builder_CreateFolder(event, folder),
   );
-
 
   // NewModule
   ipcMain.handle('newmodule/build', handles.newmodule_Build);

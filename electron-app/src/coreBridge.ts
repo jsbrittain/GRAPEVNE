@@ -4,6 +4,7 @@ import os from 'os';
 import path from 'path';
 
 import { Core } from './coreModule';
+import { ensureRuntime, runtimeEnvironment } from './runtime';
 
 export interface SceneDocument {
   schema_version: 2;
@@ -30,25 +31,14 @@ const AddFolderToZip = (zip: JSZip, folder: string, current = '') => {
 };
 
 export const RuntimeEnv = (env: Record<string, string>): NodeJS.ProcessEnv => {
+  const base = runtimeEnvironment();
+  const merged: NodeJS.ProcessEnv = { ...base, ...env };
   const pathVar = process.platform === 'win32' ? 'Path' : 'PATH';
-  const base = process.resourcesPath
-    ? path.join(
-        process.resourcesPath,
-        'app',
-        'dist',
-        'conda',
-        process.platform === 'win32' ? 'condabin' : 'bin',
-      )
-    : undefined;
   const userPath = env[pathVar] ?? env.PATH ?? env.Path;
-  const entries = [userPath, base, process.env[pathVar]].filter(
-    (entry): entry is string => typeof entry === 'string' && entry.length > 0,
-  );
-  return {
-    ...process.env,
-    ...env,
-    [pathVar]: entries.join(path.delimiter),
-  };
+  delete merged.PATH;
+  delete merged.Path;
+  merged[pathVar] = [userPath, base[pathVar]].filter(Boolean).join(path.delimiter);
+  return merged;
 };
 
 export const RunV2Snakemake = async (
@@ -58,8 +48,15 @@ export const RunV2Snakemake = async (
   onStdout: (line: string) => void,
   onStderr: (line: string) => void,
 ) => {
+  const runtime = await ensureRuntime(onStdout);
   const core = await Core();
-  return core.runSnakemake(args, { cwd, env: RuntimeEnv(env), onStdout, onStderr });
+  return core.runSnakemake(args, {
+    cwd,
+    executable: runtime.snakemake,
+    env: RuntimeEnv(env),
+    onStdout,
+    onStderr,
+  });
 };
 
 const RepositoryForScene = async (scene: SceneDocument, repoRoot: string) => {

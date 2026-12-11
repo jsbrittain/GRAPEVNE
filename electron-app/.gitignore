@@ -9,3 +9,4 @@ build
 src/tests/test-repo
 
 .yarn/install-state.gz
+resources/micromamba

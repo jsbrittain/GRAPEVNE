@@ -156,9 +156,21 @@ describe('v2 smoke', () => {
         fs.existsSync(path.join(result.body.workdir as string, 'results/copy_run/data.csv')),
       ).toBe(true);
     },
-    2 * ONE_MINUTE,
+    5 * ONE_MINUTE,
   );
 
+  test(
+    'reports the prepared workflow runtime',
+    async () => {
+      const result = (await driver.executeScript(
+        'return window.runtimeAPI.Status().then((r) => ({ returncode: r.returncode, body: r.body }));',
+      )) as { returncode: number; body: { ready: boolean; version?: string } };
+      expect(result.returncode).toEqual(0);
+      expect(result.body.ready).toBe(true);
+      expect(String(result.body.version)).toMatch(/^9\./);
+    },
+    ONE_MINUTE,
+  );
 
   test(
     'saves and reloads a v2 scene',
@@ -186,7 +198,8 @@ describe('v2 smoke', () => {
       const scene_text = JSON.stringify(scene);
 
       const installFileInputOverride = async () =>
-        driver.executeScript(`
+        driver.executeScript(
+          `
           window.__gvneSceneText = arguments[0];
           window.__gvneOrigFileClick = HTMLInputElement.prototype.click;
           HTMLInputElement.prototype.click = function() {
@@ -196,7 +209,9 @@ describe('v2 smoke', () => {
             }
             return window.__gvneOrigFileClick.call(this);
           };
-        `, scene_text);
+        `,
+          scene_text,
+        );
 
       const clickSceneMenuItem = async (id: string) => {
         await driver.executeScript("document.getElementById('btnGraphDropdown').click()");
@@ -214,7 +229,7 @@ describe('v2 smoke', () => {
 
       const hasNode = async () =>
         (await driver.executeScript(
-          "return !!document.querySelector('.react-flow__node[data-id=\"n0\"]')",
+          'return !!document.querySelector(\'.react-flow__node[data-id="n0"]\')',
         )) as boolean;
       const waitForNode = async (present: boolean) => {
         await driver.wait(async () => (await hasNode()) === present, ONE_MINUTE);
@@ -248,6 +263,6 @@ describe('v2 smoke', () => {
       await waitForNode(true);
       expect(await driver.findElements(By.css('.react-flow__node[data-id="n0"]'))).toHaveLength(1);
     },
-    2 * ONE_MINUTE,
+    5 * ONE_MINUTE,
   );
 });

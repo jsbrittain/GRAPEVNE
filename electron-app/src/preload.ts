@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { BuilderAPI, DisplayAPI, EnvAPI, TerminalAPI } from './api';
+import { BuilderAPI, DisplayAPI, TerminalAPI } from './api';
 
 type Event = Electron.IpcRendererEvent;
 type Query = Record<string, unknown>;
@@ -10,6 +10,17 @@ contextBridge.exposeInMainWorld('terminalAPI', {
   receiveData: (callback: (event: Event, data: string) => void) => {
     ipcRenderer.removeAllListeners('terminal/receive-data');
     ipcRenderer.on('terminal/receive-data', callback);
+  },
+});
+
+contextBridge.exposeInMainWorld('runtimeAPI', {
+  Status: () => ipcRenderer.invoke('runtime/status'),
+  Ensure: () => ipcRenderer.invoke('runtime/ensure'),
+  Cancel: () => ipcRenderer.invoke('runtime/cancel'),
+  OnProgress: (callback: (line: string) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, line: string) => callback(line);
+    ipcRenderer.on('runtime/progress', listener);
+    return () => ipcRenderer.removeListener('runtime/progress', listener);
   },
 });
 
