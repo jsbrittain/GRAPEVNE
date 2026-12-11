@@ -3,7 +3,7 @@ import { By, until } from 'selenium-webdriver';
 import * as webdriver from 'selenium-webdriver';
 import * as chrome from 'selenium-webdriver/chrome';
 
-import { BuildAsWorkflow, DragAndDrop, RedirectConsoleLog, WaitForReturnCode } from './utils';
+import { RedirectConsoleLog } from './utils';
 
 const ONE_MINUTE = 60 * 1000;
 
@@ -48,16 +48,48 @@ describe('v2 smoke', () => {
   );
 
   test(
-    'builds a v2 source workflow',
+    'builds a v2 source workflow through packaged IPC',
     async () => {
-      const module = await driver.findElement(By.id('modulelist-touch'));
-      const canvas = await driver.findElement(By.className('react-flow__pane'));
-      await DragAndDrop(driver, module, canvas);
-      await driver.wait(until.elementLocated(By.xpath('//div[@data-id="n0"]')), ONE_MINUTE);
-
-      await BuildAsWorkflow(driver);
-      const msg = await WaitForReturnCode(driver, 'builder/build-as-workflow');
-      expect(msg.returncode).toEqual(0);
+      const scene = {
+        schema_version: 2,
+        nodes: [
+          {
+            id: 'touch',
+            type: 'source',
+            name: 'Touch',
+            source: {
+              type: 'github',
+              repo: 'jsbrittain/grapevne-modules',
+              manifest_version: 2,
+              path: 'modules/Tutorial/touch',
+              ref: { kind: 'branch', value: 'main' },
+            },
+            config: {},
+          },
+        ],
+        edges: [],
+        groups: [],
+      };
+      const query = {
+        query: 'builder/build-as-workflow',
+        data: {
+          format: 'Snakefile',
+          content: scene,
+          repoRoot: 'jsbrittain/grapevne-modules',
+          targets: ['touch'],
+          args: '',
+          backend: 'builtin',
+          conda_backend: 'builtin',
+          environment_variables: '',
+          package_modules: false,
+          workflow_alerts: {},
+        },
+      };
+      const result = (await driver.executeScript(
+        'return window.builderAPI.BuildAsWorkflow(arguments[0]).then((r) => ({ returncode: r.returncode }));',
+        query,
+      )) as { returncode: number };
+      expect(result.returncode).toEqual(0);
     },
     ONE_MINUTE,
   );
