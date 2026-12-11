@@ -46,6 +46,8 @@ see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
   finish-up v2-native module editing is next.
 - Python is kept only as the external Snakemake/conda execution runtime.
   PyInstaller and the Python application sidecar have been removed (ADR-0007).
+- The app bundles a pinned micromamba binary and creates a pinned Snakemake v9
+  environment on first run under the user data directory (ADR-0008).
 
 ## Have a question?
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import RepoOptions from './RepoOptions';
+import RuntimeOptions from './RuntimeOptions';
 
 import { useEffect } from 'react';
 import { settingsWriteStoreConfig } from 'redux/actions';
@@ -63,6 +64,11 @@ const Settings = () => {
         <Grid item xs={8}>
           <OptionsPanel>
             <RepoOptions />
+          </OptionsPanel>
+        </Grid>
+        <Grid item xs={8}>
+          <OptionsPanel>
+            <RuntimeOptions />
           </OptionsPanel>
         </Grid>
         <Grid item xs={8}>

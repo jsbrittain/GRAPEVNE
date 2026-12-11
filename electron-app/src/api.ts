@@ -28,11 +28,18 @@ export type BuilderAPI = {
   CreateFolder: (folder: string) => Promise<Query>;
 };
 
-
 export type NewModuleAPI = {
   Build: (query: Query) => Promise<Query>;
   CondaSearch: (query: Query) => Promise<Query>;
   OpenModuleFolder: (folder: string) => Promise<Query>;
+};
+
+export type RuntimeAPI = {
+  Status: () => Promise<Query>;
+  Ensure: () => Promise<Query>;
+  Cancel: () => Promise<Query>;
+  OnProgress: (callback: (line: string) => void) => void;
+  OffProgress: () => void;
 };
 
 export type EnvAPI = {
@@ -62,5 +69,6 @@ declare global {
     newmoduleAPI: NewModuleAPI;
     settingsAPI: SettingsAPI;
     envAPI: EnvAPI;
+    runtimeAPI: RuntimeAPI;
   }
 }

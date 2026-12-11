@@ -5,9 +5,10 @@ import path from 'path';
 import web from './web';
 
 import { dialog, IpcMainInvokeEvent, shell } from 'electron';
-import { Build, CondaSearch, INewModuleState } from './newmodule';
 import { BuildV2SceneTo, BuildV2SceneZip, IsV2Scene, RunV2Snakemake } from './coreBridge';
 import { Core } from './coreGit';
+import { Build, CondaSearch, INewModuleState } from './newmodule';
+import { cancelRuntimeWork, ensureRuntime, runtimeStatus } from './runtime';
 
 async function loadStore() {
   const { default: Store } = await import('electron-store');
@@ -263,18 +264,23 @@ export async function builder_BuildAndRun(
     switch (backend) {
       case 'builtin': {
         const body = data['body'] as Query;
-        const run = await RunV2Snakemake(
-          body['args'] as string[],
-          body['workdir'] as string,
-          envs,
-          stdout_callback,
-          stderr_callback,
-        );
-        if (run.code !== 0) {
-          stderr_callback(run.stderr || 'Workflow failed.');
-          data['returncode'] = run.code ?? 1;
-        } else {
-          stdout_callback('Workflow complete.');
+        try {
+          const run = await RunV2Snakemake(
+            body['args'] as string[],
+            body['workdir'] as string,
+            envs,
+            stdout_callback,
+            stderr_callback,
+          );
+          if (run.code !== 0) {
+            stderr_callback(run.stderr || 'Workflow failed.');
+            data['returncode'] = run.code ?? 1;
+          } else {
+            stdout_callback('Workflow complete.');
+          }
+        } catch (err) {
+          stderr_callback(String(err));
+          data['returncode'] = 1;
         }
         break;
       }
@@ -503,7 +509,11 @@ export async function settings_GithubClone(
   const url = String(data.url);
   let target = String(data.path);
   if (data.createfolder !== false) {
-    const name = url.split('/').pop()?.replace(/\.git$/, '') ?? 'repository';
+    const name =
+      url
+        .split('/')
+        .pop()
+        ?.replace(/\.git$/, '') ?? 'repository';
     target = path.join(target, name);
   }
   const body = await core.clone(url, target);
@@ -523,4 +533,23 @@ export async function settings_GithubCommitAllChanges(
     data.email ? String(data.email) : undefined,
   );
   return { query: query['query'], body, returncode: 0 };
+}
+
+export async function runtime_Status() {
+  return { query: 'runtime/status', body: runtimeStatus(), returncode: 0 };
+}
+
+export async function runtime_Ensure(status_callback: (line: string) => void) {
+  try {
+    const body = await ensureRuntime(status_callback);
+    return { query: 'runtime/ensure', body, returncode: 0 };
+  } catch (err) {
+    status_callback(String(err));
+    return { query: 'runtime/ensure', body: { error: String(err) }, returncode: 1 };
+  }
+}
+
+export async function runtime_Cancel() {
+  const cancelled = cancelRuntimeWork();
+  return { query: 'runtime/cancel', body: { cancelled }, returncode: 0 };
 }

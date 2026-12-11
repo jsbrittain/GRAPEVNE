@@ -56,8 +56,8 @@ flowchart LR
   grapevne -->|build/zip| artifacts[Snakemake workflow]
   grapevne -->|HTTPS raw + REST| github[(GitHub module repos)]
   grapevne -->|git CLI| localrepos[(Local module repos)]
-  grapevne -->|external CLI| snakemake[Snakemake v9 adapter]
-  snakemake -->|--use-conda| conda[(Miniforge / conda envs)]
+  grapevne -->|bundled micromamba| snakemake[Snakemake v9 adapter]
+  snakemake -->|--use-conda| conda[(micromamba / conda envs)]
   artifacts -->|run outside app| snakemake
 ```
 
@@ -65,11 +65,11 @@ Key external contracts:
 
 | Dependency | Used for | Coupling |
 | --- | --- | --- |
-| Snakemake v9 | DAG generation, linting, execution, `--list`, `--delete-all-output` | External CLI through the execution adapter; v8 fallback, v7 unsupported. |
+| Snakemake v9.27.2 | DAG generation, linting, execution, `--list`, `--delete-all-output` | Pinned in the per-user runtime; external CLI through the execution adapter; v8 fallback, v7 unsupported. |
 | GitHub raw content / REST | Module listing, config/docstring fetch, module packaging | Unauthenticated; rate-limited; `main` assumed in several places. |
 | `manifest.json` in module repos | Optional fast directory listing (avoids GitHub API) | Schema is implicit; only `children/name/type` are used. |
 | `electron-store` | Local settings persistence | Unversioned JSON blob under key `config`. |
-| Miniforge | Conda/mamba runtime bundled for workflow execution | Installed via download scripts at build/test time; not pinned. |
+| micromamba 2.10.0 | Conda/mamba-compatible runtime bundled for workflow execution | Downloaded at build time, packaged as an Electron resource; runtime environment is created online on first run. |
 
 ## 3. Component inventory
 
@@ -116,7 +116,9 @@ sequenceDiagram
 3. The TypeScript core and its `schema/`/`runtime/` assets are copied into
    `app/core/` by the `packageAfterCopy` hook.
 4. `node-pty` provides the integrated terminal, with a single shell process
-   created at Electron startup. Snakemake/conda are external runtimes.
+   created at Electron startup. The workflow runtime is created per user under
+   `userData/runtime` from the bundled micromamba binary; Snakemake and conda
+   packages are downloaded on first run.
 
 No Python application code, PyInstaller binary or `pyrunner` process is built.
 
@@ -291,8 +293,9 @@ flowchart LR
   `nodemapper`, and builds the webpack bundle.
 - `forge.config.ts` copies `nodemapper/dist`, strips node-pty `node_gyp_bins`,
   and configures GitHub draft publishing.
-- Snakemake and conda are external execution runtimes; the app does not bundle a
-  Python application sidecar or PyInstaller binary.
+- `micromamba` is bundled and used to create a pinned Snakemake v9 environment
+  under `userData`; the app does not bundle a Python application sidecar or
+  PyInstaller binary.
 - macOS signing/notarisation is conditional on repository secrets.
 
 ## 9. Testing strategy (as found)

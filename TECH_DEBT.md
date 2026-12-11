@@ -864,6 +864,11 @@ change can break releases.
 
 **Fix:** Pin a Miniforge version and verify a SHA-256; mirror or cache in CI.
 
+**Resolution:** The Miniforge scripts and PyInstaller sidecar were removed.
+The workflow runtime now uses a pinned `micromamba` release downloaded by
+`electron-app/scripts/fetch-micromamba.mjs`, with a published SHA-256 check, and
+a pinned Snakemake environment (ADR-0008).
+
 ---
 
 ## P3 — cleanup and consistency
@@ -1095,7 +1100,9 @@ Snakemake 8. It spawns the external `snakemake` CLI through the execution
 adapter. Added a reusable CI job that installs Snakemake v9, builds the flat and
 composite v2 scenes, runs `--lint`, and executes both workflows successfully.
 The fixed default-target generation (`rule all` -> leaf module `_all` rules)
-makes exported workflows runnable with plain `snakemake`.
+makes exported workflows runnable with plain `snakemake`. The application now
+provisions a pinned Snakemake 9.27.2 environment from bundled micromamba, and
+the packaged post-build smoke test exercises that runtime (ADR-0008).
 
 ### TD-058 — Windows multi-module E2E tests are skipped
 

@@ -9,6 +9,9 @@ yarn install --immutable
 yarn build
 popd
 
+# Fetch the bundled workflow runtime
+node scripts/fetch-micromamba.mjs
+
 # Ensure nodemapper has the most up-to-date electron api file
 cp src/api.ts ../nodemapper/src
 cp src/types.ts ../nodemapper/src

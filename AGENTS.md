@@ -33,13 +33,16 @@ core. It is **not** managed by a root workspace.
 | `examples/v2-repo/` | YAML / Snakemake | In-repo v2 reference modules and scenes for development/tests. |
 | `docs/` | Markdown / Sphinx | User and developer documentation, published on Read the Docs. |
 
-Runtime dependencies that are **not** in this repository:
+Runtime dependencies that are **not** tracked in this repository:
 
-- `snakemake` v9 (v8 as a temporary fallback) is the execution engine. It is
-  invoked as an external CLI; it is not bundled and no Python application
-  package is shipped.
-- `conda`/`mamba` (Miniforge) is required for `--use-conda` workflow runs. It is
-  not bundled into the release artifact; users must provide it.
+- `snakemake` v9 is the execution engine. It is installed into a per-user
+  runtime environment pinned by `electron-app/src/runtime.ts`; no Python
+  application package is shipped.
+- `micromamba` is downloaded at build time by
+  `electron-app/scripts/fetch-micromamba.mjs`, bundled as an Electron
+  `extraResource`, and used to create the Snakemake environment on first run.
+  The micromamba release and Snakemake version are pinned. First run therefore
+  needs network access to conda-forge/bioconda.
 - GitHub's raw-content and REST APIs, plus the default v2 module repository
   [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules).
   The legacy `kraemer-lab/vneyard` repository remains a v1 fallback.
@@ -159,7 +162,8 @@ download.
 
 - Node.js 24 LTS and Yarn 4.19.0 (managed by `corepack`; version pinned by
   each component’s `packageManager` field).
-- `conda`/`mamba` (Miniforge) for `--use-conda` runs and post-build tests.
+- The bundled micromamba runtime; first run creates the pinned Snakemake
+  environment under the Electron `userData` directory.
 - macOS M-series builds additionally need `pkg-config pixman cairo glib pango`
   for `canvas`/`node-pty` native builds.
 
@@ -205,7 +209,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `electron-app`: `yarn build` | passed |
 | `electron-app`: `yarn lint` | **no-op**: every file is ignored by the config |
 | `electron-app`: packaged build | passed (`./build.sh`) |
-| `electron-app`: post-build smoke | passed (list/build/run/scene round-trip) |
+| `electron-app`: post-build smoke | passed (list/build/run/runtime/scene round-trip) |
 
 Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 
@@ -227,6 +231,7 @@ Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 | Ports/namespaces/link resolution | `core/src/model.ts`, `core/src/module-utils.ts`, `nodemapper/src/NodeMap` |
 | Remote module fetch/cache | `core/src/remote.ts`, `electron-app/src/web.ts` |
 | Snakemake invocation / DAG / lint / targets | `core/src/execute.ts`, `electron-app/src/coreBridge.ts` |
+| Bundled runtime / micromamba / shims | `electron-app/src/runtime.ts`, `electron-app/scripts/fetch-micromamba.mjs` |
 | Git pull/push/stage/commit UI | `core/src/git.ts`, `electron-app/src/coreGit.ts`, settings UI |
 | IPC channel list and process launching | `electron-app/src/main.ts`, `preload.ts`, `handles.ts`, `coreBridge.ts` |
 | Module discovery / manifests / GitHub API | `electron-app/src/web.ts` |
@@ -275,23 +280,28 @@ identical (`TD-019`).
 3. **No Python application path.** The Electron app no longer bundles PyInstaller,
    `pyrunner`, `builder` or `runner`. Python is only the external
    Snakemake/conda execution runtime.
-4. **The embedded terminal is isolated.** `electron-app/src/main.ts` lazily
+4. **The workflow runtime is per-user and online-first.** `runtime.ts` copies
+   micromamba into `userData/runtime`, creates the pinned Snakemake environment
+   and writes conda/activation shims. Do not write this state into the packaged
+   resources or commit downloaded micromamba binaries. Bump `RUNTIME_VERSION`
+   when the pinned environment changes.
+5. **The embedded terminal is isolated.** `electron-app/src/main.ts` lazily
    spawns `/bin/sh` (or `powershell.exe -NoLogo -NoProfile`) instead of the
    user's interactive `$SHELL`; do not revert this or rc files can attach tmux
    and pollute the user's sessions. Clear xterm locally, never by writing
    `clear` to the PTY. Clean up the PTY subscription before killing it on quit.
-5. **The UI is a web bundle inside Electron.** `index.html` is built by webpack
+6. **The UI is a web bundle inside Electron.** `index.html` is built by webpack
    and copied into the Electron app by an electron-forge hook. If you change
    `nodemapper` output paths, update `forge.config.ts`.
-6. **Platform-sensitive code is everywhere** (PowerShell, Git Bash, AppleScript,
+7. **Platform-sensitive code is everywhere** (PowerShell, Git Bash, AppleScript,
    `x-terminal-emulator`, path separators, `osascript`). Test macOS, Linux and
    Windows changes explicitly; post-build tests are the real gate.
-7. **Remote refs resolve to commits.** Builds resolve branch/tag refs through the
+8. **Remote refs resolve to commits.** Builds resolve branch/tag refs through the
    GitHub API before caching. Keep tests on pinned commits to avoid rate limits;
    set `GRAPEVNE_GITHUB_TOKEN` for users who need higher limits.
-8. **Generated files.** Do not commit `dist/`, `out/`, `node_modules/`, `.venv/`,
+9. **Generated files.** Do not commit `dist/`, `out/`, `node_modules/`, `.venv/`,
    coverage output, `.yarn/install-state.gz` or Yarn release binaries.
-9. **The module-repository layout is v2.** Do not add features that hard-code
+10. **The module-repository layout is v2.** Do not add features that hard-code
    `workflows/<org>/<type>/<module>` or assume the old `config/config.yaml`
    layout; use `grapevne.repo.yaml`/`module.yaml`.
 
@@ -361,6 +371,10 @@ upstream later.
 - Remote v2 modules are cached under `~/.cache/grapevne/repos` (override with
   `GRAPEVNE_CACHE_DIR`); branch/tag refs resolve to a commit before download.
   Set `GRAPEVNE_GITHUB_TOKEN` for higher GitHub API limits.
+- The workflow runtime lives under the Electron `userData` directory
+  (`runtime/`), with the micromamba environment at `runtime/envs/gvne`. It is
+  created on first Build & Run or from Settings → Workflow runtime. Bump
+  `RUNTIME_VERSION` when the pinned Snakemake/micromamba environment changes.
 - User settings are persisted with `electron-store` under the key `config`
   (`electron-app/src/handles.ts`).
 - Release artifacts are produced by electron-forge makers (zip, Squirrel, deb,
