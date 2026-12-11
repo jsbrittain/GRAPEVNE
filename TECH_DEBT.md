@@ -95,7 +95,7 @@
 | TD-070 | P2 | dependency/runtime | Resolved | 0 | `grapevne` is no longer imported or installed at runtime |
 | TD-071 | P2 | product/legacy | Decided | 0 | No declared support/deprecation policy for a no-user reset |
 | TD-072 | P1 | architecture/packaging | Resolved | 3 | PyInstaller sidecar removed; legacy Python dirs are dev-only |
-| TD-073 | P1 | UI/migration | In progress | 3 | v1 scene importer/editor polish |
+| TD-073 | P1 | UI/migration | In progress | 3 | Editor/link polish and v2 E2E coverage |
 | TD-074 | P2 | tests/UI | In progress | 3 | Packaged v2 smoke now covers remote list + build |
 
 ---
@@ -1329,7 +1329,7 @@ application dependencies.
 **Tests:** core tests; Electron build/unit tests; packaged-app smoke test; check
 that the packaged app contains no `pyrunner`/PyInstaller binary.
 
-### TD-073 — v1 scene importer and editor polish
+### TD-073 — Editor/link polish and v2 E2E coverage
 
 **Status:** In progress · **Evidence:** Inspection (migration blocker) · **Stage:** 3
 
@@ -1341,14 +1341,14 @@ that the packaged app contains no `pyrunner`/PyInstaller binary.
 **Problem:** Local and remote v2 discovery, core build, Node Snakemake
 build-and-run, remote fetch/cache, lockfiles and v2 scene save/load now work.
 The graph and parameter editor use the v2 descriptor (`ports`, `outputs`,
-`config.config` values). There is no one-way importer for old v1 scenes, and the
-editor/link UI still needs polish.
+`config.config` values), and legacy scenes are matched against the loaded v2
+module list during import. The editor/link UI and packaged E2E coverage still
+need polish.
 
 **Remaining work:**
 
-1. Add a one-way v1 scene importer for users with old saved scenes.
-2. Polish parameter linking, composite-module editing and validation UX.
-3. Expand packaged E2E coverage for scene round-trip and multi-module runs.
+1. Polish parameter linking, composite-module editing and validation UX.
+2. Expand packaged E2E coverage for scene round-trip and multi-module runs.
 
 **Tests:** local/remote v2 repository discovery; remote fetch/cache/commit
 resolution; v2 scene save/load round-trip; core package schema/runtime

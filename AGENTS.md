@@ -224,7 +224,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `core`: `yarn typecheck` | passed |
 | `core`: `yarn test` | 22 passed |
 | `nodemapper`: `yarn lint` | 0 errors, 41 warnings |
-| `nodemapper`: `yarn test` | 5 passed (3 suites) |
+| `nodemapper`: `yarn test` | 6 passed (4 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
 | `nodemapper`: `tsc --noEmit` | **fails** on `node_modules` typings (no `skipLibCheck`) |
 | `nodemapper`: `yarn madge` | **no-op**: “Processed 0 files” |

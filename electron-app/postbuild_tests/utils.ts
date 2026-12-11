@@ -376,7 +376,7 @@ const PackageWorkflow = async (driver: webdriver.ThenableWebDriver) => {
   });
 };
 
-const BuildAsWorkflow = async (driver: webdriver.ThenableWebDriver) => {
+export const BuildAsWorkflow = async (driver: webdriver.ThenableWebDriver) => {
   // Build as workflow
   await DropDownButton({
     driver: driver,
