@@ -326,21 +326,26 @@ identical (`TD-019`).
 6. **The sidecar is removed.** The Electron app no longer bundles PyInstaller or
    `pyrunner`; do not add Python application logic back. Python is only the
    external Snakemake/conda execution runtime.
-7. **The UI is a web bundle inside Electron.** `index.html` is built by webpack
+7. **The embedded terminal is isolated.** `electron-app/src/main.ts` lazily
+   spawns `/bin/sh` (or `powershell.exe -NoLogo -NoProfile`) instead of the
+   user's interactive `$SHELL`; do not revert this or rc files can attach tmux
+   and pollute the user's sessions. Clear xterm locally, never by writing
+   `clear` to the PTY. Clean up the PTY subscription before killing it on quit.
+8. **The UI is a web bundle inside Electron.** `index.html` is built by webpack
    and copied into the Electron app by an electron-forge hook. If you change
    `nodemapper` output paths, update `forge.config.ts`.
-8. **Platform-sensitive code is everywhere** (PowerShell, Git Bash, AppleScript,
+9. **Platform-sensitive code is everywhere** (PowerShell, Git Bash, AppleScript,
    `x-terminal-emulator`, path separators, `osascript`). Test macOS, Linux and
    Windows changes explicitly; post-build tests are the real gate.
-9. **Manifest vs GitHub API.** `web.ts` prefers a `manifest.json` in the module
-   repo and falls back to the GitHub contents API (rate-limited). Module
-   metadata may be fetched from `main` even when the workflow is pinned to a
-   commit (`TD-015`/`TD-016`).
-10. **`docs/` contains tracked `.DS_Store` files** and both yarn projects track
+10. **Manifest vs GitHub API.** `web.ts` prefers a `manifest.json` in the module
+    repo and falls back to the GitHub contents API (rate-limited). Module
+    metadata may be fetched from `main` even when the workflow is pinned to a
+    commit (`TD-015`/`TD-016`).
+11. **`docs/` contains tracked `.DS_Store` files** and both yarn projects track
     `.yarn/install-state.gz`. Do not add more generated files.
-11. **No `arm64`/Windows CI coverage for Python unit tests**; only post-build
+12. **No `arm64`/Windows CI coverage for Python unit tests**; only post-build
     workflows exercise Windows/macOS end-to-end.
-12. **The module-repository layout is being redesigned.** Do not add new
+13. **The module-repository layout is being redesigned.** Do not add new
     features that hard-code `workflows/<org>/<type>/<module>` or assume
     `config/config.yaml`; the v2 manifest/`module.yaml` layout is specified in
     `MIGRATION_PATH.md` §3.6.
