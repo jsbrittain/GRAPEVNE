@@ -5,6 +5,7 @@ type Event = Electron.IpcRendererEvent;
 type Query = Record<string, unknown>;
 
 contextBridge.exposeInMainWorld('terminalAPI', {
+  start: () => ipcRenderer.invoke('terminal/start'),
   sendData: (data: string) => ipcRenderer.send('terminal/send-data', data),
   receiveData: (callback: (event: Event, data: string) => void) => {
     ipcRenderer.removeAllListeners('terminal/receive-data');
