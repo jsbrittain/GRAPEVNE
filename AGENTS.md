@@ -232,7 +232,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `electron-app`: `yarn build` | passed |
 | `electron-app`: `yarn lint` | **no-op**: every file is ignored by the config |
 | `electron-app`: packaged build | passed (`./build.sh`) |
-| `electron-app`: post-build smoke | passed (v2 remote module list) |
+| `electron-app`: post-build smoke | passed (v2 remote list + build) |
 
 Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 

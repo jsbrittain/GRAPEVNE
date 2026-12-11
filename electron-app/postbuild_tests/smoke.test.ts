@@ -3,7 +3,7 @@ import { By, until } from 'selenium-webdriver';
 import * as webdriver from 'selenium-webdriver';
 import * as chrome from 'selenium-webdriver/chrome';
 
-import { RedirectConsoleLog } from './utils';
+import { DragAndDrop, RedirectConsoleLog, WaitForReturnCode } from './utils';
 
 const ONE_MINUTE = 60 * 1000;
 
@@ -43,6 +43,22 @@ describe('v2 smoke', () => {
       await driver.wait(until.elementLocated(By.id('modulelist-touch')), ONE_MINUTE);
       expect(await driver.findElement(By.id('modulelist-copy_run'))).toBeDefined();
       expect(await driver.findElement(By.id('modulelist-pipeline'))).toBeDefined();
+    },
+    ONE_MINUTE,
+  );
+
+  test(
+    'builds a v2 source workflow',
+    async () => {
+      const module = await driver.findElement(By.id('modulelist-touch'));
+      const canvas = await driver.findElement(By.className('react-flow__pane'));
+      await DragAndDrop(driver, module, canvas);
+      await driver.wait(until.elementLocated(By.xpath('//div[@data-id="n0"]')), ONE_MINUTE);
+
+      await driver.findElement(By.id('btnBuildAndRunDropdown')).click();
+      await driver.findElement(By.id('btnBuilderBuildAsWorkflow')).click();
+      const msg = await WaitForReturnCode(driver, 'builder/build-as-workflow');
+      expect(msg.returncode).toEqual(0);
     },
     ONE_MINUTE,
   );

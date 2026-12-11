@@ -96,7 +96,7 @@
 | TD-071 | P2 | product/legacy | Decided | 0 | No declared support/deprecation policy for a no-user reset |
 | TD-072 | P1 | architecture/packaging | Resolved | 3 | PyInstaller sidecar removed; legacy Python dirs are dev-only |
 | TD-073 | P1 | UI/migration | In progress | 3 | v1 scene importer/editor polish |
-| TD-074 | P2 | tests/UI | Open | 3 | Expand packaged v2 E2E beyond the smoke test |
+| TD-074 | P2 | tests/UI | In progress | 3 | Packaged v2 smoke now covers remote list + build |
 
 ---
 
@@ -1347,10 +1347,8 @@ editor/link UI still needs polish.
 **Remaining work:**
 
 1. Add a one-way v1 scene importer for users with old saved scenes.
-2. Update the new-module wizard to emit `module.yaml` v2 rather than the
-   legacy `workflows/` layout.
-3. Polish parameter linking, composite-module editing and validation UX.
-4. Expand packaged E2E coverage for v2 build/scene round-trip.
+2. Polish parameter linking, composite-module editing and validation UX.
+3. Expand packaged E2E coverage for scene round-trip and multi-module runs.
 
 **Tests:** local/remote v2 repository discovery; remote fetch/cache/commit
 resolution; v2 scene save/load round-trip; core package schema/runtime
@@ -1366,12 +1364,11 @@ application process.
 
 **Problem:** The original Selenium suite exercises v1 modules and the removed
 Python sidecar. It cannot run against the v2-only application. The current
-post-build job runs a minimal v2 smoke test that verifies the default remote
-repository and module list.
+post-build job verifies the default remote repository, module list and a v2
+workflow build.
 
-**Fix:** Add packaged-app v2 tests covering drag/drop, connection, build,
-build-and-run and scene save/load. Keep the smoke test as the fast gate until
-then.
+**Fix:** Add packaged-app v2 tests covering connection, build-and-run and scene
+save/load. Keep the current smoke test as the fast gate until then.
 
 **Tests:** packaged app builds; remote v2 module list loads; v2 build and scene
 round-trip succeed.
