@@ -75,12 +75,21 @@ export const runtimeStatus = (): RuntimeInfo => {
   } catch {
     return { ready: false, root: paths.root, env: paths.env, snakemake };
   }
+  const condaShim =
+    process.platform === 'win32' ? join(paths.shims, 'conda.bat') : join(paths.shims, 'conda');
+  const activate =
+    process.platform === 'win32'
+      ? join(paths.condaRoot, 'Scripts', 'activate.bat')
+      : join(paths.condaRoot, 'bin', 'activate');
   return {
     ready:
       existsSync(paths.bin) &&
       existsSync(join(paths.bin, `micromamba${executableSuffix}`)) &&
       existsSync(paths.env) &&
-      existsSync(snakemake),
+      existsSync(snakemake) &&
+      existsSync(join(paths.shims, 'conda_shim.py')) &&
+      existsSync(condaShim) &&
+      existsSync(activate),
     root: paths.root,
     env: paths.env,
     snakemake,
