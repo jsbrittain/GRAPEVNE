@@ -95,7 +95,7 @@
 | TD-070 | P2 | dependency/runtime | Resolved | 0 | `grapevne` is no longer imported or installed at runtime |
 | TD-071 | P2 | product/legacy | Decided | 0 | No declared support/deprecation policy for a no-user reset |
 | TD-072 | P1 | architecture/packaging | Resolved | 3 | PyInstaller sidecar removed; legacy Python dirs are dev-only |
-| TD-073 | P1 | UI/migration | In progress | 3 | Editor/link polish and v2 E2E coverage |
+| TD-073 | P1 | UI/migration | Resolved | 3 | V2-native editing, wizard and legacy scene import in place |
 | TD-074 | P2 | tests/UI | In progress | 3 | Packaged v2 smoke now covers remote list + build |
 
 ---
@@ -1329,9 +1329,9 @@ application dependencies.
 **Tests:** core tests; Electron build/unit tests; packaged-app smoke test; check
 that the packaged app contains no `pyrunner`/PyInstaller binary.
 
-### TD-073 — Editor/link polish and v2 E2E coverage
+### TD-073 — V2-native editing, wizard and legacy scene import
 
-**Status:** In progress · **Evidence:** Inspection (migration blocker) · **Stage:** 3
+**Status:** Resolved · **Evidence:** Inspection (migration blocker) · **Stage:** 3
 
 **Location:** `nodemapper/src/gui/Builder/components/Flow/Flow.tsx`,
 `nodemapper/src/NodeMap/scene/NodeMapEngine.tsx`,
@@ -1345,10 +1345,11 @@ The graph and parameter editor use the v2 descriptor (`ports`, `outputs`,
 module list during import. The editor/link UI and packaged E2E coverage still
 need polish.
 
-**Remaining work:**
-
-1. Polish parameter linking, composite-module editing and validation UX.
-2. Expand packaged E2E coverage for scene round-trip and multi-module runs.
+**Resolution:** The graph and parameter editor use v2 descriptors directly;
+the module wizard generates v2 `module.yaml`/config/Snakefile and updates the
+repository manifest; legacy scenes are matched against the loaded v2 module list
+and imported with their params overlaid. Packaged E2E coverage is tracked
+separately in TD-074.
 
 **Tests:** local/remote v2 repository discovery; remote fetch/cache/commit
 resolution; v2 scene save/load round-trip; core package schema/runtime
