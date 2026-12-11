@@ -100,11 +100,9 @@ jobs:
           $spike = Join-Path $env:RUNNER_TEMP 'gvne-micromamba-spike'
           if (Test-Path $spike) { Remove-Item $spike -Recurse -Force }
           New-Item -ItemType Directory $spike | Out-Null
-          Invoke-WebRequest -Uri 'https://micro.mamba.pm/api/micromamba/win-64/latest' -OutFile "$spike\micromamba.tar.bz2"
-          New-Item -ItemType Directory "$spike\runtime" | Out-Null
-          tar -xjf "$spike\micromamba.tar.bz2" -C "$spike\runtime"
-          $mamba = Get-ChildItem "$spike\runtime" -Recurse -Filter micromamba.exe | Select-Object -First 1 -ExpandProperty FullName
-          if (-not $mamba) { throw 'micromamba.exe not found' }
+          $mamba = "$spike\micromamba.exe"
+          curl.exe -L --fail --retry 3 --max-time 300 -o $mamba 'https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-win-64.exe'
+          if (-not (Test-Path $mamba)) { throw 'micromamba.exe not found' }
           & $mamba --version
           "SPIKE=$spike" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Create Snakemake environment
@@ -112,8 +110,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $env:MAMBA_ROOT_PREFIX = "$env:SPIKE\root"
-          $mamba = Get-ChildItem "$env:SPIKE\runtime" -Recurse -Filter micromamba.exe | Select-Object -First 1 -ExpandProperty FullName
-          & $mamba create -y -p "$env:SPIKE\env" -c conda-forge -c bioconda --override-channels --strict-channel-priority python=3.13 'snakemake>=9,<10'
+          & "$env:SPIKE\micromamba.exe" create -y -p "$env:SPIKE\env" -c conda-forge -c bioconda --override-channels --strict-channel-priority python=3.13 'snakemake>=9,<10'
           & "$env:SPIKE\env\Scripts\snakemake.exe" --version
       - name: Install conda shims
         shell: pwsh
@@ -136,7 +133,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $env:PATH = "$env:SPIKE\shims;$env:SPIKE\env\Scripts;$env:SPIKE\env;$env:PATH"
           $env:MAMBA_ROOT_PREFIX = "$env:SPIKE\root"
-          $env:GRAPEVNE_MICROMAMBA = (Get-ChildItem "$env:SPIKE\runtime" -Recurse -Filter micromamba.exe | Select-Object -First 1 -ExpandProperty FullName)
+          $env:GRAPEVNE_MICROMAMBA = "$env:SPIKE\micromamba.exe"
           $env:GRAPEVNE_CONDA_ROOT = "$env:SPIKE\conda-root"
           $env:GRAPEVNE_RUNTIME_PYTHON = "$env:SPIKE\env\python.exe"
           Set-Location "$env:SPIKE\build"
