@@ -31,6 +31,7 @@ export type BuilderAPI = {
 
 export type NewModuleAPI = {
   Build: (query: Query) => Promise<Query>;
+  Load: (query: Query) => Promise<Query>;
   CondaSearch: (query: Query) => Promise<Query>;
   OpenModuleFolder: (folder: string) => Promise<Query>;
 };

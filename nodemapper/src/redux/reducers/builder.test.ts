@@ -4,6 +4,7 @@ import {
   builderCloseSceneTab,
   builderSetEdges,
   builderSetNodes,
+  builderSetWorkflowParameters,
 } from 'redux/actions';
 import builderReducer from './builder';
 
@@ -41,4 +42,10 @@ test('scene tabs preserve independent root and nested graphs', () => {
 
   state = builderReducer(state, builderCloseSceneTab('tab-root-composite'));
   expect(state.tabs.map((tab) => tab.id)).toEqual(['root']);
+
+  state = builderReducer(
+    state,
+    builderSetWorkflowParameters({ threshold: { type: 'number', default: 0.5 } }),
+  );
+  expect(state.workflow_parameters.threshold.default).toEqual(0.5);
 });

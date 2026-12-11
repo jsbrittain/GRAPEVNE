@@ -254,7 +254,11 @@ export default class NodeMapEngine {
     return js;
   }
 
-  public GetSceneJSON(nodes: Node[], edges: Edge[]): Record<string, unknown> {
+  public GetSceneJSON(
+    nodes: Node[],
+    edges: Edge[],
+    parameters: Record<string, unknown> = {},
+  ): Record<string, unknown> {
     const sceneNodes = nodes
       .filter((node) => node.type !== 'group')
       .map((node) => {
@@ -296,6 +300,7 @@ export default class NodeMapEngine {
       }));
     return {
       schema_version: 2,
+      parameters,
       nodes: sceneNodes,
       edges: edges.map((edge) => ({
         id: edge.id,

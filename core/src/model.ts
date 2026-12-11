@@ -66,9 +66,18 @@ export interface SceneNode {
   parentId?: string;
 }
 
+export interface SceneParameter {
+  type: "string" | "number" | "boolean" | "file" | "folder" | "select";
+  default?: unknown;
+  description?: string;
+  required?: boolean;
+  options?: string[];
+}
+
 export interface Scene {
   schemaVersion: number;
   lockfile?: string;
+  parameters?: Record<string, SceneParameter>;
   nodes: SceneNode[];
   edges: Record<string, unknown>[];
   groups: Record<string, unknown>[];
@@ -271,9 +280,14 @@ export function loadScene(path: string): Scene {
     }
   }
 
+  const parameters = isRecord(document.parameters)
+    ? (document.parameters as Record<string, SceneParameter>)
+    : undefined;
+
   return {
     schemaVersion: document.schema_version as number,
     lockfile: typeof document.lockfile === "string" ? document.lockfile : undefined,
+    parameters,
     nodes,
     edges,
     groups,

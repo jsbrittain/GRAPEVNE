@@ -11,17 +11,19 @@ import {
   builderSetEdges,
   builderSetModulesLoading,
   builderSetNodes,
+  builderSetWorkflowParameters,
   builderUpdateModulesList,
   builderUpdateNodeInfo,
   builderUpdateStatusText,
   builderUpdateWorkdir,
 } from 'redux/actions';
 import { IState } from 'redux/reducers';
+import { IWorkflowParameter } from 'redux/types';
 
-import { Node } from 'NodeMap/scene/Flow';
-import { ImportLegacyScene } from 'NodeMap/scene/SceneImport';
 import { getNodeById, setNodeName, setNodeWorkflow } from 'gui/Builder/components/Flow';
 import { ExportAsPNG, ExportAsSVG } from 'gui/Builder/components/Flow/Export';
+import { Node } from 'NodeMap/scene/Flow';
+import { ImportLegacyScene } from 'NodeMap/scene/SceneImport';
 import { Edge } from 'reactflow';
 
 import { Query } from 'api';
@@ -50,6 +52,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
             package_modules: false,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
@@ -77,6 +80,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
             package_modules: false,
             nodes: selected_nodes,
             edges: selected_edges,
@@ -95,6 +99,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
             package_modules: false,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
@@ -113,6 +118,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
             package_modules: true,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
@@ -128,6 +134,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
             workflow_alerts: GetWorkflowAlerts(state.settings.workflow_alerts),
@@ -143,6 +150,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
             workflow_alerts: GetWorkflowAlerts(state.settings.workflow_alerts),
@@ -158,6 +166,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             conda_backend: state.settings.conda_backend,
             environment_variables: state.settings.environment_variables,
+            workflow_parameters: state.builder.workflow_parameters,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
             workflow_alerts: GetWorkflowAlerts(state.settings.workflow_alerts),
@@ -203,6 +212,25 @@ export const builderMiddleware = ({ getState, dispatch }) => {
           UpdateNodeInfoKey({
             action: action,
             dispatch: dispatch,
+            nodeinfo: JSON.parse(state.builder.nodeinfo),
+            nodes: state.builder.nodes,
+          });
+          break;
+
+        case 'builder/bind-node-param':
+          UpdateNodeParamBinding({
+            action,
+            dispatch,
+            nodeinfo: JSON.parse(state.builder.nodeinfo),
+            nodes: state.builder.nodes,
+            param: (action.payload as { param?: string }).param,
+          });
+          break;
+
+        case 'builder/unbind-node-param':
+          UpdateNodeParamBinding({
+            action,
+            dispatch,
             nodeinfo: JSON.parse(state.builder.nodeinfo),
             nodes: state.builder.nodes,
           });
@@ -262,6 +290,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatchString: dispatch,
             dispatchNodeList: dispatch,
             dispatchEdgeList: dispatch,
+            dispatchParameters: dispatch,
             modules: state.builder.modules_list as unknown as Record<string, unknown>[],
           });
           break;
@@ -271,6 +300,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             dispatch: dispatch,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
+            parameters: state.builder.workflow_parameters,
           });
           break;
 
@@ -352,9 +382,14 @@ interface IBuildAs {
   nodes: Node[];
   edges: Edge[];
   workflow_alerts: Query;
+  workflow_parameters: Record<string, unknown>;
 }
 
-const GraphPayload = (nodes: Node[], edges: Edge[]) => {
+const GraphPayload = (
+  nodes: Node[],
+  edges: Edge[],
+  workflow_parameters: Record<string, unknown>,
+) => {
   const app = BuilderEngine.Instance;
   const build_nodes = nodes.filter((node) => node.type !== 'group');
   const repo_roots = [
@@ -377,7 +412,9 @@ const GraphPayload = (nodes: Node[], edges: Edge[]) => {
     }) &&
     repo_roots.length === 1;
   return {
-    content: is_v2 ? app.GetSceneJSON(nodes, edges) : app.GetModuleListJSON(nodes, edges),
+    content: is_v2
+      ? app.GetSceneJSON(nodes, edges, workflow_parameters)
+      : app.GetModuleListJSON(nodes, edges),
     repoRoot: is_v2 ? repo_roots[0] : undefined,
   };
 };
@@ -396,11 +433,12 @@ const BuildAs = async ({
   nodes,
   edges,
   workflow_alerts,
+  workflow_parameters,
 }: IBuildAs) => {
   dispatchString(builderUpdateStatusText('Building workflow...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
-  const payload = GraphPayload(nodes, edges);
+  const payload = GraphPayload(nodes, edges, workflow_parameters);
   const query: Query = {
     query: query_name,
     data: {
@@ -457,6 +495,7 @@ interface IBuildAndRun {
   nodes: Node[];
   edges: Edge[];
   workflow_alerts: Query;
+  workflow_parameters: Record<string, unknown>;
 }
 
 const BuildAndRun = async ({
@@ -469,11 +508,12 @@ const BuildAndRun = async ({
   nodes,
   edges,
   workflow_alerts,
+  workflow_parameters,
 }: IBuildAndRun) => {
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
-  const payload = GraphPayload(nodes, edges);
+  const payload = GraphPayload(nodes, edges, workflow_parameters);
   const query: Query = {
     query: 'builder/build-and-run',
     data: {
@@ -523,10 +563,11 @@ const BuildAndRunToModule = async ({
   nodes,
   edges,
   workflow_alerts,
+  workflow_parameters,
 }: IBuildAndRunToModule) => {
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
-  const payload = GraphPayload(nodes, edges);
+  const payload = GraphPayload(nodes, edges, workflow_parameters);
   const query: Query = {
     query: 'builder/build-and-run',
     data: {
@@ -567,6 +608,7 @@ const BuildAndForceRunToModule = async ({
   nodes,
   edges,
   workflow_alerts,
+  workflow_parameters,
 }: IBuildAndRunToModule) => {
   if (snakemake_args.indexOf('--force') === -1) {
     snakemake_args = snakemake_args.concat(' --force');
@@ -582,6 +624,7 @@ const BuildAndForceRunToModule = async ({
     nodes,
     edges,
     workflow_alerts,
+    workflow_parameters,
   });
 };
 
@@ -640,9 +683,7 @@ const CheckNodeDependencies = async ({
   switch (status) {
     case 'ok':
       dispatchNodeList(
-        builderSetNodes(
-          app.setNodeColor(node, BuilderEngine.GetModuleTypeColor(node_type), nodes),
-        ),
+        builderSetNodes(app.setNodeColor(node, BuilderEngine.GetModuleTypeColor(node_type), nodes)),
       );
       break;
     case 'missing':
@@ -732,6 +773,52 @@ const UpdateNodeInfoKey = ({ action, dispatch, nodeinfo, nodes }: IUpdateNodeInf
     }
   } else {
     console.log('Node not found: ', nodeinfo);
+  }
+};
+
+interface IUpdateNodeParamBinding {
+  action: IPayloadRecord;
+  dispatch;
+  nodeinfo;
+  nodes: Node[];
+  param?: string;
+}
+
+const UpdateNodeParamBinding = ({
+  action,
+  dispatch,
+  nodeinfo,
+  nodes,
+  param,
+}: IUpdateNodeParamBinding): void => {
+  const node = getNodeById(nodeinfo.id, nodes) as Node;
+  if (!node) return;
+  const keys =
+    param !== undefined
+      ? ((action.payload as { keys?: string[] }).keys ?? [])
+      : (action.payload as unknown as string[]);
+  if (keys.length === 0) return;
+  const workflow = JSON.parse(JSON.stringify(node.data.config.config.config));
+  const key = keys[keys.length - 1];
+  let parent = workflow;
+  for (const part of keys.slice(0, -1)) {
+    parent = parent?.[part];
+  }
+  if (!parent || typeof parent !== 'object') return;
+  const metadataKey = `:${key}`;
+  const metadata = (parent[metadataKey] ?? {}) as Record<string, unknown>;
+  if (param === undefined) {
+    delete metadata.param;
+    if (Object.keys(metadata).length === 0) delete parent[metadataKey];
+    else parent[metadataKey] = metadata;
+  } else {
+    parent[metadataKey] = { ...metadata, param };
+  }
+  const newnodes = setNodeWorkflow(nodes, node.id, workflow);
+  if (newnodes !== null) {
+    dispatch(builderSetNodes(newnodes));
+    const newnode = getNodeById(nodeinfo.id, newnodes);
+    dispatch(builderNodeSelected(newnode));
   }
 };
 
@@ -934,7 +1021,10 @@ const OpenComposite = async ({ nodeId, dispatch, state }: IOpenComposite) => {
       dispatch(builderUpdateStatusText('Module did not expose a valid v2 scene.'));
       return;
     }
-    const graph = SceneToGraph(scene, state.builder.modules_list as unknown as Record<string, any>[]);
+    const graph = SceneToGraph(
+      scene,
+      state.builder.modules_list as unknown as Record<string, any>[],
+    );
     const tabId = `tab-${state.builder.activeTabId}-${nodeId}`;
     dispatch(
       builderAddSceneTab({
@@ -954,14 +1044,26 @@ const OpenComposite = async ({ nodeId, dispatch, state }: IOpenComposite) => {
   }
 };
 
+type TPayloadWorkflowParameters = (action: {
+  payload: Record<string, IWorkflowParameter>;
+  type: string;
+}) => void;
+
 interface ILoadScene {
   dispatchString: TPayloadString;
   dispatchNodeList: TPayloadNodeList;
   dispatchEdgeList: TPayloadEdgeList;
+  dispatchParameters: TPayloadWorkflowParameters;
   modules: Record<string, unknown>[];
 }
 
-const LoadScene = ({ dispatchString, dispatchNodeList, dispatchEdgeList, modules }: ILoadScene) => {
+const LoadScene = ({
+  dispatchString,
+  dispatchNodeList,
+  dispatchEdgeList,
+  dispatchParameters,
+  modules,
+}: ILoadScene) => {
   const element = document.createElement('input');
   element.setAttribute('type', 'file');
   element.setAttribute('accept', '.json');
@@ -977,6 +1079,9 @@ const LoadScene = ({ dispatchString, dispatchNodeList, dispatchEdgeList, modules
         const graph = SceneToGraph(scene, modules as unknown as Record<string, any>[]);
         dispatchNodeList(builderSetNodes(graph.nodes));
         dispatchEdgeList(builderSetEdges(graph.edges));
+        dispatchParameters(
+          builderSetWorkflowParameters(graph.parameters as Record<string, IWorkflowParameter>),
+        );
         dispatchString(builderUpdateStatusText('Scene loaded.'));
         return;
       }
@@ -1000,16 +1105,17 @@ interface ISaveScene {
   dispatch: TPayloadString;
   nodes: Node[];
   edges: Edge[];
+  parameters: Record<string, unknown>;
 }
 
-const SaveScene = ({ dispatch, nodes, edges }: ISaveScene) => {
+const SaveScene = ({ dispatch, nodes, edges, parameters }: ISaveScene) => {
   const build_nodes = nodes.filter((node) => node.type !== 'group');
   const is_v2 = build_nodes.every((node) => {
     const entry = node.data.config as Record<string, unknown>;
     return entry.source !== undefined;
   });
   const scene = is_v2
-    ? BuilderEngine.Instance.GetSceneJSON(nodes, edges)
+    ? BuilderEngine.Instance.GetSceneJSON(nodes, edges, parameters)
     : {
         nodes: nodes,
         edges: edges,

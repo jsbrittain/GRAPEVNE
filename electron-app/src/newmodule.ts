@@ -65,6 +65,12 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
   }
 
   const module_folder = path.join(config.repo, 'modules', project, config.foldername);
+  const payloads = new Map<string, Buffer>();
+  for (const file of [...config.scripts, ...config.resources]) {
+    if (file.filename && fs.existsSync(file.filename)) {
+      payloads.set(file.filename, fs.readFileSync(file.filename));
+    }
+  }
   if (fs.existsSync(module_folder)) {
     if (build_settings.overwrite_existing_module_folder) {
       console.warn('Module folder already exists, deleting...');
@@ -81,13 +87,19 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
   for (const script of config.scripts) {
     fs.mkdirSync(path.join(module_folder, 'workflow', 'scripts'), { recursive: true });
     const filename = path.basename(script.filename);
-    fs.copyFileSync(script.filename, path.join(module_folder, 'workflow', 'scripts', filename));
+    const destination = path.join(module_folder, 'workflow', 'scripts', filename);
+    const payload = payloads.get(script.filename);
+    if (payload) fs.writeFileSync(destination, payload);
+    else fs.copyFileSync(script.filename, destination);
     script.filename = filename;
   }
   for (const resource of config.resources) {
     fs.mkdirSync(path.join(module_folder, 'resources'), { recursive: true });
     const filename = path.basename(resource.filename);
-    fs.copyFileSync(resource.filename, path.join(module_folder, 'resources', filename));
+    const destination = path.join(module_folder, 'resources', filename);
+    const payload = payloads.get(resource.filename);
+    if (payload) fs.writeFileSync(destination, payload);
+    else fs.copyFileSync(resource.filename, destination);
     resource.filename = filename;
   }
 
@@ -96,7 +108,7 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
     throw new Error('Parameters must be a YAML mapping');
   }
   const module_name = config.name || config.foldername;
-  const module_version = '1.0.0';
+  const module_version = config.version || '1.0.0';
   const module_path = path.posix.join('modules', project, config.foldername);
   const ports = config.ports.map((port) => ({ ref: port, label: port }));
   const module_yaml: Query = {
@@ -240,6 +252,107 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
   }
 
   return { folder: module_folder, zip: zipfile, returncode: 0 };
+};
+
+export const LoadModule = async (event: Event, query: Query): Promise<Query> => {
+  const folder = String(((query['data'] as Query)?.['folder'] as string) ?? '');
+  if (!folder || !fs.existsSync(folder)) throw new Error('Module folder not found: ' + folder);
+  const module_folder = path.resolve(folder);
+  const module_file = path.join(module_folder, 'module.yaml');
+  if (!fs.existsSync(module_file)) throw new Error('module.yaml not found in ' + module_folder);
+  const module = (yaml.load(fs.readFileSync(module_file, 'utf8')) as Query) ?? {};
+  const params = (module.params ?? {}) as Query;
+  const defaultsFile = params.defaults;
+  const defaultsPath = defaultsFile ? path.join(module_folder, String(defaultsFile)) : '';
+  const defaults =
+    defaultsPath && fs.existsSync(defaultsPath)
+      ? ((yaml.load(fs.readFileSync(defaultsPath, 'utf8')) as Query) ?? {})
+      : {};
+  const envFile = module.environment;
+  const envPath = envFile ? path.join(module_folder, String(envFile)) : '';
+  const env = envPath && fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf8') : '';
+
+  // Locate the containing v2 repository and project.
+  let repo = module_folder;
+  while (!fs.existsSync(path.join(repo, 'grapevne.repo.yaml')) && path.dirname(repo) !== repo) {
+    repo = path.dirname(repo);
+  }
+  const relative = path.relative(repo, module_folder).split(path.sep);
+  const project = relative.length >= 2 && relative[0] === 'modules' ? relative[1] : '';
+
+  const snakefile = path.join(module_folder, String(module.entrypoint ?? 'workflow/Snakefile'));
+  const snake = fs.existsSync(snakefile) ? fs.readFileSync(snakefile, 'utf8') : '';
+
+  const parseGvne = (kind: 'input' | 'output') => {
+    const rows: Query[] = [];
+    const re = new RegExp(
+      `^\\s*(?:([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*)?gvne\\.${kind}\\(\"([^\"]*)\",\\s*\"([^\"]*)\"\\)`,
+      'gm',
+    );
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(snake))) {
+      rows.push({
+        id: rows.length + 1,
+        ...(kind === 'input'
+          ? { port: match[2], label: match[1] ?? '' }
+          : { label: match[1] ?? '' }),
+        filename: match[3],
+      });
+    }
+    return rows;
+  };
+
+  const directiveMatch = snake.match(/^\s{4}(shell|run|script):\s*$/m);
+  let command = '';
+  if (directiveMatch) {
+    const after = snake.slice(directiveMatch.index! + directiveMatch[0].length);
+    const block = after.match(/^\s*"""([\s\S]*?)"""/m);
+    if (block) {
+      command = block[1]
+        .split('\n')
+        .map((line) => line.replace(/^        /, ''))
+        .join('\n')
+        .trim();
+    } else {
+      const single = after.match(/^\s*["']([^"']*)["']/m);
+      if (single) command = single[1];
+    }
+  }
+
+  return {
+    query: 'newmodule/load',
+    returncode: 0,
+    body: {
+      folder: module_folder,
+      config: {
+        name: String(module.name ?? path.basename(module_folder)),
+        version: String(module.version ?? '1.0.0'),
+        foldername: path.basename(module_folder),
+        repo,
+        project,
+        docstring: String(module.description ?? ''),
+        ports: ((module.ports ?? []) as Query[]).map((port) => String(port.ref)),
+        params: Object.keys(defaults).length ? yaml.dump(defaults, { lineWidth: -1 }) : '',
+        input_files: parseGvne('input'),
+        output_files: parseGvne('output'),
+        env,
+        scripts: ((module.scripts ?? []) as string[]).map((file) => ({
+          id: file,
+          label: path.basename(file),
+          filename: path.join(module_folder, file),
+          isfolder: false,
+        })),
+        resources: ((module.resources ?? []) as string[]).map((file) => ({
+          id: file,
+          label: path.basename(file),
+          filename: path.join(module_folder, file),
+          isfolder: false,
+        })),
+        command_directive: directiveMatch?.[1] ?? 'shell',
+        command,
+      },
+    },
+  };
 };
 
 export const CondaSearch = async (event: Event, query: Query): Promise<Query> => {

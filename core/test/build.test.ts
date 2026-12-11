@@ -109,6 +109,27 @@ test("resolves parameter links and strips link metadata", () => {
   }
 });
 
+test("resolves workflow parameter bindings", () => {
+  const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
+  try {
+    const scene = loadScene(SCENE);
+    scene.parameters = {
+      input_path: { type: "string", default: "results/workflow/input.csv" },
+    };
+    scene.nodes[1].config = {
+      input: "ignored",
+      ":input": { param: "input_path" },
+    };
+    const result = buildScene(scene, loadRepository(REPO), output);
+    const config = parseYaml(readFileSync(result.config, "utf8")) as Record<string, unknown>;
+    const inner = (config.copy_run as Record<string, unknown>).config as Record<string, unknown>;
+    assert.equal(inner.input, "results/workflow/input.csv");
+    assert.equal(inner[":input"], undefined);
+  } finally {
+    rmSync(output, { recursive: true, force: true });
+  }
+});
+
 test("rejects an unconnected required port", () => {
   const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
   const scenePath = join(output, "scene.json");

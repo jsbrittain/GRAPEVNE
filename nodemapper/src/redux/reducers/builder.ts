@@ -2,7 +2,7 @@ import * as actions from '../actions';
 
 import { createReducer } from '@reduxjs/toolkit';
 import { Edge, Node } from 'NodeMap/scene/Flow';
-import { ConfigPaneDisplay, ISceneTab } from 'redux/types';
+import { ConfigPaneDisplay, ISceneTab, IWorkflowParameter } from 'redux/types';
 
 export interface IModulesListConfig {
   config: {};
@@ -23,6 +23,7 @@ export interface IModulesListEntry {
   type: 'source' | 'module';
   composite?: boolean;
   scene?: string;
+  params_schema?: Record<string, unknown>;
   ports?: Record<string, unknown>[];
   outputs?: Record<string, unknown>[];
   source?: Record<string, unknown>;
@@ -46,6 +47,7 @@ export interface IBuilderState {
   selected_nodes: Node[];
   tabs: ISceneTab[];
   activeTabId: string;
+  workflow_parameters: Record<string, IWorkflowParameter>;
 
   // react-flow parameters
   nodes: Node[];
@@ -81,6 +83,7 @@ const builderStateInit: IBuilderState = {
     },
   ],
   activeTabId: 'root',
+  workflow_parameters: {},
 
   // react-flow parameters
   nodes: default_nodes,
@@ -217,6 +220,10 @@ const builderReducer = createReducer(builderStateInit, (builder) => {
     })
     .addCase(actions.builderSetSelectedNodes, (state, action) => {
       state.selected_nodes = action.payload;
+      console.info('[Reducer] ' + action.type);
+    })
+    .addCase(actions.builderSetWorkflowParameters, (state, action) => {
+      state.workflow_parameters = action.payload;
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.builderAddSceneTab, (state, action) => {

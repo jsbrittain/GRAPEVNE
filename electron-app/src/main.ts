@@ -209,6 +209,7 @@ app.whenReady().then(() => {
 
   // NewModule
   ipcMain.handle('newmodule/build', handles.newmodule_Build);
+  ipcMain.handle('newmodule/load', handles.newmodule_Load);
   ipcMain.handle('newmodule/env-conda-search', handles.newmodule_CondaSearch);
   ipcMain.handle('newmodule/open-module-folder', handles.newmodule_OpenModuleFolder);
 

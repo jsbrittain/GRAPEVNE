@@ -43,6 +43,20 @@ export function resolveParameterLinks(scene: Scene, repo: Repository): Scene {
   for (const node of scene.nodes) byName.set(node.name, node);
   const resolved = new Map<string, Values>();
 
+  const resolveWorkflowParameter = (name: unknown): unknown => {
+    const key = String(name ?? "");
+    const parameter = scene.parameters?.[key];
+    if (!parameter) {
+      throw new SchemaValidationError(`Unknown workflow parameter '${key}'`);
+    }
+    if (parameter.default === undefined) {
+      throw new SchemaValidationError(
+        `Workflow parameter '${key}' has no default value`,
+      );
+    }
+    return parameter.default;
+  };
+
   const resolveLink = (link: unknown, stack: Set<string>): unknown => {
     if (!Array.isArray(link) || link.length < 2 || typeof link[0] !== "string") {
       throw new SchemaValidationError("Invalid parameter link");
@@ -70,7 +84,9 @@ export function resolveParameterLinks(scene: Scene, repo: Repository): Scene {
     for (const [key, child] of Object.entries(value)) {
       if (key.startsWith(":")) continue;
       const metadata = value[`:${key}`];
-      if (isRecord(metadata) && metadata.link !== undefined) {
+      if (isRecord(metadata) && metadata.param !== undefined) {
+        result[key] = clean(resolveWorkflowParameter(metadata.param), stack);
+      } else if (isRecord(metadata) && metadata.link !== undefined) {
         result[key] = clean(resolveLink(metadata.link, stack), stack);
       } else {
         result[key] = clean(child, stack);
