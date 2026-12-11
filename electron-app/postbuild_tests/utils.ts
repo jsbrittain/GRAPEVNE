@@ -194,7 +194,7 @@ const OverwriteInputField = async (element: webdriver.WebElement, newvalue: stri
   await element.sendKeys(Key.chord(Key.CONTROL, 'a'));
   await element.sendKeys(Key.BACK_SPACE);
   // Finally, delete any remaining text in the input field and replace with the new value
-  const oldvalue = await element.getAttribute('value');
+  const oldvalue = (await element.getAttribute('value')) ?? '';
   let s = '';
   for (let k = 0; k < oldvalue.length; k++) s += Key.BACK_SPACE;
   s += newvalue + Key.ENTER;

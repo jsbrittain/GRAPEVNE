@@ -26,7 +26,7 @@ core. It is **not** managed by a root workspace.
 | Path | Language | Role |
 | --- | --- | --- |
 | `nodemapper/` | TypeScript / React 19 / Redux Toolkit / React Flow | The renderer UI (builder canvas, settings, module editor, terminal). |
-| `electron-app/` | TypeScript / Electron 37 | Desktop shell, IPC handlers, local/GitHub v2 discovery, new-module generator, core bridge and Snakemake launcher. |
+| `electron-app/` | TypeScript / Electron 44 | Desktop shell, IPC handlers, local/GitHub v2 discovery, new-module generator, core bridge and Snakemake launcher. |
 | `builder/` | Python 3.12+ | Legacy converter retained for history/tests; no longer shipped. |
 | `runner/` | Python 3.12+ | Legacy Snakemake/Git wrapper retained for history/tests; no longer shipped. |
 | `core/` | TypeScript / Node | Node-first v2 core: schema/model/repository validation, build, lockfile, Git, Snakemake CLI adapter and `gvne` CLI. |
@@ -174,8 +174,8 @@ download.
 
 ### Prerequisites
 
-- Node.js 22 and Yarn 4.3.1 (managed by `corepack`; version pinned in
-  `.yarnrc.yml` / `.yarn/releases`).
+- Node.js 24 LTS and Yarn 4.19.0 (managed by `corepack`; version pinned by
+  each component’s `packageManager` field).
 - Python 3.13 and [`uv`](https://github.com/astral-sh/uv) only for the legacy
   `builder/` and `runner/` test suites. The Electron application no longer ships
   Python application code.
