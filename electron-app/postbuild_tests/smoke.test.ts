@@ -147,9 +147,10 @@ describe('v2 smoke', () => {
         },
       };
       const result = (await driver.executeScript(
-        'return window.builderAPI.BuildAndRun(arguments[0]).then((r) => ({ returncode: r.returncode, body: r.body }));',
+        'return window.builderAPI.BuildAndRun(arguments[0]).then((r) => ({ returncode: r.returncode, body: r.body, data: r.data }));',
         query,
-      )) as { returncode: number; body: { workdir?: string } };
+      )) as { returncode: number; body: { workdir?: string }; data?: Record<string, unknown> };
+      if (result.returncode !== 0) console.error('BuildAndRun failure', JSON.stringify(result));
       expect(result.returncode).toEqual(0);
       expect(result.body.workdir).toBeTruthy();
       expect(
