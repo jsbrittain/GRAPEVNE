@@ -54,9 +54,10 @@ export const builderAddSceneTab = createAction<ISceneTab>('builder/add-scene-tab
 export const builderActivateSceneTab = createAction<string>('builder/activate-scene-tab');
 export const builderCloseSceneTab = createAction<string>('builder/close-scene-tab');
 export const builderSaveModuleScene = createAction('builder/save-module-scene');
-export const builderSetWorkflowParameters = createAction<
-  Record<string, IWorkflowParameter>
->('builder/set-workflow-parameters');
+export const builderForkModule = createAction<string>('builder/fork-module');
+export const builderSetWorkflowParameters = createAction<Record<string, IWorkflowParameter>>(
+  'builder/set-workflow-parameters',
+);
 export const builderBindNodeParam = createAction<{ keys: string[]; param: string }>(
   'builder/bind-node-param',
 );

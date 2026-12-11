@@ -308,6 +308,10 @@ export const builderMiddleware = ({ getState, dispatch }) => {
           SaveModuleScene({ dispatch, state });
           break;
 
+        case 'builder/fork-module':
+          ForkModule({ dispatch, state, destinationRepo: action.payload });
+          break;
+
         case 'builder/open-composite':
           OpenComposite({
             nodeId: action.payload,
@@ -979,6 +983,65 @@ const SetEdges = ({ edges, edge_type, dispatch }: ISetEdges) => {
   }
 };
 
+const ForkModule = async ({
+  dispatch,
+  state,
+  destinationRepo,
+}: {
+  dispatch: any;
+  state: IState;
+  destinationRepo: string;
+}) => {
+  const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
+  if (!tab || !tab.source || !tab.readonly) return;
+  dispatch(builderUpdateStatusText(`Forking ${tab.title}...`));
+  try {
+    const response = await builderAPI.ForkModule({
+      query: 'builder/fork-module',
+      data: {
+        source: tab.source,
+        repoRoot: tab.repoRoot,
+        destinationRepo,
+      },
+    });
+    if (response['returncode'] !== 0) {
+      const detail =
+        ((response['data'] as Record<string, unknown> | undefined)?.['stderr'] as string) ??
+        'Unable to fork module.';
+      dispatch(builderUpdateStatusText(detail));
+      return;
+    }
+    const body = response['body'] as Record<string, unknown>;
+    const scene = body['scene'] as Record<string, unknown> | undefined;
+    if (!scene) {
+      dispatch(builderUpdateStatusText('Forked module did not expose a scene.'));
+      return;
+    }
+    const graph = SceneToGraph(
+      scene,
+      state.builder.modules_list as unknown as Record<string, any>[],
+    );
+    dispatch(
+      builderAddSceneTab({
+        id: tab.id,
+        title: tab.title,
+        parentId: tab.parentId,
+        parentNodeId: tab.parentNodeId,
+        readonly: false,
+        nodes: graph.nodes,
+        edges: graph.edges,
+        source: body['source'] as Record<string, unknown>,
+        repoRoot: body['repoRoot'] as string,
+        parameters: graph.parameters,
+      }),
+    );
+    dispatch(builderGetRemoteModules());
+    dispatch(builderUpdateStatusText(`Forked ${tab.title} to ${destinationRepo}.`));
+  } catch (error) {
+    dispatch(builderUpdateStatusText(`Unable to fork module: ${String(error)}`));
+  }
+};
+
 const SaveModuleScene = async ({ dispatch, state }: { dispatch: any; state: IState }) => {
   const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
   if (!tab || !tab.source || tab.readonly) return;
@@ -1011,7 +1074,6 @@ const SaveModuleScene = async ({ dispatch, state }: { dispatch: any; state: ISta
 };
 
 interface IOpenComposite {
-
   nodeId: string;
   dispatch: any;
   state: IState;
@@ -1078,9 +1140,7 @@ const OpenComposite = async ({ nodeId, dispatch, state }: IOpenComposite) => {
     );
     dispatch(
       builderUpdateStatusText(
-        source.type === 'local'
-          ? `Opened ${entry.name}.`
-          : `Opened ${entry.name} (read-only).`,
+        source.type === 'local' ? `Opened ${entry.name}.` : `Opened ${entry.name} (read-only).`,
       ),
     );
   } catch (error) {

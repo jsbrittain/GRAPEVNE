@@ -46,7 +46,7 @@ Once you have found it, drag the module onto the canvas. Select the module on th
 
 While viewing the module information you may have noticed the `Open module` button in the top-right corner. The same action is available by double-clicking the module on the canvas. This opens the module's internal scene in a new tab without replacing the parent workflow. Use the tab strip to return to the root workflow.
 
-Local composite modules can be edited in their tab and written back with **Save module**. Remote composite modules remain read-only until forked into a local repository. The parent canvas is not modified by opening a composite module, and building still runs from the root workflow and flattens composite modules in the core. Workflow parameters defined on the root workflow are available to bindings inside nested scenes.
+Local composite modules can be edited in their tab and written back with **Save module**. Remote composite modules are read-only until you choose **Fork module**, select a local v2 repository, and let GRAPEVNE copy the module there. The parent canvas is not modified by opening a composite module, and building still runs from the root workflow and flattens composite modules in the core. Workflow parameters defined on the root workflow are available to bindings inside nested scenes.
 
 Let's try running some workflows with the new module. First, clear the scene by selecting `Build & Run` and then `Delete Test Build` from the drop-down menu. Now drag the `FilterAndAgg` module onto the canvas, along with the `Download` module and the `Plot` module. Connect them together so that `Download` - `FilterAndAgg` - `Plot`. Remember to change the parameters of `Download` so that we download the correct data:
 ```{yaml}
