@@ -75,6 +75,10 @@ interface HighlightedJSONProps {
 const HighlightedJSON = (props: HighlightedJSONProps) => {
   const display_module_settings = useAppSelector((state) => state.settings.display_module_settings);
   const [menu, setMenu] = useState(null);
+  const readOnly = useAppSelector((state) => {
+    const tab = state.builder.tabs.find((item) => item.id === state.builder.activeTabId);
+    return tab?.readonly ?? false;
+  });
 
   // Parse JSON string
   const json_str: string = props.json;
@@ -107,7 +111,13 @@ const HighlightedJSON = (props: HighlightedJSONProps) => {
     >
       <ThemeProvider theme={parametersTheme}>
         <SimpleTreeView defaultExpandedItems={concertinaIfHierarchicalModule(json)}>
-          <HighlightJSON keylist={[]} json={json} setMenu={setMenu} nodeid={props.nodeid} />
+          <HighlightJSON
+            keylist={[]}
+            json={json}
+            setMenu={setMenu}
+            nodeid={props.nodeid}
+            readOnly={readOnly}
+          />
         </SimpleTreeView>
       </ThemeProvider>
 

@@ -37,7 +37,7 @@ const SnakemakeOptions: React.FC<{ labelWidth: string }> = ({ labelWidth }) => {
           <Typography variant="body1">Backend:</Typography>
         </Box>
         <Select
-          defaultValue={snakemake_backend}
+          value={snakemake_backend}
           onChange={(e) => selectSnakemakeBackend(e.target.value)}
           style={{ width: '100%' }}
           size="small"

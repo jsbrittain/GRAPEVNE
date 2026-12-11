@@ -107,6 +107,7 @@ export default function ParameterList({
   onclose,
   ...props
 }: ParameterListProps) {
+  const dispatch = useAppDispatch();
   const nodes = useAppSelector((state) => state.builder.nodes);
   const edges = useAppSelector((state) => state.builder.edges);
   const [showAllNodes, setShowAllNodes] = React.useState(false);
@@ -120,7 +121,6 @@ export default function ParameterList({
     return null;
   }
   const node_name = getNodeName(node_to);
-  const dispatch = useAppDispatch();
   let nodeId = 0;
 
   // Format keyitem and keylist together

@@ -173,6 +173,30 @@ describe('v2 smoke', () => {
   );
 
   test(
+    'loads a v2 composite module scene from a local repository',
+    async () => {
+      const repoRoot = process.env.GRAPEVNE_REPO_ROOT ?? path.resolve(__dirname, '..', '..');
+      const repoPath = path.join(repoRoot, 'examples', 'v2-repo');
+      const source = {
+        type: 'local',
+        repo: 'test-repo',
+        manifest_version: 2,
+        path: 'modules/Tutorial/pipeline',
+        ref: { kind: 'branch', value: 'main' },
+      };
+      const result = (await driver.executeScript(
+        'return window.builderAPI.GetModuleScene(arguments[0]).then((r) => ({ returncode: r.returncode, body: r.body }));',
+        { query: 'builder/get-module-scene', data: { source, repoRoot: repoPath } },
+      )) as { returncode: number; body: Record<string, any> };
+      expect(result.returncode).toEqual(0);
+      expect(result.body.scene.schema_version).toEqual(2);
+      expect(result.body.module.scene).toEqual('scene.json');
+      expect(result.body.scene.nodes).toHaveLength(1);
+    },
+    ONE_MINUTE,
+  );
+
+  test(
     'shows the prepared runtime in settings',
     async () => {
       await driver.findElement(By.id('btnSidenavSettings')).click();

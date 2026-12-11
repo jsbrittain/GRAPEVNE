@@ -258,9 +258,18 @@ params:
     link: ["module1", "config", "params", "param1"]
 ```
 
-`ResolveParameterLinks` walks the path through the referenced module's config
-and substitutes the value. Links can chain; lookup falls back from module name to
-rule name. Cycles are not detected.
+`resolveParameterLinks` walks the path through the referenced module's config,
+substitutes the value, detects cycles, and strips the `:key` metadata before the
+workflow config is written. Links can chain. The builder resolves links by node
+name; renaming a node updates links that refer to it.
+
+### 6.5 Builder workspace tabs
+
+The builder keeps a root workflow tab and opens composite modules as additional
+read-only scene tabs. Double-clicking a composite node (or using **Open module**)
+loads the module's `module.yaml: scene` through `builder/get-module-scene`.
+Building still happens from the root workflow and flattens composite modules in
+the core. Editing/forking a nested remote module is a later step.
 
 ## 7. Security and trust boundaries
 

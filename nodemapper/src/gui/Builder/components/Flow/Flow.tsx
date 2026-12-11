@@ -6,6 +6,7 @@ import {
   builderAddNode,
   builderNodeDeselected,
   builderNodeSelected,
+  builderOpenComposite,
   builderSetConfigFiles,
   builderSetEdges,
   builderSetNodes,
@@ -106,6 +107,10 @@ const Flow = () => {
   const node_spacing_x = useAppSelector((state) => state.settings.node_spacing_x);
   const node_spacing_y = useAppSelector((state) => state.settings.node_spacing_y);
   const snapToGrid = useAppSelector((state) => state.settings.snap_to_grid);
+  const activeTab = useAppSelector((state) =>
+    state.builder.tabs.find((tab) => tab.id === state.builder.activeTabId),
+  );
+  const readOnly = activeTab?.readonly ?? false;
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [interactive] = useState(true);
   const [showNodeContextMenu, setShowNodeContextMenu] = useState(null);
@@ -114,6 +119,7 @@ const Flow = () => {
   const ref = useRef(null);
 
   const onNodesChange = (changes: NodeChange[]) => {
+    if (readOnly) return;
     // Allow node removal to be handled by onNodesDelete
     if (changes.some((change) => change.type === 'remove')) {
       return;
@@ -123,10 +129,12 @@ const Flow = () => {
   };
 
   const onEdgesChange = (changes: EdgeChange[]) => {
+    if (readOnly) return;
     dispatch(builderSetEdges(applyEdgeChanges(changes, edges)));
   };
 
   const onConnect = (connection: Connection) => {
+    if (readOnly) return;
     dispatch(builderSetEdges(addEdge({ ...connection, type: edge_type }, edges)));
   };
 
@@ -139,6 +147,12 @@ const Flow = () => {
   const onNodeClick = (event: React.MouseEvent, node: Node) => {
     closeContextMenus();
     dispatch(builderNodeSelected(node));
+  };
+
+  const onNodeDoubleClick = (event: React.MouseEvent, node: Node) => {
+    event.stopPropagation();
+    const entry = node.data.config as Record<string, unknown>;
+    if (entry.composite) dispatch(builderOpenComposite(node.id));
   };
 
   const positionContextMenu = (event: React.MouseEvent) => {
@@ -157,6 +171,7 @@ const Flow = () => {
   const onNodeContextMenu = (event: React.MouseEvent, node: Node) => {
     // Prevent native context menu from showing
     event.preventDefault();
+    if (readOnly) return;
     // Close module parameters pane (if open)
     dispatch(builderNodeDeselected());
     // Open relevant context menu
@@ -213,6 +228,7 @@ const Flow = () => {
   };
 
   const onNodesDelete = (removed_nodes: Node[]) => {
+    if (readOnly) return;
     // Strip any active links to the removed nodes
     RemoveLinkParameters(removed_nodes);
     // Close module parameters pane (if open)
@@ -230,6 +246,7 @@ const Flow = () => {
 
   const onDrop = (event) => {
     event.preventDefault();
+    if (readOnly) return;
     const type = event.dataTransfer.getData('flow-diagram-node');
     // check if the dropped element is valid
     if (typeof type === 'undefined' || !type) {
@@ -383,6 +400,7 @@ const Flow = () => {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onNodeClick={onNodeClick}
+        onNodeDoubleClick={onNodeDoubleClick}
         onNodeContextMenu={onNodeContextMenu}
         onNodesDelete={onNodesDelete}
         onPaneClick={onPaneClick}
@@ -391,6 +409,8 @@ const Flow = () => {
         onSelectionChange={onSelectionChange}
         proOptions={proOptions}
         snapToGrid={snapToGrid}
+        nodesDraggable={!readOnly}
+        nodesConnectable={!readOnly}
       >
         <MiniMap pannable zoomable />
         <Controls showInteractive={interactive} />

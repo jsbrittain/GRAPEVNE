@@ -39,6 +39,7 @@ export function readValues(
   module: ModuleMeta,
   node: SceneNode,
   scene: Scene,
+  validate = true,
 ): Record<string, unknown> {
   const moduleDir = moduleDirectory(module);
   const values: Record<string, unknown> = {};
@@ -51,7 +52,7 @@ export function readValues(
   } else if (node.config && typeof node.config === "object") {
     Object.assign(values, node.config);
   }
-  if (module.paramsSchema) {
+  if (validate && module.paramsSchema) {
     const schemaPath = join(moduleDir, module.paramsSchema);
     const schema = JSON.parse(readFileSync(schemaPath, "utf8")) as object;
     validateAgainstSchema(values, schema, `${module.name} params`);

@@ -4,6 +4,7 @@ import { SchemaValidationError } from "./errors.js";
 import type { Repository, Scene, SceneNode } from "./model.js";
 import { loadScene, moduleDirectory } from "./model.js";
 import { moduleForNode } from "./module-utils.js";
+import { resolveParameterLinks } from "./parameter-links.js";
 
 interface Rewrite {
   node: string;
@@ -43,7 +44,11 @@ export function expandScene(
     }
 
     const embeddedPath = join(moduleDirectory(module), module.scene);
-    const embedded = expandScene(loadScene(embeddedPath), repo, new Set([...stack, module.name]));
+    const embedded = expandScene(
+      resolveParameterLinks(loadScene(embeddedPath), repo),
+      repo,
+      new Set([...stack, module.name]),
+    );
     const embeddedDir = dirname(embeddedPath);
 
     if (module.outputs.length !== 1 || !module.outputs[0]?.mapping) {
