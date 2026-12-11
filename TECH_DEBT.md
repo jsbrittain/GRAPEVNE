@@ -96,7 +96,7 @@
 | TD-071 | P2 | product/legacy | Decided | 0 | No declared support/deprecation policy for a no-user reset |
 | TD-072 | P1 | architecture/packaging | Resolved | 3 | PyInstaller sidecar removed; legacy Python dirs are dev-only |
 | TD-073 | P1 | UI/migration | Resolved | 3 | V2-native editing, wizard and legacy scene import in place |
-| TD-074 | P2 | tests/UI | In progress | 3 | Packaged v2 smoke now covers remote list + build |
+| TD-074 | P2 | tests/UI | In progress | 3 | Packaged E2E covers list/build/run; scene round-trip remains |
 
 ---
 
@@ -1365,11 +1365,11 @@ application process.
 
 **Problem:** The original Selenium suite exercises v1 modules and the removed
 Python sidecar. It cannot run against the v2-only application. The current
-post-build job verifies the default remote repository, module list and a v2
-workflow build.
+post-build job verifies the default remote repository, module list, a v2
+workflow build and a connected multi-module build-and-run.
 
-**Fix:** Add packaged-app v2 tests covering connection, build-and-run and scene
-save/load. Keep the current smoke test as the fast gate until then.
+**Fix:** Add packaged-app scene save/load coverage. Keep the current list/build/
+run checks as the fast gate until then.
 
 **Tests:** packaged app builds; remote v2 module list loads; v2 build and scene
 round-trip succeed.
