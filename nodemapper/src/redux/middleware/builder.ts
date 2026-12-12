@@ -51,7 +51,9 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, state.builder.nodes),
             package_modules: false,
+            publish: false,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
           });
@@ -77,7 +79,9 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, selected_nodes),
             package_modules: false,
+            publish: false,
             nodes: selected_nodes,
             edges: selected_edges,
           });
@@ -94,7 +98,9 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, state.builder.nodes),
             package_modules: false,
+            publish: false,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
           });
@@ -111,7 +117,9 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: [],
             package_modules: true,
+            publish: true,
             nodes: state.builder.nodes,
             edges: state.builder.edges,
           });
@@ -125,6 +133,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, state.builder.nodes),
             nodes: state.builder.nodes,
             edges: state.builder.edges,
           });
@@ -139,6 +148,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, state.builder.nodes),
             nodes: state.builder.nodes,
             edges: state.builder.edges,
           });
@@ -153,6 +163,7 @@ export const builderMiddleware = ({ getState, dispatch }) => {
             snakemake_backend: state.settings.snakemake_backend,
             environment_variables: state.settings.environment_variables,
             workflow_parameters: state.builder.workflow_parameters,
+            localRepositories: LocalRepositoryRoots(state, state.builder.nodes),
             nodes: state.builder.nodes,
             edges: state.builder.edges,
           });
@@ -382,13 +393,31 @@ interface IBuildAs {
   nodes: Node[];
   edges: Edge[];
   workflow_parameters: Record<string, unknown>;
+  localRepositories: string[];
+  publish: boolean;
 }
+
+const LocalRepositoryRoots = (state: IState, nodes: Node[]): string[] => {
+  const configured = state.settings.repositories
+    .filter((repository) => repository.active && repository.type === 'local')
+    .map((repository) => repository.repo);
+  const fromNodes = nodes
+    .map((node) => {
+      const entry = node.data.config as Record<string, unknown>;
+      const repo = entry.repo as Record<string, unknown> | undefined;
+      return repo?.type === 'local' ? repo.url : undefined;
+    })
+    .filter((value): value is string => typeof value === 'string');
+  return [...new Set([...configured, ...fromNodes])];
+};
 
 const GraphPayload = (
   nodes: Node[],
   edges: Edge[],
   workflow_parameters: Record<string, unknown>,
-): { content: Record<string, unknown>; repoRoot: string } => {
+  localRepositories: string[],
+  publish: boolean,
+): { content: Record<string, unknown>; localRepositories: string[] } => {
   const app = BuilderEngine.Instance;
   const build_nodes = nodes.filter((node) => node.type !== 'group');
   if (build_nodes.length === 0) throw new Error('Add at least one module before building.');
@@ -400,22 +429,22 @@ const GraphPayload = (
   ) {
     throw new Error('Only v2 modules with an explicit source can be built.');
   }
-  const repo_roots = [
-    ...new Set(
-      build_nodes
-        .map((node) => {
-          const entry = node.data.config as Record<string, unknown>;
-          return (entry.repo as Record<string, unknown> | undefined)?.url;
-        })
-        .filter((value): value is string => typeof value === 'string'),
-    ),
-  ];
-  if (repo_roots.length !== 1) {
-    throw new Error('A workflow must use modules from exactly one repository.');
+  if (publish) {
+    const local = build_nodes.find((node) => {
+      const source = (node.data.config as Record<string, unknown>).source as
+        | Record<string, unknown>
+        | undefined;
+      return source?.type !== 'github';
+    });
+    if (local) {
+      throw new Error(
+        `Publishing requires online modules. '${local.data.config.name}' uses a local repository.`,
+      );
+    }
   }
   return {
     content: app.GetSceneJSON(nodes, edges, workflow_parameters),
-    repoRoot: repo_roots[0],
+    localRepositories,
   };
 };
 
@@ -432,13 +461,15 @@ const BuildAs = async ({
   nodes,
   edges,
   workflow_parameters,
+  localRepositories,
+  publish,
 }: IBuildAs) => {
   dispatchString(builderUpdateStatusText('Building workflow...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
-  let payload: { content: Record<string, unknown>; repoRoot: string };
+  let payload: { content: Record<string, unknown>; localRepositories: string[] };
   try {
-    payload = GraphPayload(nodes, edges, workflow_parameters);
+    payload = GraphPayload(nodes, edges, workflow_parameters, localRepositories, publish);
   } catch (error) {
     const detail = String(error);
     dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
@@ -451,7 +482,8 @@ const BuildAs = async ({
     data: {
       format: 'Snakefile',
       content: payload.content,
-      repoRoot: payload.repoRoot,
+      localRepositories: payload.localRepositories,
+      publish: publish,
       targets: app.GetLeafNodeNames(nodes, edges),
       build_path: build_path,
       args: snakemake_args,
@@ -499,6 +531,7 @@ interface IBuildAndRun {
   nodes: Node[];
   edges: Edge[];
   workflow_parameters: Record<string, unknown>;
+  localRepositories: string[];
 }
 
 const BuildAndRun = async ({
@@ -510,13 +543,14 @@ const BuildAndRun = async ({
   nodes,
   edges,
   workflow_parameters,
+  localRepositories,
 }: IBuildAndRun) => {
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
-  let payload: { content: Record<string, unknown>; repoRoot: string };
+  let payload: { content: Record<string, unknown>; localRepositories: string[] };
   try {
-    payload = GraphPayload(nodes, edges, workflow_parameters);
+    payload = GraphPayload(nodes, edges, workflow_parameters, localRepositories, false);
   } catch (error) {
     const detail = String(error);
     dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
@@ -529,7 +563,7 @@ const BuildAndRun = async ({
     data: {
       format: 'Snakefile',
       content: payload.content,
-      repoRoot: payload.repoRoot,
+      localRepositories: payload.localRepositories,
       targets: app.GetLeafNodeNames(nodes, edges),
       args: snakemake_args,
       backend: snakemake_backend,
@@ -578,12 +612,13 @@ const BuildAndRunToModule = async ({
   nodes,
   edges,
   workflow_parameters,
+  localRepositories,
 }: IBuildAndRunToModule) => {
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
-  let payload: { content: Record<string, unknown>; repoRoot: string };
+  let payload: { content: Record<string, unknown>; localRepositories: string[] };
   try {
-    payload = GraphPayload(nodes, edges, workflow_parameters);
+    payload = GraphPayload(nodes, edges, workflow_parameters, localRepositories, false);
   } catch (error) {
     const detail = String(error);
     dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
@@ -596,7 +631,7 @@ const BuildAndRunToModule = async ({
     data: {
       format: 'Snakefile',
       content: payload.content,
-      repoRoot: payload.repoRoot,
+      localRepositories: payload.localRepositories,
       targets: [nodename],
       args: snakemake_args,
       backend: snakemake_backend,
@@ -628,6 +663,7 @@ const BuildAndForceRunToModule = async ({
   nodes,
   edges,
   workflow_parameters,
+  localRepositories,
 }: IBuildAndRunToModule) => {
   if (snakemake_args.indexOf('--force') === -1) {
     snakemake_args = snakemake_args.concat(' --force');
@@ -642,6 +678,7 @@ const BuildAndForceRunToModule = async ({
     nodes,
     edges,
     workflow_parameters,
+    localRepositories,
   });
 };
 

@@ -214,26 +214,26 @@ gvne:
   namespace: copy_run
 ```
 
-Module authors use a tiny, dependency-free helper (`runtime/gvne_helper.py`)
+Module authors use a tiny, dependency-free helper (`runtime/grapevne_helper.py`)
 copied into the generated workflow:
 
 ```python
 configfile: "config/config.yaml"
-from gvne_helper import Gvne
-gvne = Gvne(config)
+from grapevne_helper import Grapevne
+gv = Grapevne(config)
 
 rule copy:
-    input: gvne.input("in", "data.csv")
-    output: gvne.output("out", "data.csv")
-    params: threshold = gvne.param("threshold", 0.5)
+    input: gv.input("in", "data.csv")
+    output: gv.output("out", "data.csv")
+    params: threshold = gv.param("threshold", 0.5)
 ```
 
 Rules:
 
 - No `grapevne` import or runtime `pip install`.
-- `gvne.input` returns `None` for an unconnected optional port.
-- `gvne.output` maps the module output ref to its generated namespace.
-- `gvne.param` reads top-level config values; defaults are optional.
+- `gv.input` returns `None` for an unconnected optional port.
+- `gv.output` maps the module output ref to its generated namespace.
+- `gv.param` reads top-level config values; defaults are optional.
 - Standalone runs fall back to `results/<port>/...` and `results/<output>/...`.
 
 ## 7. Scene v2

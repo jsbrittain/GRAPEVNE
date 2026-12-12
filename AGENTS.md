@@ -90,7 +90,7 @@ been removed from the application path. The v2 core owns the contract locally.
 ├── run.sh                    # launch packaged app via electron-app/run.sh
 ├── core/                     # TypeScript/Node v2 core + tests
 │   └── src/                  # schema/model/repository/build/lock/remote/git/execute/cli
-├── runtime/                  # generated-workflow helper (gvne_helper.py)
+├── runtime/                  # generated-workflow helper (grapevne_helper.py)
 ├── examples/v2-repo/         # tracked local v2 reference modules/scenes
 ├── schema/                   # v2 JSON Schema sources
 ├── adr/                      # accepted architecture decisions
@@ -136,8 +136,11 @@ been removed from the application path. The v2 core owns the contract locally.
 
 **V2-only application path.** Local and remote v2 repositories use the
 TypeScript `core/` for discovery, build, remote fetch/cache, lockfile and scene
-handling. Build-and-run uses the Snakemake CLI adapter. No Python application
-packages or PyInstaller sidecar are shipped.
+handling. A workflow may combine modules from multiple repositories; the core
+resolver walks composite scenes and resolves local roots plus remote refs.
+**Publish workflow** is online-only and rejects local sources before building.
+Build-and-run uses the Snakemake CLI adapter. No Python application packages or
+PyInstaller sidecar are shipped.
 
 **IPC protocol.** Renderer APIs are typed in `electron-app/src/api.ts` and
 exposed through `preload.ts`. Builder/build/run/Git/display handlers are
@@ -152,7 +155,7 @@ PyInstaller binary.
 
 **Workflow export.** The core serialises the scene into `config/config.yaml` and
 `workflow/Snakefile`, copies module sources into `workflow/modules/...`, injects
-`gvne_helper.py`, and writes `grapevne.lock.json`. Electron zips the result for
+`grapevne_helper.py`, and writes `grapevne.lock.json`. Electron zips the result for
 download.
 
 ## 4. Build, run and test
@@ -197,7 +200,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | Check | Result |
 | --- | --- |
 | `core`: `yarn typecheck` | passed |
-| `core`: `yarn test` | 25 passed |
+| `core`: `yarn test` | 30 passed |
 | `snakemake`: v9 CI | lint + flat/composite runs passed |
 | `nodemapper`: `yarn lint` | 0 errors, 44 warnings |
 | `nodemapper`: `yarn test` | 9 passed (5 suites) |
@@ -278,9 +281,10 @@ identical (`TD-019`).
 1. **Core builds overwrite output.** The v2 core writes directly into the chosen
    output directory. Guard user-selected output paths and avoid deleting source
    repositories.
-2. **The runtime helper is dependency-free.** `runtime/gvne_helper.py` must not
+2. **The runtime helper is dependency-free.** `runtime/grapevne_helper.py` must not
    install packages or access the network; it is copied into generated
-   workflows.
+   workflows. `runtime/gvne_helper.py` is a compatibility shim for older modules
+   and must stay a thin re-export.
 3. **No Python application path.** The Electron app no longer bundles PyInstaller,
    `pyrunner`, `builder` or `runner`. Python is only the external
    Snakemake/conda execution runtime.

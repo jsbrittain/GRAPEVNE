@@ -1121,6 +1121,12 @@ newly added modules while old builds remain pinned only in the saved scene.
 commit, content/config hash), a module cache, an update/check command, and UI
 affordances for branch/tag/commit selection. Keep the commit-pinned default.
 
+**Progress (2026-12-12):** multi-repository resolution, per-module lockfile
+provenance and online-only publish validation are implemented. The lockfile now
+records the resolved repository, source ref, commit and content/config hashes
+for every module, including flattened composite modules. Remaining work is the
+update/diff flow and explicit branch/tag/commit selection in the UI.
+
 ### TD-057 — Snakemake v9 target with v8 fallback; no version adapter/plugin pinning
 
 **Status:** Resolved · **Evidence:** Upstream #399, TD-027 · **Stage:** 2/4
@@ -1325,10 +1331,12 @@ upstream cannot be relied on for schema/API fixes. A future refresh of
 `grapevne` may change the contract.
 
 **Resolution:** The v2 core owns the contract and generates workflows with the
-dependency-free `runtime/gvne_helper.py`; it does not import or install
+dependency-free `runtime/grapevne_helper.py`; it does not import or install
 `grapevne`. The legacy Python packages still reference it for historical tests,
-but they are no longer shipped. A generated-workflow test asserts the helper is
-copied and no runtime install is performed.
+but they are no longer shipped, and the obsolete packaged
+`electron-app/resources/grapevne_helper.py` bootstrap has been removed. A
+generated-workflow test asserts the helper is copied and no runtime install is
+performed.
 
 ### TD-071 — No declared support/deprecation policy for a no-user reset
 

@@ -121,10 +121,10 @@ modules: []
   expect(manifest).toContain('path: modules/test_project/test_module');
 
   const snakefile = fs.readFileSync(path.join(module_folder, 'workflow', 'Snakefile'), 'utf8');
-  expect(snakefile).toContain('from gvne_helper import Gvne');
-  expect(snakefile).toContain('gvne.input("test_port1", "in1_filename")');
-  expect(snakefile).toContain('gvne.output("out", "out_filename")');
-  expect(snakefile).toContain('gvne.param("test_param")');
+  expect(snakefile).toContain('from grapevne_helper import Grapevne');
+  expect(snakefile).toContain('gv.input("test_port1", "in1_filename")');
+  expect(snakefile).toContain('gv.output("out", "out_filename")');
+  expect(snakefile).toContain('gv.param("test_param")');
   expect(snakefile).toContain('conda:');
   expect(snakefile).toContain('"envs/env.yaml"');
   expect(snakefile).toContain('test_command');

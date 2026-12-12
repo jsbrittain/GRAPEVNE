@@ -3,9 +3,11 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
-import { moduleForNode, readValues } from "./module-utils.js";
+import { readValues } from "./module-utils.js";
+import { expandScene } from "./expand.js";
 import { resolveWorkflowParameters } from "./workflow-parameters.js";
-import type { Repository, Scene } from "./model.js";
+import type { Scene } from "./model.js";
+import type { RepositoryIndex } from "./repository-index.js";
 import { moduleDirectory } from "./model.js";
 import { validateDocument } from "./schema.js";
 
@@ -60,21 +62,20 @@ export interface LockResult {
 
 export function writeLockfile(
   scene: Scene,
-  repo: Repository,
+  repositories: RepositoryIndex,
   output = "grapevne.lock.json",
 ): LockResult {
-  const commit = repo.commit ?? gitCommit(repo.root);
-  scene = resolveWorkflowParameters(scene, repo);
+  scene = expandScene(resolveWorkflowParameters(scene, repositories), repositories);
   const modules = scene.nodes.map((node) => {
-    const module = moduleForNode(node, repo);
+    const { repository, module } = repositories.moduleForNode(node);
     const values = readValues(module, node, scene);
     return {
       name: module.name,
-      repo: repo.manifest.name,
+      repo: node.source.type === "github" ? node.source.repo : repository.manifest.name,
       manifest_version: 2,
       path: node.source.path,
       ref: node.source.ref.value,
-      commit,
+      commit: repository.commit ?? gitCommit(repository.root),
       module_version: module.version,
       config_sha256: hashValues(values),
       content_sha256: hashDirectory(moduleDirectory(module)),

@@ -1,16 +1,16 @@
 configfile: "config/config.yaml"
 
-from gvne_helper import Gvne
+from grapevne_helper import Grapevne
 
-gvne = Gvne(config)
+gv = Grapevne(config)
 
 rule all:
     input:
-        gvne.output("out", "result.txt")
+        gv.output("out", "result.txt")
 
 rule python_smoke:
     output:
-        gvne.output("out", "result.txt")
+        gv.output("out", "result.txt")
     conda:
         "envs/env.yaml"
     script:

@@ -1,16 +1,16 @@
 configfile: "config/config.yaml"
 
-from gvne_helper import Gvne
+from grapevne_helper import Grapevne
 
-gvne = Gvne(config)
+gv = Grapevne(config)
 
 rule all:
     input:
-        gvne.output("out", "data.csv")
+        gv.output("out", "data.csv")
 
 rule touch:
     output:
-        gvne.output("out", "data.csv")
+        gv.output("out", "data.csv")
     log:
         "logs/touch.log"
     conda:

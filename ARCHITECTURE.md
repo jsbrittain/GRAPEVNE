@@ -127,10 +127,12 @@ No Python application code, PyInstaller binary or `pyrunner` process is built.
 Renderer → preload → `ipcMain.handle(channel, handler)` → `handles.ts` →
 TypeScript core or a direct Node handler.
 
-Builder requests carry a v2 scene or module graph plus repository context; the
-handler calls `coreBridge`/`core` and returns structured results. Remote module
-fetches resolve refs to commits and cache under `~/.cache/grapevne`. Build and
-run requests stream Snakemake stdout/stderr to the terminal panel.
+Builder requests carry a v2 scene or module graph plus the active local
+repository roots; the handler calls `coreBridge`/`core` and returns structured
+results. The core resolver loads local repositories and fetches remote
+repositories, resolving branch/tag refs to commits and caching under
+`~/.cache/grapevne`. Build and run requests stream Snakemake stdout/stderr to
+the terminal panel.
 
 ## 5. Data flows
 
@@ -146,14 +148,20 @@ run requests stream Snakemake stdout/stderr to the terminal panel.
 
 ### 5.2 Build a workflow
 
-1. UI serialises the graph via `BuilderEngine.GetSceneJSON` (`schema_version: 2`).
-2. Electron `coreBridge` loads the local/remote repository and calls
-   `core.buildScene`.
+1. UI serialises the graph via `BuilderEngine.GetSceneJSON` (`schema_version: 2`)
+   and collects the active local repository roots.
+2. Electron `coreBridge` calls `core.resolveRepositoryIndex`, which resolves
+   every node source against local roots or fetched remote repositories. The
+   resolver walks nested composite scenes so cross-repository composites work.
 3. Core expands composite modules, resolves ports and values, copies module
-   sources into `workflow/modules/...`, injects `gvne_helper.py`, writes
+   sources into `workflow/modules/...`, injects `grapevne_helper.py`, writes
    `config/config.yaml` + `workflow/Snakefile`, and writes
-   `grapevne.lock.json`.
-4. Electron zips the build directory and returns base64 to the renderer.
+   `grapevne.lock.json` with per-module repository, ref, commit and hashes.
+4. The build directory also contains `scene.json` with the original sources and
+   custom parameter values.
+5. Publish mode (`requireRemote`) rejects any local source, including sources
+   inside composite scenes, before building.
+6. Electron zips the build directory and returns base64 to the renderer.
 
 ### 5.3 Run a workflow
 
@@ -177,7 +185,7 @@ run requests stream Snakemake stdout/stderr to the terminal panel.
 5. Optionally zip the module in memory (JSZip).
 
 It does **not** call the Python builder; it writes a v2 `module.yaml`, config
-values, and a `gvne_helper`-based Snakefile. The wizard updates the repository
+values, and a `grapevne_helper`-based Snakefile. The wizard updates the repository
 manifest and supports zip export.
 
 ### 5.5 Git operations
@@ -240,12 +248,14 @@ build/
 └── workflow/
     ├── Snakefile
     ├── grapevne_helper.py
+    ├── gvne_helper.py              # compatibility shim
     └── modules/                    # copied module sources
         └── <rule>/
 ```
 
-`gvne_helper.py` is a small dependency-free boundary helper. It never installs
-packages or accesses the network.
+`grapevne_helper.py` is a small dependency-free boundary helper. It never installs
+packages or accesses the network. `gvne_helper.py` is a thin compatibility shim
+for modules that still use the pre-rename import.
 
 ### 6.4 Workflow parameters and bindings
 
@@ -271,7 +281,8 @@ module's `module.yaml: scene` through `builder/get-module-scene`. Local composit
 tabs are editable and can be written back with **Save module**; modules from
 GitHub remain read-only until **Fork module** copies them into a local v2
 repository and makes the tab editable. Building still happens from the root
-workflow and flattens composite modules in the core. Workflow parameters are
+workflow and flattens composite modules in the core. Composite scenes may use
+modules from other local or online repositories. Workflow parameters are
 inherited by nested scenes, so an inner parameter can bind to a root workflow
 parameter.
 
@@ -379,7 +390,7 @@ for the target layout, compatibility rules and phased path.
 **Implementation status (2026-12-10):** the v2 JSON Schemas and the initial
 TypeScript/Node `core/` are in place: schema/model/repository validation, flat
 and composite scene build, lockfile, Node Git, Snakemake CLI adapter and `gvne`
-CLI (22 tests). The Electron main process now discovers local and remote v2 repositories,
+CLI (30 tests). The Electron main process now discovers local and remote v2 repositories,
 serialises the builder graph to a v2 scene, builds it through the core, writes
 lockfiles, runs it through the Snakemake CLI adapter, and saves/loads v2 scenes;
 Git settings use Node Git. Remote v2 discovery/fetch/cache uses

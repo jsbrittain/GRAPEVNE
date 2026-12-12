@@ -10,6 +10,7 @@ import { buildScene } from "../src/build.js";
 import { loadScene } from "../src/model.js";
 import { writeLockfile } from "../src/lock.js";
 import { fetchRemoteRepository } from "../src/remote.js";
+import { RepositoryIndex, sourceKey } from "../src/repository-index.js";
 
 const example = resolve("..", "examples", "v2-repo");
 
@@ -84,11 +85,22 @@ test("fetchRemoteRepository extracts, caches and builds a remote repository", as
     assert.equal(cached.manifest.name, "grapevne-modules");
 
     const scene = loadScene(join(cache, "scenes", "flat.json"));
-    buildScene(scene, cached, join(cache, "build"));
-    assert.equal(existsSync(join(cache, "build", "workflow", "gvne_helper.py")), true);
+    for (const node of scene.nodes) {
+      node.source = {
+        type: "github",
+        repo: "jsbrittain/grapevne-modules",
+        manifest_version: 2,
+        path: node.source.path,
+        ref: { kind: "commit", value: commit },
+      };
+    }
+    const repositories = new RepositoryIndex();
+    repositories.add(cached, sourceKey(scene.nodes[0].source));
+    buildScene(scene, repositories, join(cache, "build"));
+    assert.equal(existsSync(join(cache, "build", "workflow", "grapevne_helper.py")), true);
     assert.equal(statSync(join(cache, "build", "workflow", "Snakefile")).isFile(), true);
 
-    const lock = writeLockfile(scene, cached, join(cache, "grapevne.lock.json"));
+    const lock = writeLockfile(scene, repositories, join(cache, "grapevne.lock.json"));
     assert.equal(lock.modules, 2);
     const data = JSON.parse(readFileSync(lock.path, "utf8")) as {
       modules: Array<{ commit: string }>;

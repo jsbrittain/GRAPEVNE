@@ -13,11 +13,12 @@ import {
   runSnakemake,
 } from "./execute.js";
 import { writeLockfile } from "./lock.js";
+import { resolveRepositoryIndex } from "./repository-index.js";
 import { loadModule, loadRepository, loadScene } from "./model.js";
 import { SCHEMA_VERSION, schemaDir } from "./schema.js";
 
 interface CliOptions {
-  repo?: string;
+  repo?: string[];
   output?: string;
   json?: boolean;
   snakemake?: string;
@@ -81,7 +82,7 @@ async function run(argv: string[]): Promise<number> {
     args: argv,
     allowPositionals: true,
     options: {
-      repo: { type: "string" },
+      repo: { type: "string", multiple: true },
       output: { type: "string", short: "o" },
       json: { type: "boolean" },
       snakemake: { type: "string" },
@@ -155,24 +156,28 @@ async function run(argv: string[]): Promise<number> {
 
   if (command === "build") {
     const scenePath = subcommand;
-    if (!scenePath || !options.repo) {
-      throw new UnsupportedFeature("build requires <scene> --repo <path>");
+    if (!scenePath) {
+      throw new UnsupportedFeature("build requires <scene> [--repo <path>...]");
     }
-    const result = buildScene(loadScene(scenePath), loadRepository(options.repo), options.output ?? "build");
+    const scene = loadScene(scenePath);
+    const repositories = await resolveRepositoryIndex(scene, {
+      localRoots: options.repo ?? [],
+    });
+    const result = buildScene(scene, repositories, options.output ?? "build");
     print(result, !!options.json);
     return 0;
   }
 
   if (command === "lock") {
     const scenePath = subcommand;
-    if (!scenePath || !options.repo) {
-      throw new UnsupportedFeature("lock requires <scene> --repo <path>");
+    if (!scenePath) {
+      throw new UnsupportedFeature("lock requires <scene> [--repo <path>...]");
     }
-    const result = writeLockfile(
-      loadScene(scenePath),
-      loadRepository(options.repo),
-      options.output ?? "grapevne.lock.json",
-    );
+    const scene = loadScene(scenePath);
+    const repositories = await resolveRepositoryIndex(scene, {
+      localRoots: options.repo ?? [],
+    });
+    const result = writeLockfile(scene, repositories, options.output ?? "grapevne.lock.json");
     print(result, !!options.json);
     return 0;
   }

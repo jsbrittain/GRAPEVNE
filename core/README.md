@@ -13,6 +13,7 @@ yarn gvne version
 yarn gvne validate ../examples/v2-repo
 yarn gvne modules list ../examples/v2-repo --json
 yarn gvne build ../examples/v2-repo/scenes/flat.json --repo ../examples/v2-repo -o /tmp/build
+# --repo may be repeated for workflows that span repositories
 yarn gvne lock ../examples/v2-repo/scenes/flat.json --repo ../examples/v2-repo -o /tmp/grapevne.lock.json
 yarn gvne probe --json
 ```
@@ -21,10 +22,10 @@ Current skeleton scope:
 
 - v2 JSON Schema loading/validation (`../schema/`)
 - `module.yaml`, `grapevne.repo.yaml` and scene validation
-- local repository discovery
+- local and remote repository resolution across multiple repositories
 - v2 scene build: copy modules, generate `config.yaml` and `Snakefile`
 - composite module expansion via `module.yaml: scene` + boundary port/output mappings
-- lockfile generation with content/config hashes
+- lockfile generation with per-module repository, ref, commit and content/config hashes
 - Node Git adapter (status, stage/unstage, commit, pull/push, clone)
 - Snakemake CLI adapter: probe, lint, DAG, targets, delete-output, run
 - `gvne` CLI: `version`, `validate`, `modules list/get`, `build`, `lock`,

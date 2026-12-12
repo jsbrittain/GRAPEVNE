@@ -1,20 +1,20 @@
 configfile: "config/config.yaml"
 
-from gvne_helper import Gvne
+from grapevne_helper import Grapevne
 
-gvne = Gvne(config)
+gv = Grapevne(config)
 
 rule all:
     input:
-        gvne.output("out", "data.csv")
+        gv.output("out", "data.csv")
 
 rule copy_run:
     input:
-        gvne.input("in", "data.csv")
+        gv.input("in", "data.csv")
     output:
-        gvne.output("out", "data.csv")
+        gv.output("out", "data.csv")
     params:
-        threshold=gvne.param("threshold", 0.5)
+        threshold=gv.param("threshold", 0.5)
     log:
         "logs/copy_run.log"
     conda:

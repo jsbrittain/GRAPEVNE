@@ -281,7 +281,7 @@ GRAPEVNE/
 ├── apps/
 │   ├── desktop/            # current electron-app (Electron main/preload/IPC)
 │   └── ui/                 # current nodemapper (React shell)
-├── runtime/                # gvne_helper.py + Miniforge/Snakemake provisioning
+├── runtime/                # grapevne_helper.py + Miniforge/Snakemake provisioning
 ├── examples/v2-repo/       # tracked reference modules/scenes
 ├── tools/
 │   └── migrate-v1/         # one-way v1 module/scene/repo converter
@@ -370,7 +370,7 @@ Benefits:
 - Composite modules embed a v2 scene and map boundary ports/outputs to internal
   nodes; this replaces the old Snakefile/config expansion convention.
 - Runtime connectivity is passed in a reserved `gvne` config block; module
-  authors use `runtime/gvne_helper.py` (`input`/`output`/`param`) instead of
+  authors use `runtime/grapevne_helper.py` (`input`/`output`/`param`) instead of
   reading framework keys directly.
 
 ## 4. Design decisions and options

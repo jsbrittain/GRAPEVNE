@@ -4,6 +4,13 @@ export * from "./git.js";
 export * from "./execute.js";
 export { expandScene } from "./expand.js";
 export { resolveWorkflowParameters } from "./workflow-parameters.js";
+export {
+  normalizeEmbeddedSources,
+  RepositoryIndex,
+  resolveRepositoryIndex,
+  sourceKey,
+} from "./repository-index.js";
+export type { RepositoryResolutionOptions } from "./repository-index.js";
 export type { LockResult } from "./lock.js";
 export { writeLockfile } from "./lock.js";
 export {

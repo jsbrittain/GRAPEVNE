@@ -4,27 +4,18 @@ import { dirname, join, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
 
 import { SchemaValidationError } from "./errors.js";
-import type { ModuleMeta, Repository, Scene, SceneNode } from "./model.js";
+import type { ModuleMeta, Scene, SceneNode } from "./model.js";
 import { moduleDirectory } from "./model.js";
+import type { RepositoryIndex } from "./repository-index.js";
 import { validateAgainstSchema } from "./schema.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function moduleForNode(node: SceneNode, repo: Repository): ModuleMeta {
-  const expected = resolve(repo.root, node.source.path);
-  const module = repo.modules.find(
-    (candidate) => resolve(moduleDirectory(candidate)) === expected,
-  );
-  if (!module) {
-    throw new SchemaValidationError(
-      `Node ${node.id}: module not found in repository: ${node.source.path}`,
-    );
-  }
-  return module;
+export function moduleForNode(node: SceneNode, repositories: RepositoryIndex): ModuleMeta {
+  return repositories.moduleForNode(node).module;
 }
-
 export function readYamlObject(path: string): Record<string, unknown> {
   if (!existsSync(path)) return {};
   const parsed = parseYaml(readFileSync(path, "utf8"));
