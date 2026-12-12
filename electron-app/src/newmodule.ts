@@ -175,9 +175,9 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
   snakefile.push(
     'configfile: "config/config.yaml"',
     '',
-    'from gvne_helper import Gvne',
+    'from grapevne_helper import Grapevne',
     '',
-    'gvne = Gvne(config)',
+    'gv = Grapevne(config)',
     '',
   );
   snakefile.push('rule all:', '    input:');
@@ -186,7 +186,7 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
   } else {
     for (const output of config.output_files as INewModuleStateConfigOutputFilesRow[]) {
       snakefile.push(
-        `        ${output.label ? `${output.label} = ` : ''}gvne.output("out", "${output.filename}"),`,
+        `        ${output.label ? `${output.label} = ` : ''}gv.output("out", "${output.filename}"),`,
       );
     }
   }
@@ -198,7 +198,7 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
   const inputs: string[] = [];
   for (const input of config.input_files as INewModuleStateConfigInputFilesRow[]) {
     inputs.push(
-      `        ${input.label ? `${input.label} = ` : ''}gvne.input("${input.port || 'in'}", "${input.filename}"),`,
+      `        ${input.label ? `${input.label} = ` : ''}gv.input("${input.port || 'in'}", "${input.filename}"),`,
     );
   }
   for (const script of config.scripts) {
@@ -218,14 +218,14 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
   } else {
     for (const output of config.output_files as INewModuleStateConfigOutputFilesRow[]) {
       snakefile.push(
-        `        ${output.label ? `${output.label} = ` : ''}gvne.output("out", "${output.filename}"),`,
+        `        ${output.label ? `${output.label} = ` : ''}gv.output("out", "${output.filename}"),`,
       );
     }
   }
   if (Object.keys(params).length > 0) {
     snakefile.push('    params:');
     for (const key of Object.keys(params)) {
-      snakefile.push(`        ${param_alias[key]} = gvne.param("${key}"),`);
+      snakefile.push(`        ${param_alias[key]} = gv.param("${key}"),`);
     }
   }
   snakefile.push('    log:', `        "logs/${config.foldername}.log"`);
@@ -283,10 +283,10 @@ export const LoadModule = async (event: Event, query: Query): Promise<Query> => 
   const snakefile = path.join(module_folder, String(module.entrypoint ?? 'workflow/Snakefile'));
   const snake = fs.existsSync(snakefile) ? fs.readFileSync(snakefile, 'utf8') : '';
 
-  const parseGvne = (kind: 'input' | 'output') => {
+  const parseBoundary = (kind: 'input' | 'output') => {
     const rows: Query[] = [];
     const re = new RegExp(
-      `^\\s*(?:([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*)?gvne\\.${kind}\\(\"([^\"]*)\",\\s*\"([^\"]*)\"\\)`,
+      `^\\s*(?:([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*)?(?:gv|gvne)\\.${kind}\\(\"([^\"]*)\",\\s*\"([^\"]*)\"\\)`,
       'gm',
     );
     let match: RegExpExecArray | null;
@@ -333,8 +333,8 @@ export const LoadModule = async (event: Event, query: Query): Promise<Query> => 
         docstring: String(module.description ?? ''),
         ports: ((module.ports ?? []) as Query[]).map((port) => String(port.ref)),
         params: Object.keys(defaults).length ? yaml.dump(defaults, { lineWidth: -1 }) : '',
-        input_files: parseGvne('input'),
-        output_files: parseGvne('output'),
+        input_files: parseBoundary('input'),
+        output_files: parseBoundary('output'),
         env,
         scripts: ((module.scripts ?? []) as string[]).map((file) => ({
           id: file,

@@ -36,7 +36,6 @@ module.exports = {
       /^\/postbuild_tests/,
     ],
     extraResource: [
-      './resources/grapevne_helper.py',
       './resources/micromamba',
     ],
     icon: "images/icon",

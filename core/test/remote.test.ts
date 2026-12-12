@@ -97,7 +97,7 @@ test("fetchRemoteRepository extracts, caches and builds a remote repository", as
     const repositories = new RepositoryIndex();
     repositories.add(cached, sourceKey(scene.nodes[0].source));
     buildScene(scene, repositories, join(cache, "build"));
-    assert.equal(existsSync(join(cache, "build", "workflow", "gvne_helper.py")), true);
+    assert.equal(existsSync(join(cache, "build", "workflow", "grapevne_helper.py")), true);
     assert.equal(statSync(join(cache, "build", "workflow", "Snakefile")).isFile(), true);
 
     const lock = writeLockfile(scene, repositories, join(cache, "grapevne.lock.json"));

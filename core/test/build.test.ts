@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,10 +47,10 @@ test("builds a flat v2 scene", () => {
     assert.equal(copyRun.name, "Copy run");
     assert.equal(copyRun.type, "module");
     const inner = copyRun.config as Record<string, unknown>;
-    const gvne = inner.gvne as Record<string, unknown>;
-    assert.equal(gvne.namespace, "copy_run");
-    assert.deepEqual(gvne.inputs, { in: "touch" });
-    assert.deepEqual(gvne.outputs, { out: "copy_run" });
+    const boundary = inner.gvne as Record<string, unknown>;
+    assert.equal(boundary.namespace, "copy_run");
+    assert.deepEqual(boundary.inputs, { in: "touch" });
+    assert.deepEqual(boundary.outputs, { out: "copy_run" });
     assert.equal(inner.input, "results/in/data.csv");
 
     assert.ok(
@@ -58,7 +58,12 @@ test("builds a flat v2 scene", () => {
         "rule all",
       ),
     );
-    assert.ok(readFileSync(join(output, "workflow/gvne_helper.py"), "utf8").includes("class Gvne"));
+    assert.ok(
+      readFileSync(join(output, "workflow/grapevne_helper.py"), "utf8").includes(
+        "class Grapevne",
+      ),
+    );
+    assert.equal(existsSync(join(output, "workflow/gvne_helper.py")), true);
   } finally {
     rmSync(output, { recursive: true, force: true });
   }
@@ -77,10 +82,10 @@ test("expands a composite module", () => {
     assert.equal(config.pipeline, undefined);
     const copyRun = config.copy_run as Record<string, unknown>;
     const inner = copyRun.config as Record<string, unknown>;
-    const gvne = inner.gvne as Record<string, unknown>;
-    assert.equal(gvne.namespace, "copy_run");
-    assert.deepEqual(gvne.inputs, { in: "touch" });
-    assert.deepEqual(gvne.outputs, { out: "copy_run" });
+    const boundary = inner.gvne as Record<string, unknown>;
+    assert.equal(boundary.namespace, "copy_run");
+    assert.deepEqual(boundary.inputs, { in: "touch" });
+    assert.deepEqual(boundary.outputs, { out: "copy_run" });
     const snakefile = readFileSync(result.snakefile, "utf8");
     assert.match(snakefile, /rules\.copy_run_all\.input/);
     assert.doesNotMatch(snakefile, /pipeline_all/);

@@ -18,6 +18,21 @@ const remoteSource = (module: string) => ({
   ref: { kind: 'commit', value: '8a8ad1a92b775fa452ce3b0d918c794d1e9e323b' },
 });
 
+const localSource = (module: string) => ({
+  type: 'local',
+  repo: 'test-repo',
+  manifest_version: 2,
+  path: `modules/Tutorial/${module}`,
+  ref: { kind: 'branch', value: 'main' },
+});
+
+const localRepoPath = () =>
+  path.join(
+    process.env.GRAPEVNE_REPO_ROOT ?? path.resolve(__dirname, '..', '..'),
+    'examples',
+    'v2-repo',
+  );
+
 /*
  * Minimal packaged-app smoke test for the v2-only application.
  * The older modules.test.ts suite targets the removed v1 module layout.
@@ -94,6 +109,219 @@ describe('v2 smoke', () => {
         'return window.builderAPI.BuildAsWorkflow(arguments[0]).then((r) => ({ returncode: r.returncode }));',
         query,
       )) as { returncode: number };
+      expect(result.returncode).toEqual(0);
+    },
+    ONE_MINUTE,
+  );
+
+  test(
+    'builds a local v2 workflow through packaged IPC',
+    async () => {
+      const scene = {
+        schema_version: 2,
+        nodes: [
+          {
+            id: 'touch',
+            type: 'source',
+            name: 'Touch',
+            source: localSource('touch'),
+            config: {},
+          },
+          {
+            id: 'copy_run',
+            type: 'module',
+            name: 'Copy run',
+            source: localSource('copy_run'),
+            config: {},
+          },
+        ],
+        edges: [
+          {
+            id: 'e0',
+            source: 'touch',
+            target: 'copy_run',
+            sourceHandle: 'Out',
+            targetHandle: 'in',
+          },
+        ],
+        groups: [],
+      };
+      const result = (await driver.executeScript(
+        'return window.builderAPI.BuildAsWorkflow(arguments[0]).then((r) => ({ returncode: r.returncode, data: r.data }));',
+        {
+          query: 'builder/build-as-workflow',
+          data: {
+            format: 'Snakefile',
+            content: scene,
+            localRepositories: [localRepoPath()],
+            targets: ['copy_run'],
+            args: '',
+            backend: 'builtin',
+            conda_backend: 'builtin',
+            environment_variables: '',
+            package_modules: false,
+            workflow_alerts: {},
+          },
+        },
+      )) as { returncode: number; data?: Record<string, unknown> };
+      if (result.returncode !== 0) console.error('local build failure', JSON.stringify(result));
+      expect(result.returncode).toEqual(0);
+    },
+    ONE_MINUTE,
+  );
+
+  test(
+    'builds a mixed local and remote v2 workflow through packaged IPC',
+    async () => {
+      const scene = {
+        schema_version: 2,
+        nodes: [
+          {
+            id: 'touch',
+            type: 'source',
+            name: 'Touch',
+            source: remoteSource('touch'),
+            config: {},
+          },
+          {
+            id: 'copy_run',
+            type: 'module',
+            name: 'Copy run',
+            source: localSource('copy_run'),
+            config: {},
+          },
+        ],
+        edges: [
+          {
+            id: 'e0',
+            source: 'touch',
+            target: 'copy_run',
+            sourceHandle: 'Out',
+            targetHandle: 'in',
+          },
+        ],
+        groups: [],
+      };
+      const result = (await driver.executeScript(
+        'return window.builderAPI.BuildAsWorkflow(arguments[0]).then((r) => ({ returncode: r.returncode, data: r.data }));',
+        {
+          query: 'builder/build-as-workflow',
+          data: {
+            format: 'Snakefile',
+            content: scene,
+            localRepositories: [localRepoPath()],
+            targets: ['copy_run'],
+            args: '',
+            backend: 'builtin',
+            conda_backend: 'builtin',
+            environment_variables: '',
+            package_modules: false,
+            workflow_alerts: {},
+          },
+        },
+      )) as { returncode: number; data?: Record<string, unknown> };
+      if (result.returncode !== 0) console.error('mixed build failure', JSON.stringify(result));
+      expect(result.returncode).toEqual(0);
+    },
+    ONE_MINUTE,
+  );
+
+  test(
+    'rejects publishing a workflow with a local module',
+    async () => {
+      const scene = {
+        schema_version: 2,
+        nodes: [
+          {
+            id: 'touch',
+            type: 'source',
+            name: 'Touch',
+            source: localSource('touch'),
+            config: {},
+          },
+        ],
+        edges: [],
+        groups: [],
+      };
+      const result = (await driver.executeScript(
+        'return window.builderAPI.BuildAsWorkflow(arguments[0]).then((r) => ({ returncode: r.returncode, data: r.data }));',
+        {
+          query: 'builder/build-as-workflow',
+          data: {
+            format: 'Snakefile',
+            content: scene,
+            localRepositories: [],
+            publish: true,
+            targets: ['touch'],
+            args: '',
+            backend: 'builtin',
+            conda_backend: 'builtin',
+            environment_variables: '',
+            package_modules: true,
+            workflow_alerts: {},
+          },
+        },
+      )) as { returncode: number; data?: Record<string, unknown> };
+      expect(result.returncode).toEqual(1);
+      expect(String(result.data?.stderr ?? '')).toContain(
+        'Published workflows require online modules',
+      );
+    },
+    ONE_MINUTE,
+  );
+
+  test(
+    'publishes a remote v2 workflow through packaged IPC',
+    async () => {
+      const scene = {
+        schema_version: 2,
+        nodes: [
+          {
+            id: 'touch',
+            type: 'source',
+            name: 'Touch',
+            source: remoteSource('touch'),
+            config: {},
+          },
+          {
+            id: 'copy_run',
+            type: 'module',
+            name: 'Copy run',
+            source: remoteSource('copy_run'),
+            config: {},
+          },
+        ],
+        edges: [
+          {
+            id: 'e0',
+            source: 'touch',
+            target: 'copy_run',
+            sourceHandle: 'Out',
+            targetHandle: 'in',
+          },
+        ],
+        groups: [],
+      };
+      const result = (await driver.executeScript(
+        'return window.builderAPI.BuildAsWorkflow(arguments[0]).then((r) => ({ returncode: r.returncode, data: r.data }));',
+        {
+          query: 'builder/build-as-workflow',
+          data: {
+            format: 'Snakefile',
+            content: scene,
+            localRepositories: [],
+            publish: true,
+            targets: ['copy_run'],
+            args: '',
+            backend: 'builtin',
+            conda_backend: 'builtin',
+            environment_variables: '',
+            package_modules: true,
+            workflow_alerts: {},
+          },
+        },
+      )) as { returncode: number; data?: Record<string, unknown> };
+      if (result.returncode !== 0) console.error('publish failure', JSON.stringify(result));
       expect(result.returncode).toEqual(0);
     },
     ONE_MINUTE,

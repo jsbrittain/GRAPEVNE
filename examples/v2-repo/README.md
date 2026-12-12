@@ -60,19 +60,19 @@ No `input_namespace`, `output_namespace`, `ports` or `:param` metadata.
 
 ```python
 configfile: "config/config.yaml"
-from gvne_helper import Gvne
+from grapevne_helper import Grapevne
 
-gvne = Gvne(config)
+gv = Grapevne(config)
 
 rule all:
     input:
-        gvne.output("out", "data.csv")
+        gv.output("out", "data.csv")
 
 rule copy_run:
     input:
-        gvne.input("in", "data.csv")
+        gv.input("in", "data.csv")
     output:
-        gvne.output("out", "data.csv")
+        gv.output("out", "data.csv")
     shell:
         "cp {input} {output}"
 ```
@@ -88,7 +88,7 @@ gvne:
   namespace: copy_run
 ```
 
-`gvne_helper.py` is copied into the generated workflow by the build and has no
+`grapevne_helper.py` is copied into the generated workflow by the build and has no
 external dependencies. Do not install `grapevne` at runtime.
 
 ## Building

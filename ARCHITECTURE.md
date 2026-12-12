@@ -154,7 +154,7 @@ the terminal panel.
    every node source against local roots or fetched remote repositories. The
    resolver walks nested composite scenes so cross-repository composites work.
 3. Core expands composite modules, resolves ports and values, copies module
-   sources into `workflow/modules/...`, injects `gvne_helper.py`, writes
+   sources into `workflow/modules/...`, injects `grapevne_helper.py`, writes
    `config/config.yaml` + `workflow/Snakefile`, and writes
    `grapevne.lock.json` with per-module repository, ref, commit and hashes.
 4. The build directory also contains `scene.json` with the original sources and
@@ -185,7 +185,7 @@ the terminal panel.
 5. Optionally zip the module in memory (JSZip).
 
 It does **not** call the Python builder; it writes a v2 `module.yaml`, config
-values, and a `gvne_helper`-based Snakefile. The wizard updates the repository
+values, and a `grapevne_helper`-based Snakefile. The wizard updates the repository
 manifest and supports zip export.
 
 ### 5.5 Git operations
@@ -248,12 +248,14 @@ build/
 └── workflow/
     ├── Snakefile
     ├── grapevne_helper.py
+    ├── gvne_helper.py              # compatibility shim
     └── modules/                    # copied module sources
         └── <rule>/
 ```
 
-`gvne_helper.py` is a small dependency-free boundary helper. It never installs
-packages or accesses the network.
+`grapevne_helper.py` is a small dependency-free boundary helper. It never installs
+packages or accesses the network. `gvne_helper.py` is a thin compatibility shim
+for modules that still use the pre-rename import.
 
 ### 6.4 Workflow parameters and bindings
 

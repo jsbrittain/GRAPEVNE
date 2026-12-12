@@ -48,19 +48,19 @@ folders — and to validate values before building.
 
 ## Runtime helper
 
-Generated workflows include `workflow/gvne_helper.py`. A module Snakefile uses
+Generated workflows include `workflow/grapevne_helper.py`. A module Snakefile uses
 it to resolve namespaced inputs and outputs:
 
 ```python
-from gvne_helper import Gvne
+from grapevne_helper import Grapevne
 
-gvne = Gvne(config)
+gv = Grapevne(config)
 
 rule copy_run:
     input:
-        gvne.input("in", "data.csv")
+        gv.input("in", "data.csv")
     output:
-        gvne.output("out", "data.csv")
+        gv.output("out", "data.csv")
     shell:
         "cp {input} {output}"
 ```

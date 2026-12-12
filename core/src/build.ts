@@ -12,13 +12,13 @@ import { moduleDirectory } from "./model.js";
 import { moduleForNode, readValues } from "./module-utils.js";
 import { resolveWorkflowParameters } from "./workflow-parameters.js";
 
-function helperPath(): string {
-  const packaged = fileURLToPath(new URL("../runtime/gvne_helper.py", import.meta.url));
+function helperPath(name: string): string {
+  const packaged = fileURLToPath(new URL(`../runtime/${name}`, import.meta.url));
   if (existsSync(packaged)) return packaged;
-  return fileURLToPath(new URL("../../runtime/gvne_helper.py", import.meta.url));
+  return fileURLToPath(new URL(`../../runtime/${name}`, import.meta.url));
 }
 
-const HELPER_PATH = helperPath();
+const HELPER_NAMES = ["grapevne_helper.py", "gvne_helper.py"] as const;
 
 const IGNORED_NAMES = new Set([
   ".snakemake",
@@ -169,7 +169,9 @@ export function buildScene(
   const configDir = join(outputDir, "config");
   mkdirSync(workflowDir, { recursive: true });
   mkdirSync(configDir, { recursive: true });
-  copyFileSync(HELPER_PATH, join(workflowDir, "gvne_helper.py"));
+  for (const helper of HELPER_NAMES) {
+    copyFileSync(helperPath(helper), join(workflowDir, helper));
+  }
 
   const lines = ['configfile: "config/config.yaml"', ""];
   for (const node of scene.nodes) {
