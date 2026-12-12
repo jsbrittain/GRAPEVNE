@@ -1,9 +1,10 @@
 import { dirname, join, resolve } from "node:path";
 
 import { SchemaValidationError } from "./errors.js";
-import type { Repository, Scene, SceneNode } from "./model.js";
+import type { Scene, SceneNode } from "./model.js";
+import type { RepositoryIndex } from "./repository-index.js";
+import { normalizeEmbeddedSources } from "./repository-index.js";
 import { loadScene, moduleDirectory } from "./model.js";
-import { moduleForNode } from "./module-utils.js";
 import { resolveWorkflowParameters } from "./workflow-parameters.js";
 
 interface Rewrite {
@@ -20,11 +21,11 @@ function prefixed(parentId: string, childId: string): string {
  *
  * Composite modules must map every boundary port to an internal node/port and
  * expose exactly one output mapped to an internal node. Internal scene sources
- * are resolved against the same repository.
+ * are resolved through the repository index, so composites may span repositories.
  */
 export function expandScene(
   scene: Scene,
-  repo: Repository,
+  repositories: RepositoryIndex,
   stack: Set<string> = new Set(),
   inheritedParameters: Record<string, unknown> = {},
 ): Scene {
@@ -35,7 +36,8 @@ export function expandScene(
   const outgoing = new Map<string, Rewrite>();
 
   for (const node of scene.nodes) {
-    const module = moduleForNode(node, repo);
+    const resolved = repositories.moduleForNode(node);
+    const module = resolved.module;
     if (!module.scene) {
       nodes.push(node);
       continue;
@@ -45,12 +47,14 @@ export function expandScene(
     }
 
     const embeddedPath = join(moduleDirectory(module), module.scene);
+    const embeddedScene = loadScene(embeddedPath);
+    normalizeEmbeddedSources(embeddedScene, node.source);
     const embedded = expandScene(
-      resolveWorkflowParameters(loadScene(embeddedPath), repo, {
+      resolveWorkflowParameters(embeddedScene, repositories, {
         ...inheritedParameters,
         ...(scene.parameters ?? {}),
       }),
-      repo,
+      repositories,
       new Set([...stack, module.name]),
       { ...inheritedParameters, ...(scene.parameters ?? {}) },
     );

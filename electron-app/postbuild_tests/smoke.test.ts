@@ -80,7 +80,7 @@ describe('v2 smoke', () => {
         data: {
           format: 'Snakefile',
           content: scene,
-          repoRoot: 'jsbrittain/grapevne-modules',
+          localRepositories: [],
           targets: ['touch'],
           args: '',
           backend: 'builtin',
@@ -136,7 +136,7 @@ describe('v2 smoke', () => {
         data: {
           format: 'Snakefile',
           content: scene,
-          repoRoot: 'jsbrittain/grapevne-modules',
+          localRepositories: [],
           targets: ['copy_run'],
           args: '--cores 1 --use-conda',
           backend: 'builtin',

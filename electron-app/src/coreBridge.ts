@@ -60,20 +60,6 @@ export const RunV2Snakemake = async (
   });
 };
 
-const RepositoryForScene = async (scene: SceneDocument, repoRoot: string) => {
-  const core = await Core();
-  const remote = (scene.nodes as Array<Record<string, unknown>>)
-    .map((node) => node.source as Record<string, unknown> | undefined)
-    .find((source) => source?.type === 'github');
-  if (remote) {
-    return core.fetchRemoteRepository(
-      String(remote.repo),
-      remote.ref as { kind: 'branch' | 'tag' | 'commit'; value: string },
-    );
-  }
-  return core.loadRepository(repoRoot);
-};
-
 export const GetV2ModuleScene = async (
   source: Record<string, unknown>,
   repoRoot?: string,
@@ -229,28 +215,41 @@ export const SaveV2ModuleScene = async (
 
 export const BuildV2SceneTo = async (
   scene: SceneDocument,
-  repoRoot: string,
+  localRoots: string[],
   output: string,
   withLockfile = true,
+  publish = false,
 ): Promise<string> => {
   const core = await Core();
-  const repository = await RepositoryForScene(scene, repoRoot);
-  core.buildScene(scene as never, repository, output);
+  const repositories = await core.resolveRepositoryIndex(scene as never, {
+    localRoots,
+    requireRemote: publish,
+  });
+  core.buildScene(scene as never, repositories, output);
   if (withLockfile) {
-    core.writeLockfile(scene as never, repository, path.join(output, 'grapevne.lock.json'));
+    core.writeLockfile(scene as never, repositories, path.join(output, 'grapevne.lock.json'));
   }
   return output;
 };
 
 export const BuildV2SceneZip = async (
   scene: SceneDocument,
-  repoRoot: string,
+  localRoots: string[],
+  publish = false,
 ): Promise<{ folder: string; zip: Buffer }> => {
   const core = await Core();
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gvne-build-'));
-  const repository = await RepositoryForScene(scene, repoRoot);
-  core.buildScene(scene as never, repository, folder);
-  core.writeLockfile(scene as never, repository, path.join(folder, 'grapevne.lock.json'));
+  const repositories = await core.resolveRepositoryIndex(scene as never, {
+    localRoots,
+    requireRemote: publish,
+  });
+  core.buildScene(scene as never, repositories, folder);
+  core.writeLockfile(scene as never, repositories, path.join(folder, 'grapevne.lock.json'));
+  fs.writeFileSync(
+    path.join(folder, 'scene.json'),
+    `${JSON.stringify(scene, null, 2)}\n`,
+    'utf8',
+  );
   const zip = new JSZip();
   AddFolderToZip(zip, folder);
   return { folder, zip: await zip.generateAsync({ type: 'nodebuffer' }) };

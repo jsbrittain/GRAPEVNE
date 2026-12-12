@@ -129,8 +129,8 @@ modules/Tutorial/pipeline/
 - `module.yaml:scene` points at the embedded scene.
 - Each composite port has `mapping: {node, port}`.
 - Exactly one output with `mapping: {node}` is supported in `0.5.0`.
-- Internal scene sources resolve against the same repository; external source
-  repositories are a follow-up.
+- Internal scene sources resolve through the multi-repository index; a composite
+  may use modules from other local or online repositories.
 - Expansion prefixes internal node IDs with the parent node ID to preserve
   uniqueness.
 - Parent boundary edges are rewired to the mapped internal node/port.

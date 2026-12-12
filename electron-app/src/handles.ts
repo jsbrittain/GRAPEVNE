@@ -169,16 +169,26 @@ const UnsupportedBuild = (query: Query): Record<string, unknown> => ({
   returncode: 1,
 });
 
+const LocalRoots = (data: Query | undefined): string[] => {
+  const roots = data?.['localRepositories'];
+  if (Array.isArray(roots)) {
+    return roots.filter((root): root is string => typeof root === 'string');
+  }
+  const repoRoot = data?.['repoRoot'];
+  return typeof repoRoot === 'string' ? [repoRoot] : [];
+};
+
 const TryBuildV2 = async (query: Query): Promise<Record<string, unknown> | null> => {
   const data = query['data'] as Query | undefined;
   const content = data?.['content'];
-  const repoRoot = data?.['repoRoot'];
-  if (!IsV2Scene(content) || typeof repoRoot !== 'string') return null;
+  if (!IsV2Scene(content)) return null;
+  const localRoots = LocalRoots(data);
+  const publish = data?.['publish'] === true;
 
   try {
     const buildPath = data?.['build_path'];
     if (typeof buildPath === 'string' && buildPath.length > 0) {
-      const folder = await BuildV2SceneTo(content, repoRoot, buildPath, false);
+      const folder = await BuildV2SceneTo(content, localRoots, buildPath, false, publish);
       return {
         query: query['query'],
         body: { folder, workdir: folder },
@@ -186,7 +196,7 @@ const TryBuildV2 = async (query: Query): Promise<Record<string, unknown> | null>
       };
     }
 
-    const { folder, zip } = await BuildV2SceneZip(content, repoRoot);
+    const { folder, zip } = await BuildV2SceneZip(content, localRoots, publish);
     const zipfile = path.join(os.tmpdir(), `gvne-build-${Date.now()}.zip`);
     fs.writeFileSync(zipfile, zip);
     return {
@@ -235,11 +245,10 @@ export async function builder_BuildAsWorkflow(
 const TryBuildV2Run = async (query: Query): Promise<Record<string, unknown> | null> => {
   const data = query['data'] as Query | undefined;
   const content = data?.['content'];
-  const repoRoot = data?.['repoRoot'];
-  if (!IsV2Scene(content) || typeof repoRoot !== 'string') return null;
+  if (!IsV2Scene(content)) return null;
   try {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gvne-test-'));
-    await BuildV2SceneTo(content, repoRoot, folder);
+    await BuildV2SceneTo(content, LocalRoots(data), folder);
     const args = String(data?.['args'] ?? '').trim();
     const extra = args.length ? args.split(/\s+/) : ['--cores', '1', '--use-conda'];
     const argv = ['--snakefile', path.join(folder, 'workflow', 'Snakefile'), ...extra];

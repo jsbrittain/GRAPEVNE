@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,6 +11,7 @@ import {
   buildScene,
   loadRepository,
   loadScene,
+  RepositoryIndex,
   resolveWorkflowParameters,
   SchemaValidationError,
 } from "../src/index.js";
@@ -22,7 +23,7 @@ const SCENE = join(FIXTURES, "scenes/flat.json");
 test("builds a flat v2 scene", () => {
   const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
   try {
-    const result = buildScene(loadScene(SCENE), loadRepository(REPO), output);
+    const result = buildScene(loadScene(SCENE), new RepositoryIndex([loadRepository(REPO)]), output);
     assert.deepEqual(result.modules, ["touch", "copy_run"]);
 
     const snakefile = readFileSync(result.snakefile, "utf8");
@@ -68,7 +69,7 @@ test("expands a composite module", () => {
   try {
     const result = buildScene(
       loadScene(join(FIXTURES, "scenes/composite.json")),
-      loadRepository(REPO),
+      new RepositoryIndex([loadRepository(REPO)]),
       output,
     );
     assert.deepEqual(result.modules, ["touch", "copy_run"]);
@@ -99,7 +100,7 @@ test("resolves workflow parameter bindings", () => {
       input: "ignored",
       ":input": { param: "input_path" },
     };
-    const result = buildScene(scene, loadRepository(REPO), output);
+    const result = buildScene(scene, new RepositoryIndex([loadRepository(REPO)]), output);
     const config = parseYaml(readFileSync(result.config, "utf8")) as Record<string, unknown>;
     const inner = (config.copy_run as Record<string, unknown>).config as Record<string, unknown>;
     assert.equal(inner.input, "results/workflow/input.csv");
@@ -116,11 +117,63 @@ test("resolves inherited workflow parameters in composite scenes", () => {
     input: "ignored",
     ":input": { param: "root_input" },
   };
-  const resolved = resolveWorkflowParameters(scene, repo, {
+  const resolved = resolveWorkflowParameters(scene, new RepositoryIndex([repo]), {
     root_input: { type: "string", default: "results/root/input.csv" },
   });
   const values = resolved.nodes[0].config as Record<string, unknown>;
   assert.equal(values.input, "results/root/input.csv");
+});
+
+test("builds a workflow from multiple repositories", () => {
+  const root = mkdtempSync(join(tmpdir(), "gvne-multirepo-"));
+  try {
+    const repoA = join(root, "repo-a");
+    const repoB = join(root, "repo-b");
+    cpSync(REPO, repoA, { recursive: true });
+    cpSync(REPO, repoB, { recursive: true });
+    writeFileSync(
+      join(repoA, "grapevne.repo.yaml"),
+      readFileSync(join(repoA, "grapevne.repo.yaml"), "utf8").replace(
+        "name: test-repo",
+        "name: repo-a",
+      ),
+      "utf8",
+    );
+    writeFileSync(
+      join(repoB, "grapevne.repo.yaml"),
+      readFileSync(join(repoB, "grapevne.repo.yaml"), "utf8").replace(
+        "name: test-repo",
+        "name: repo-b",
+      ),
+      "utf8",
+    );
+    const scene = loadScene(SCENE);
+    scene.nodes[0].source = {
+      type: "local",
+      repo: "repo-a",
+      manifest_version: 2,
+      path: "modules/Tutorial/touch",
+      ref: { kind: "branch", value: "main" },
+    };
+    scene.nodes[1].source = {
+      type: "local",
+      repo: "repo-b",
+      manifest_version: 2,
+      path: "modules/Tutorial/copy_run",
+      ref: { kind: "branch", value: "main" },
+    };
+    const output = join(root, "build");
+    const repositories = new RepositoryIndex([
+      loadRepository(repoA),
+      loadRepository(repoB),
+    ]);
+    const result = buildScene(scene, repositories, output);
+    assert.deepEqual(result.modules, ["touch", "copy_run"]);
+    const config = parseYaml(readFileSync(result.config, "utf8")) as Record<string, unknown>;
+    assert.ok(config.copy_run);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("rejects an unconnected required port", () => {
@@ -131,7 +184,7 @@ test("rejects an unconnected required port", () => {
     scene.edges = [];
     writeFileSync(scenePath, JSON.stringify(scene), "utf8");
     assert.throws(
-      () => buildScene(loadScene(scenePath), loadRepository(REPO), join(output, "build")),
+      () => buildScene(loadScene(scenePath), new RepositoryIndex([loadRepository(REPO)]), join(output, "build")),
       SchemaValidationError,
     );
   } finally {

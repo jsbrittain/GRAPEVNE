@@ -1,5 +1,6 @@
 import { SchemaValidationError } from "./errors.js";
-import type { Repository, Scene, SceneNode, SceneParameter } from "./model.js";
+import type { Scene, SceneNode, SceneParameter } from "./model.js";
+import type { RepositoryIndex } from "./repository-index.js";
 import { moduleForNode, readValues } from "./module-utils.js";
 
 type Values = Record<string, unknown>;
@@ -22,7 +23,7 @@ function isRecord(value: unknown): value is Values {
  */
 export function resolveWorkflowParameters(
   scene: Scene,
-  repo: Repository,
+  repositories: RepositoryIndex,
   inheritedParameters: Record<string, unknown> = {},
 ): Scene {
   const resolveParameter = (name: unknown): unknown => {
@@ -54,7 +55,7 @@ export function resolveWorkflowParameters(
   };
 
   const nodes = scene.nodes.map((node: SceneNode) => {
-    const module = moduleForNode(node, repo);
+    const module = moduleForNode(node, repositories);
     const values = readValues(module, node, scene, false);
     return { ...node, config: clean(values) as Values };
   });

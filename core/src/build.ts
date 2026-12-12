@@ -6,7 +6,8 @@ import { stringify as stringifyYaml } from "yaml";
 
 import { SchemaValidationError } from "./errors.js";
 import { expandScene } from "./expand.js";
-import type { ModuleMeta, Repository, Scene } from "./model.js";
+import type { ModuleMeta, Scene } from "./model.js";
+import type { RepositoryIndex } from "./repository-index.js";
 import { moduleDirectory } from "./model.js";
 import { moduleForNode, readValues } from "./module-utils.js";
 import { resolveWorkflowParameters } from "./workflow-parameters.js";
@@ -44,11 +45,11 @@ function slug(name: string): string {
   return /^[0-9]/.test(value) ? `m_${value}` : value;
 }
 
-function ruleNames(scene: Scene, repo: Repository): Map<string, string> {
+function ruleNames(scene: Scene, repositories: RepositoryIndex): Map<string, string> {
   const rules = new Map<string, string>();
   const used = new Set<string>();
   for (const node of scene.nodes) {
-    const module = moduleForNode(node, repo);
+    const module = moduleForNode(node, repositories);
     const base = slug(module.name);
     let candidate = base;
     let suffix = 2;
@@ -92,17 +93,21 @@ function copyModule(module: ModuleMeta, destination: string): void {
   });
 }
 
-export function buildScene(scene: Scene, repo: Repository, output: string): BuildResult {
-  scene = resolveWorkflowParameters(scene, repo);
-  scene = expandScene(scene, repo);
+export function buildScene(
+  scene: Scene,
+  repositories: RepositoryIndex,
+  output: string,
+): BuildResult {
+  scene = resolveWorkflowParameters(scene, repositories);
+  scene = expandScene(scene, repositories);
   const outputDir = resolve(output);
-  const rules = ruleNames(scene, repo);
+  const rules = ruleNames(scene, repositories);
   const edges = inputEdges(scene);
   const config: Record<string, unknown> = {};
   const copied: string[] = [];
 
   for (const node of scene.nodes) {
-    const module = moduleForNode(node, repo);
+    const module = moduleForNode(node, repositories);
     const rule = rules.get(node.id);
     if (!rule) throw new SchemaValidationError(`No rule name for node: ${node.id}`);
 

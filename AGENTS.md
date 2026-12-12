@@ -136,8 +136,11 @@ been removed from the application path. The v2 core owns the contract locally.
 
 **V2-only application path.** Local and remote v2 repositories use the
 TypeScript `core/` for discovery, build, remote fetch/cache, lockfile and scene
-handling. Build-and-run uses the Snakemake CLI adapter. No Python application
-packages or PyInstaller sidecar are shipped.
+handling. A workflow may combine modules from multiple repositories; the core
+resolver walks composite scenes and resolves local roots plus remote refs.
+**Publish workflow** is online-only and rejects local sources before building.
+Build-and-run uses the Snakemake CLI adapter. No Python application packages or
+PyInstaller sidecar are shipped.
 
 **IPC protocol.** Renderer APIs are typed in `electron-app/src/api.ts` and
 exposed through `preload.ts`. Builder/build/run/Git/display handlers are
@@ -197,7 +200,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | Check | Result |
 | --- | --- |
 | `core`: `yarn typecheck` | passed |
-| `core`: `yarn test` | 25 passed |
+| `core`: `yarn test` | 30 passed |
 | `snakemake`: v9 CI | lint + flat/composite runs passed |
 | `nodemapper`: `yarn lint` | 0 errors, 44 warnings |
 | `nodemapper`: `yarn test` | 9 passed (5 suites) |

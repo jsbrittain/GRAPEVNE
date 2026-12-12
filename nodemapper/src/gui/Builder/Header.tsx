@@ -126,7 +126,7 @@ const MenuBuildAndRunDropdown = forwardRef(
       dispatch(builderBuildAsWorkflow());
     };
 
-    // Package workflow
+    // Publish workflow (online modules only)
     const btnPackageWorkflow = () => {
       closeAllMenus();
       dispatch(builderPackageWorkflow());
@@ -159,7 +159,7 @@ const MenuBuildAndRunDropdown = forwardRef(
           Build workflow
         </MenuItem>
         <MenuItem id="btnBuilderPackageWorkflow" onClick={btnPackageWorkflow}>
-          Package workflow
+          Publish workflow
         </MenuItem>
       </>
     );

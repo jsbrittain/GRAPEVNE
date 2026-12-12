@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-import { buildScene, loadRepository } from "../dist/index.js";
+import { buildScene, loadRepository, RepositoryIndex } from "../dist/index.js";
 
 test("built package finds schemas and copies the runtime helper", () => {
   const repo = loadRepository(resolve("..", "examples", "v2-repo"));
@@ -13,7 +13,7 @@ test("built package finds schemas and copies the runtime helper", () => {
   );
   const output = mkdtempSync(join(tmpdir(), "gvne-packaging-"));
   try {
-    buildScene(scene, repo, output);
+    buildScene(scene, new RepositoryIndex([repo]), output);
     const helper = join(output, "workflow", "gvne_helper.py");
     assert.equal(existsSync(helper), true);
     const config = readFileSync(join(output, "config", "config.yaml"), "utf8");

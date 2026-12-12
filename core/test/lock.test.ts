@@ -5,7 +5,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
-import { loadRepository, loadScene, validateDocument, writeLockfile } from "../src/index.js";
+import {
+  loadRepository,
+  loadScene,
+  RepositoryIndex,
+  validateDocument,
+  writeLockfile,
+} from "../src/index.js";
 
 const FIXTURES = fileURLToPath(new URL("../../examples/v2-repo/", import.meta.url));
 
@@ -15,7 +21,7 @@ test("writes a valid local lockfile", () => {
     const path = join(output, "grapevne.lock.json");
     const result = writeLockfile(
       loadScene(join(FIXTURES, "scenes/flat.json")),
-      loadRepository(FIXTURES),
+      new RepositoryIndex([loadRepository(FIXTURES)]),
       path,
     );
     assert.equal(result.modules, 2);

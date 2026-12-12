@@ -1121,6 +1121,12 @@ newly added modules while old builds remain pinned only in the saved scene.
 commit, content/config hash), a module cache, an update/check command, and UI
 affordances for branch/tag/commit selection. Keep the commit-pinned default.
 
+**Progress (2026-12-12):** multi-repository resolution, per-module lockfile
+provenance and online-only publish validation are implemented. The lockfile now
+records the resolved repository, source ref, commit and content/config hashes
+for every module, including flattened composite modules. Remaining work is the
+update/diff flow and explicit branch/tag/commit selection in the UI.
+
 ### TD-057 — Snakemake v9 target with v8 fallback; no version adapter/plugin pinning
 
 **Status:** Resolved · **Evidence:** Upstream #399, TD-027 · **Stage:** 2/4
