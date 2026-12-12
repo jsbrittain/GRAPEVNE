@@ -58,8 +58,8 @@ Runtime dependencies that are **not** tracked in this repository:
 - Upstream has **22 open issues and 15 open PRs**, mostly unlabelled and
   unreviewed. The V1 Launch EPIC (`#291`) is still open with unchecked P0 items
   (#16, #103, #164, #308).
-- Origin has two open issues (#6, #13) and one stale, conflicting PR (#19).
-- The release tag is still `v0.3.1` while package metadata says `0.4.2`.
+- Origin has two open issues (#6, #13) and no open pull requests.
+- The release tag is still `v0.3.1` while package metadata is now `0.5.0-dev.0`.
 - See `TECH_DEBT.md` §“Upstream backlog alignment” for the item-by-item map,
   and `MIGRATION_PATH.md` for the architectural response.
 
@@ -200,18 +200,20 @@ cd electron-app && ./run_postbuild_tests.sh
 | Check | Result |
 | --- | --- |
 | `core`: `yarn typecheck` | passed |
-| `core`: `yarn test` | 30 passed |
+| `core`: `yarn test` | 31 passed |
 | `snakemake`: v9 CI | lint + flat/composite runs passed |
 | `nodemapper`: `yarn lint` | 0 errors, 44 warnings |
-| `nodemapper`: `yarn test` | 9 passed (5 suites) |
+| `nodemapper`: `yarn test` | 11 passed (7 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
-| `nodemapper`: `tsc --noEmit` | **fails** on `node_modules` typings (no `skipLibCheck`) |
-| `nodemapper`: `yarn madge` | 118 files, no circular dependencies |
+| `nodemapper`: `yarn typecheck` | passed (non-strict, `skipLibCheck`) |
+| `nodemapper`: `yarn madge` | 120 files, no circular dependencies |
 | `electron-app`: `yarn test` | 6 passed |
 | `electron-app`: `yarn build` | passed |
+| `electron-app`: `yarn typecheck` | passed |
 | `electron-app`: `yarn lint` | passed (0 errors, 27 warnings) |
+| `core`/`electron-app`/`nodemapper`: high/critical audit | clean |
 | `electron-app`: packaged build | passed (`./build.sh`) |
-| `electron-app`: post-build smoke | passed (list/build/run/runtime/composite-scene/scene round-trip) |
+| `electron-app`: post-build smoke | passed (12 tests: local/remote/mixed builds, publish validation, runtime, composite scene, store persistence) |
 
 
 ### Test-layout gotchas
@@ -364,8 +366,9 @@ During the reset, cut release/publish tags from `origin`; do not create upstream
 releases. The upstream release/cutover happens only after the full reset is
 accepted and merged upstream.
 
-The latest tag is `v0.3.1`; package metadata already says `0.4.2`, so the
-repository is 160 commits past the last release with no matching tag (`TD-024`).
+The latest tag is `v0.3.1`; package metadata is `0.5.0-dev.0`, so the
+repository is far past the last release with no matching tag. The `0.5.0` tag is
+deliberately deferred until the relaunch gate passes.
 Upstream `main` is also static as of this review; if the fork must carry fixes,
 record the divergence in the release notes and keep patches small enough to
 upstream later.

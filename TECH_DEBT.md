@@ -118,8 +118,8 @@
 - Upstream open backlog: **22 issues + 15 pull requests** (37 open items).
   Only the V1 EPIC (#291) carries a priority label; most issues are unlabelled
   and unmilestoned.
-- Upstream release state: last tag `v0.3.1`, package metadata `0.4.2`. No
-  release matches the code (TD-024).
+- Upstream release state: last tag `v0.3.1`, origin package metadata `0.5.0-dev.0`. No
+  release tag yet; the 0.5.0 tag is deliberately deferred.
 - **Development/testing policy:** use `origin`; upstream is read-only/frozen and
   is merged only after the complete reset is accepted. Do not merge upstream bot
   PRs during the reset (see `AGENTS.md` §8 and `MIGRATION_PATH.md` §0.1).
@@ -429,7 +429,7 @@ so it can offer files that do not exist at the pinned commit.
 
 ### TD-017 — Folder state built by string-concatenated JSON
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `nodemapper/src/redux/reducers/display.ts:33-35`.
 
@@ -446,6 +446,8 @@ breaks on common paths.
 **Fix:** Store a structured object (or `JSON.stringify({foldername, contents})`).
 
 ---
+
+**Resolution:** Folder state is now serialised with `JSON.stringify`, with a regression test for quotes and Windows paths.
 
 ### TD-018 — Build errors reported as success
 
@@ -547,7 +549,7 @@ a false green circular-dependency check.
 
 ### TD-013 — Jest image mock path is misspelled
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 0
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 0
 
 **Location:** `nodemapper/jest.config.mjs:21`; `nodemapper/test/__mocks__/`.
 
@@ -558,9 +560,11 @@ Tests that import images will fail or silently resolve incorrectly.
 
 ---
 
+**Resolution:** The Jest module mapper now points at the existing `fileMocks.js`.
+
 ### TD-014 — No working standalone typecheck; `tsc` fails on lib types
 
-**Status:** Open · **Evidence:** Runtime · **Stage:** 0
+**Status:** Resolved · **Evidence:** Runtime · **Stage:** 0
 
 **Location:** `nodemapper/tsconfig.json`; `nodemapper/package.json` scripts.
 
@@ -574,6 +578,8 @@ hidden.
 to scripts/CI. Fix genuine app errors surfaced by strict mode.
 
 ---
+
+**Resolution:** `nodemapper` now has a `typecheck` script with `skipLibCheck` enabled and runs it in CI. Strict-mode cleanup remains incremental follow-up work.
 
 ### TD-019 — Shared TS contracts copied into a second package
 
@@ -632,7 +638,7 @@ skew.
 
 ### TD-024 — Version, tag and licence drift
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 0
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 0
 
 **Location:** `electron-app/package.json`, `nodemapper/package.json`,
 `builder/pyproject.toml`, `runner/pyproject.toml`,
@@ -648,6 +654,8 @@ single source (or add a `scripts/check-versions.py`), and tag `v0.4.2`/`v0.5.0`
 before the next release.
 
 ---
+
+**Resolution:** All three package manifests are now `0.5.0-dev.0` and MIT licensed. `scripts/check-versions.mjs` enforces version and licence consistency in CI; the release tag is still deliberately deferred.
 
 ### TD-025 — `IsolatedTempFile` leaks on exception
 
@@ -940,12 +948,14 @@ the file. Add the correct shebang and `set -euo pipefail`.
 
 ### TD-039 — Preload global typings omit APIs
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 2
 
 `electron-app/src/preload.ts` declares only `terminalAPI`, `displayAPI`,
 `builderAPI`, `runnerAPI`, while it exposes `newmoduleAPI` and `settingsAPI`
 too (`api.ts` declares all). Renderer code loses type safety for those APIs.
 Import the shared types and declare all six.
+
+**Resolution:** Preload now imports and declares all exposed APIs: terminal, display, builder, newmodule, settings, env and runtime.
 
 ### TD-043 — PTY created before app readiness; `HOME` assumption
 
@@ -1088,7 +1098,7 @@ two-port `data`/`config` example in the issue.
 
 ### TD-055 — Local repository entries are not reliably retained
 
-**Status:** In progress · **Evidence:** Upstream #397 (needs reproduction) · **Stage:** 1
+**Status:** Resolved · **Evidence:** Upstream #397 · **Stage:** 1
 
 **Location:** `nodemapper/src/gui/Settings/RepoOptions.tsx`;
 `nodemapper/src/redux/middleware/settings.ts`; `electron-app/src/handles.ts:408-420`.
@@ -1103,6 +1113,8 @@ current build.
 accepting it, persist on every repository mutation (debounced), and reload from
 store without clobbering in-flight edits. Add a restart round-trip E2E test for
 local and GitHub repositories.
+
+**Resolution:** Repository mutations now persist immediately through the settings middleware, with a unit test for the write payload and a packaged store round-trip test. New rows default to `local` and continue to be validated by repository loading.
 
 ### TD-056 — No module versioning, lockfile or update flow
 
@@ -1289,7 +1301,7 @@ fixtures to this repository.
 
 ### TD-068 — Security dependency PRs are unreviewed/unmerged
 
-**Status:** Open · **Evidence:** Upstream PRs #411–#433 · **Stage:** 0
+**Status:** In progress · **Evidence:** Upstream PRs #411–#433 · **Stage:** 0
 
 **Problem:** Fifteen open bot PRs have no checks/review. Several contain security
 fixes: `node-forge` (HIGH ASN.1 issues, CVE-2025-12816), `js-yaml` (prototype
@@ -1302,6 +1314,8 @@ while main uses 37).
 Do not merge upstream during the reset. Enable dependency checks so bot PRs run
 CI. Do not cherry-pick `.yarn/install-state.gz` changes (TD-035). Add a
 lockfile/audit job.
+
+**Progress (2026-12-12):** Origin dependencies were refreshed directly: axios, ajv, Babel, Storybook and webpack-dev-server are at fixed versions with no high/critical audit findings. Upstream bot PRs remain frozen and should be closed as superseded at cutover.
 
 ### TD-069 — Stale conflicting Node22win PR #19
 

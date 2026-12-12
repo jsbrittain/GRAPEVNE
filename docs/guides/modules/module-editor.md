@@ -54,7 +54,7 @@ Params:
 (interface)=
 ## Interface
 
-Define the module's input ports, the files required by the module, and the files it generates. Required input ports must be connected before a workflow can be built. Output files are exposed to downstream modules through the module output namespace.
+Define the module's input ports, the files required by the module, and the files it generates. Required input ports must be connected before a workflow can be built. Output files are exposed to downstream modules through the module output namespace. The current build supports one output namespace per module; place multiple generated files inside that namespace.
 
 (parameters)=
 ## Parameters

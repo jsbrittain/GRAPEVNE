@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,5 +69,41 @@ test("build and lock from the CLI", async () => {
     assert.equal(locked.modules, 2);
   } finally {
     rmSync(output, { recursive: true, force: true });
+  }
+});
+
+test("module init creates a v2 module scaffold", async () => {
+  const root = mkdtempSync(join(tmpdir(), "gvne-module-init-"));
+  try {
+    const target = join(root, "copy_run");
+    const result = await capture(() =>
+      main([
+        "module",
+        "init",
+        target,
+        "--name",
+        "copy_run",
+        "--input",
+        "in",
+        "--output-port",
+        "out",
+        "--param",
+        "threshold=0.5",
+        "--json",
+      ]),
+    );
+    assert.equal(result.code, 0);
+    assert.equal(existsSync(join(target, "module.yaml")), true);
+    assert.equal(existsSync(join(target, "params.schema.json")), true);
+    const snakefile = readFileSync(join(target, "workflow", "Snakefile"), "utf8");
+    assert.match(snakefile, /from grapevne_helper import Grapevne/);
+    assert.match(snakefile, /gv\.input\("in", "input.txt"\)/);
+    assert.match(snakefile, /threshold=gv\.param\("threshold"\)/);
+    const schema = JSON.parse(
+      readFileSync(join(target, "params.schema.json"), "utf8"),
+    ) as { properties: { threshold: { type: string } } };
+    assert.equal(schema.properties.threshold.type, "number");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

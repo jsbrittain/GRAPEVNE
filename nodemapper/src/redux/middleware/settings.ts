@@ -22,6 +22,9 @@ export const settingsMiddleware = ({ getState, dispatch }) => {
         case 'settings/write-store-config':
           WriteStoreConfig(state.settings);
           break;
+        case 'settings/set-repository-target':
+          StoreRepositories(state, action.payload as IState['settings']['repositories']);
+          break;
         default:
           break;
       }
@@ -49,6 +52,18 @@ interface IPayloadRecord {
   type: string;
 }
 type TPayloadRecord = (action: IPayloadRecord) => void;
+
+export const StoreRepositories = async (
+  state: IState,
+  repositories: IState['settings']['repositories'],
+  api: Pick<typeof settingsAPI, 'StoreWriteConfig'> | undefined = settingsAPI,
+): Promise<void> => {
+  if (!api) return;
+  await api.StoreWriteConfig({
+    ...state.settings,
+    repositories,
+  });
+};
 
 const WriteStoreConfig = async (state) => {
   if (settingsAPI === undefined) return;

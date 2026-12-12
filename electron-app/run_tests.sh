@@ -7,4 +7,7 @@ cd "$(dirname "$0")"
 corepack enable
 yarn
 yarn lint
+yarn typecheck
 yarn test
+yarn audit
+node ../scripts/check-versions.mjs

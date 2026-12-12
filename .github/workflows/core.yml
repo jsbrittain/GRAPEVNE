@@ -24,3 +24,7 @@ jobs:
         run: yarn typecheck
       - name: Test
         run: yarn test
+      - name: Audit high/critical dependencies
+        run: yarn audit
+      - name: Check package versions and licences
+        run: node ../scripts/check-versions.mjs

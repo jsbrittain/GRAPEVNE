@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { builderSetTerminalMounted } from 'redux/actions/builder';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 
-import 'xterm/css/xterm.css';
+import '@xterm/xterm/css/xterm.css';
 
 const terminalAPI = window.terminalAPI;
 

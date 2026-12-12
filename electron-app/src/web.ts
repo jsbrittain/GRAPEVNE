@@ -1,6 +1,6 @@
 import axios from 'axios';
 import fs from 'fs';
-import yaml from 'js-yaml';
+import { parse as parseYaml } from 'yaml';
 import path from 'path';
 
 const HTTP_TIMEOUT_MS = 30_000;
@@ -36,7 +36,7 @@ const GetLocalModulesV2 = (
     if (!modulePath || !fs.existsSync(moduleFile)) continue;
     let module: Record<string, unknown>;
     try {
-      module = yaml.load(fs.readFileSync(moduleFile, 'utf8')) as Record<string, unknown>;
+      module = parseYaml(fs.readFileSync(moduleFile, 'utf8')) as Record<string, unknown>;
     } catch {
       continue;
     }
@@ -48,7 +48,7 @@ const GetLocalModulesV2 = (
       if (fs.existsSync(defaultsPath)) {
         try {
           values =
-            (yaml.load(fs.readFileSync(defaultsPath, 'utf8')) as Record<string, unknown>) ?? {};
+            (parseYaml(fs.readFileSync(defaultsPath, 'utf8')) as Record<string, unknown>) ?? {};
         } catch {
           values = {};
         }
@@ -112,7 +112,7 @@ const GetLocalModules = (root_folder: string): Array<Record<string, unknown>> =>
     console.warn('Skipping non-v2 local repository:', root_folder);
     return [];
   }
-  const manifest = yaml.load(fs.readFileSync(manifest_file, 'utf8')) as Record<string, unknown>;
+  const manifest = parseYaml(fs.readFileSync(manifest_file, 'utf8')) as Record<string, unknown>;
   return GetLocalModulesV2(path.resolve(root_folder), manifest);
 };
 
@@ -135,7 +135,7 @@ const GetRemoteModulesGithubV2 = async (
 
   let manifest: Record<string, unknown>;
   try {
-    manifest = yaml.load(manifest_text) as Record<string, unknown>;
+    manifest = parseYaml(manifest_text) as Record<string, unknown>;
   } catch {
     return null;
   }
@@ -149,7 +149,7 @@ const GetRemoteModulesGithubV2 = async (
     if (!module_text) continue;
     let module: Record<string, unknown>;
     try {
-      module = yaml.load(module_text) as Record<string, unknown>;
+      module = parseYaml(module_text) as Record<string, unknown>;
     } catch {
       continue;
     }
@@ -160,7 +160,7 @@ const GetRemoteModulesGithubV2 = async (
       const defaults_text = await GetRawGithubFile(`${base}/${module_path}/${params.defaults}`);
       if (defaults_text) {
         try {
-          values = (yaml.load(defaults_text) as Record<string, unknown>) ?? {};
+          values = (parseYaml(defaults_text) as Record<string, unknown>) ?? {};
         } catch {
           values = {};
         }

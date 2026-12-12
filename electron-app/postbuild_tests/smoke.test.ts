@@ -74,6 +74,43 @@ describe('v2 smoke', () => {
   );
 
   test(
+    'persists repository settings through the packaged store',
+    async () => {
+      const saved = (await driver.executeScript(
+        `const repoPath = arguments[0];
+         return (async () => {
+           const api = window.settingsAPI;
+           const original = await api.StoreReadConfig();
+           const config = original && typeof original === 'object' ? original : {};
+           const repositories = Array.isArray(config.repositories) ? config.repositories : [];
+           const local = {
+             active: true,
+             type: 'local',
+             label: 'Smoke local',
+             listing_type: 'DirectoryListing',
+             repo: repoPath,
+           };
+           await api.StoreWriteConfig({
+             ...config,
+             repositories: [
+               ...repositories.filter((repository) => repository.label !== 'Smoke local'),
+               local,
+             ],
+           });
+           const saved = await api.StoreReadConfig();
+           await api.StoreWriteConfig(config);
+           return saved;
+         })();`,
+        localRepoPath(),
+      )) as { repositories?: { label?: string; repo?: string }[] };
+      expect(saved.repositories?.some((repository) => repository.label === 'Smoke local')).toBe(
+        true,
+      );
+    },
+    ONE_MINUTE,
+  );
+
+  test(
     'builds a v2 source workflow through packaged IPC',
     async () => {
       const scene = {

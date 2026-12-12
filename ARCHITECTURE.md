@@ -390,7 +390,7 @@ for the target layout, compatibility rules and phased path.
 **Implementation status (2026-12-10):** the v2 JSON Schemas and the initial
 TypeScript/Node `core/` are in place: schema/model/repository validation, flat
 and composite scene build, lockfile, Node Git, Snakemake CLI adapter and `gvne`
-CLI (30 tests). The Electron main process now discovers local and remote v2 repositories,
+CLI (31 tests). The Electron main process now discovers local and remote v2 repositories,
 serialises the builder graph to a v2 scene, builds it through the core, writes
 lockfiles, runs it through the Snakemake CLI adapter, and saves/loads v2 scenes;
 Git settings use Node Git. Remote v2 discovery/fetch/cache uses
