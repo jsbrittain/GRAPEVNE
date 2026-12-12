@@ -67,6 +67,9 @@ rule copy_run:
 
 The helper has no third-party dependencies and performs no network access.
 
+For a worked before/after conversion, see
+[Convert a Snakemake workflow](convert-snakemake.md).
+
 ## Composite modules
 
 A composite module adds a `scene` field pointing to a v2 scene:

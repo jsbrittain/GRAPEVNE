@@ -1,5 +1,13 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { BuilderAPI, DisplayAPI, TerminalAPI } from './api';
+import {
+  BuilderAPI,
+  DisplayAPI,
+  EnvAPI,
+  NewModuleAPI,
+  RuntimeAPI,
+  SettingsAPI,
+  TerminalAPI,
+} from './api';
 
 type Event = Electron.IpcRendererEvent;
 type Query = Record<string, unknown>;
@@ -92,5 +100,9 @@ declare global {
     terminalAPI: TerminalAPI;
     displayAPI: DisplayAPI;
     builderAPI: BuilderAPI;
+    newmoduleAPI: NewModuleAPI;
+    settingsAPI: SettingsAPI;
+    envAPI: EnvAPI;
+    runtimeAPI: RuntimeAPI;
   }
 }

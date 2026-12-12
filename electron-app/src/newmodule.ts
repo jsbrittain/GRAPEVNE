@@ -1,5 +1,5 @@
 import fs from 'fs';
-import yaml from 'js-yaml';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import JSZip from 'jszip';
 import os from 'os';
 
@@ -50,7 +50,7 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
   const manifest_path = path.join(config.repo, 'grapevne.repo.yaml');
   let manifest: Query;
   if (fs.existsSync(manifest_path)) {
-    manifest = (yaml.load(fs.readFileSync(manifest_path, 'utf8')) as Query) ?? {};
+    manifest = (parseYaml(fs.readFileSync(manifest_path, 'utf8')) as Query) ?? {};
   } else if (build_settings.as_zip) {
     manifest = {
       schema_version: 2,
@@ -103,7 +103,7 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
     resource.filename = filename;
   }
 
-  const params = (yaml.load(config.params || '') as Query) ?? {};
+  const params = (parseYaml(config.params || '') as Query) ?? {};
   if (typeof params !== 'object' || Array.isArray(params)) {
     throw new Error('Parameters must be a YAML mapping');
   }
@@ -133,11 +133,11 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
 
   fs.writeFileSync(
     path.join(module_folder, 'module.yaml'),
-    yaml.dump(module_yaml, { lineWidth: -1 }),
+    stringifyYaml(module_yaml, { lineWidth: 0 }),
   );
   fs.writeFileSync(
     path.join(module_folder, 'config', 'config.yaml'),
-    yaml.dump(params, { lineWidth: -1 }),
+    stringifyYaml(params, { lineWidth: 0 }),
   );
 
   if (config.env) {
@@ -244,7 +244,7 @@ export const Build = async ({ config, build_settings }: IBuild): Promise<Query> 
     ...modules.filter((module) => String(module.path) !== module_path),
     { path: module_path, version: module_version },
   ];
-  fs.writeFileSync(manifest_path, yaml.dump(manifest, { lineWidth: -1 }));
+  fs.writeFileSync(manifest_path, stringifyYaml(manifest, { lineWidth: 0 }));
 
   let zipfile = null;
   if (build_settings.as_zip) {
@@ -260,13 +260,13 @@ export const LoadModule = async (event: Event, query: Query): Promise<Query> => 
   const module_folder = path.resolve(folder);
   const module_file = path.join(module_folder, 'module.yaml');
   if (!fs.existsSync(module_file)) throw new Error('module.yaml not found in ' + module_folder);
-  const module = (yaml.load(fs.readFileSync(module_file, 'utf8')) as Query) ?? {};
+  const module = (parseYaml(fs.readFileSync(module_file, 'utf8')) as Query) ?? {};
   const params = (module.params ?? {}) as Query;
   const defaultsFile = params.defaults;
   const defaultsPath = defaultsFile ? path.join(module_folder, String(defaultsFile)) : '';
   const defaults =
     defaultsPath && fs.existsSync(defaultsPath)
-      ? ((yaml.load(fs.readFileSync(defaultsPath, 'utf8')) as Query) ?? {})
+      ? ((parseYaml(fs.readFileSync(defaultsPath, 'utf8')) as Query) ?? {})
       : {};
   const envFile = module.environment;
   const envPath = envFile ? path.join(module_folder, String(envFile)) : '';
@@ -332,7 +332,7 @@ export const LoadModule = async (event: Event, query: Query): Promise<Query> => 
         project,
         docstring: String(module.description ?? ''),
         ports: ((module.ports ?? []) as Query[]).map((port) => String(port.ref)),
-        params: Object.keys(defaults).length ? yaml.dump(defaults, { lineWidth: -1 }) : '',
+        params: Object.keys(defaults).length ? stringifyYaml(defaults, { lineWidth: 0 }) : '',
         input_files: parseBoundary('input'),
         output_files: parseBoundary('output'),
         env,

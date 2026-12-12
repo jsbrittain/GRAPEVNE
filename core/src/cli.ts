@@ -1,7 +1,9 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+
+import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 
 import { buildScene } from "./build.js";
 import { GrapevneError, SchemaValidationError, UnsupportedFeature } from "./errors.js";
@@ -26,6 +28,12 @@ interface CliOptions {
   "dry-run"?: boolean;
   force?: boolean;
   "use-conda"?: boolean;
+  name?: string;
+  title?: string;
+  version?: string;
+  input?: string[];
+  "output-port"?: string;
+  param?: string[];
 }
 
 function snakemakeOptions(options: CliOptions) {
@@ -90,6 +98,12 @@ async function run(argv: string[]): Promise<number> {
       "dry-run": { type: "boolean" },
       force: { type: "boolean" },
       "use-conda": { type: "boolean" },
+      name: { type: "string" },
+      title: { type: "string" },
+      version: { type: "string" },
+      input: { type: "string", multiple: true },
+      "output-port": { type: "string" },
+      param: { type: "string", multiple: true },
     },
   });
   const options = values as CliOptions;
@@ -151,6 +165,139 @@ async function run(argv: string[]): Promise<number> {
     const module = repo.modules.find((candidate) => candidate.name === name);
     if (!module) throw new SchemaValidationError(`Module not found: ${name}`);
     print(module, !!options.json);
+    return 0;
+  }
+
+  if (command === "module" && subcommand === "init") {
+    const target = rest[0];
+    if (!target) {
+      throw new UnsupportedFeature(
+        "module init requires <path> [--name <name>] [--input <port>...]",
+      );
+    }
+    if (existsSync(join(target, "module.yaml")) && !options.force) {
+      throw new UnsupportedFeature(`Module already exists: ${target} (use --force to overwrite)`);
+    }
+    const name = options.name ?? basename(target);
+    const title = options.title ?? name;
+    const version = options.version ?? "1.0.0";
+    const inputs = options.input ?? [];
+    const output = options["output-port"] ?? "out";
+    const params: Record<string, unknown> = {};
+    for (const entry of options.param ?? []) {
+      const separator = entry.indexOf("=");
+      if (separator < 1) throw new UnsupportedFeature(`Invalid --param: ${entry}`);
+      const key = entry.slice(0, separator);
+      const raw = entry.slice(separator + 1);
+      let value: unknown = raw;
+      try {
+        value = parseYaml(raw);
+      } catch {
+        value = raw;
+      }
+      params[key] = value;
+    }
+
+    const moduleYaml: Record<string, unknown> = {
+      schema_version: 2,
+      kind: "module",
+      name,
+      title,
+      version,
+      description: "",
+      ports: inputs.map((ref) => ({ ref, label: ref })),
+      outputs: [{ ref: output, namespace: output, label: "Output" }],
+      params: {
+        defaults: "config/config.yaml",
+        ...(Object.keys(params).length ? { schema: "params.schema.json" } : {}),
+      },
+      entrypoint: "workflow/Snakefile",
+    };
+    mkdirSync(join(target, "config"), { recursive: true });
+    mkdirSync(join(target, "workflow"), { recursive: true });
+    writeFileSync(join(target, "module.yaml"), stringifyYaml(moduleYaml, { lineWidth: 0 }));
+    writeFileSync(
+      join(target, "config", "config.yaml"),
+      stringifyYaml(params, { lineWidth: 0 }),
+    );
+    if (Object.keys(params).length) {
+      const properties: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(params)) {
+        const type = Array.isArray(value)
+          ? "array"
+          : value === null
+            ? "string"
+            : typeof value === "number"
+              ? "number"
+              : typeof value === "boolean"
+                ? "boolean"
+                : typeof value === "object"
+                  ? "object"
+                  : "string";
+        properties[key] = { type };
+      }
+      writeFileSync(
+        join(target, "params.schema.json"),
+        `${JSON.stringify(
+          {
+            $schema: "https://json-schema.org/draft/2020-12/schema",
+            type: "object",
+            properties,
+            additionalProperties: false,
+          },
+          null,
+          2,
+        )}\n`,
+      );
+    }
+
+    const rule = name
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .replace(/^([0-9])/, "m_$1");
+    const snakefile = [
+      'configfile: "config/config.yaml"',
+      "",
+      "from grapevne_helper import Grapevne",
+      "",
+      "gv = Grapevne(config)",
+      "",
+      "rule all:",
+      "    input:",
+      `        gv.output("${output}", "result.txt")`,
+      "",
+      `rule ${rule}:`,
+    ];
+    if (inputs.length) {
+      snakefile.push("    input:");
+      for (const port of inputs) snakefile.push(`        gv.input("${port}", "input.txt"),`);
+    }
+    snakefile.push("    output:", `        gv.output("${output}", "result.txt")`);
+    if (Object.keys(params).length) {
+      snakefile.push("    params:");
+      for (const key of Object.keys(params)) {
+        snakefile.push(`        ${key}=gv.param("${key}"),`);
+      }
+    }
+    snakefile.push(
+      '    shell:',
+      '        "echo TODO: replace this command with the module implementation && touch {output}"',
+      "",
+    );
+    writeFileSync(join(target, "workflow", "Snakefile"), `${snakefile.join("\n")}\n`);
+
+    const result = {
+      path: target,
+      name,
+      files: [
+        "module.yaml",
+        "config/config.yaml",
+        "workflow/Snakefile",
+        ...(Object.keys(params).length ? ["params.schema.json"] : []),
+      ],
+    };
+    print(result, !!options.json);
     return 0;
   }
 

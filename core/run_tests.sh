@@ -11,3 +11,5 @@ yarn install --immutable
 yarn build
 yarn typecheck
 yarn test
+yarn audit
+node ../scripts/check-versions.mjs

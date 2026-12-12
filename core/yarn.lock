@@ -203,7 +203,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ajv@npm:^8.17.1":
+"ajv@npm:^8.20.0":
   version: 8.20.0
   resolution: "ajv@npm:8.20.0"
   dependencies:
@@ -382,7 +382,7 @@ __metadata:
   resolution: "grapevne-core@workspace:."
   dependencies:
     "@types/node": "npm:^24.19.5"
-    ajv: "npm:^8.17.1"
+    ajv: "npm:^8.20.0"
     jszip: "npm:^3.10.2"
     tsx: "npm:^4.23.15"
     typescript: "npm:5.9.3"
