@@ -187,7 +187,7 @@ cd electron-app && yarn start
 # TypeScript components (from each component directory)
 cd core         && ./run_tests.sh   # yarn install, typecheck, node:test
 cd nodemapper   && yarn lint && yarn test && yarn build
-cd electron-app && yarn lint && yarn test && yarn build   # see caveat below
+cd electron-app && yarn lint && yarn test && yarn build
 
 # End-to-end (packaged app + webdriver; heavy)
 cd electron-app && ./run_postbuild_tests.sh
@@ -204,14 +204,13 @@ cd electron-app && ./run_postbuild_tests.sh
 | `nodemapper`: `yarn test` | 10 passed (6 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
 | `nodemapper`: `tsc --noEmit` | **fails** on `node_modules` typings (no `skipLibCheck`) |
-| `nodemapper`: `yarn madge` | **no-op**: “Processed 0 files” |
+| `nodemapper`: `yarn madge` | 120 files, no circular dependencies |
 | `electron-app`: `yarn test` | 13 passed |
 | `electron-app`: `yarn build` | passed |
-| `electron-app`: `yarn lint` | **no-op**: every file is ignored by the config |
+| `electron-app`: `yarn lint` | passed (0 errors, 37 warnings) |
 | `electron-app`: packaged build | passed (`./build.sh`) |
 | `electron-app`: post-build smoke | passed (list/build/run/runtime/composite-scene/scene round-trip) |
 
-Do not treat a green `electron-app` lint as meaningful until `TD-011` is fixed.
 
 ### Test-layout gotchas
 

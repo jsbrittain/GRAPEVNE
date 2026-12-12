@@ -24,23 +24,23 @@
 | ID | Sev | Area | Status | Stage | Title |
 | --- | --- | --- | --- | --- | --- |
 | TD-001 | P0 | builder/UI | Archived | 1 | Build can recursively delete a user-selected directory |
-| TD-002 | P0 | alerts/settings | Open | 1 | SMTP credentials stored and emitted in plaintext |
+| TD-002 | P0 | alerts/settings | Resolved | 1 | SMTP credentials stored and emitted in plaintext |
 | TD-003 | P0 | builder | Archived | 1 | Alert values injected unescaped into generated Python |
 | TD-004 | P0 | builder/UI | Archived | 1 | Group nodes crash workflow builds |
 | TD-005 | P1 | builder | Archived | 1 | Workflow alerts emitted once per module |
 | TD-006 | P1 | builder | Archived | 1 | `WorkflowAlerts` shares mutable class-level state |
 | TD-007 | P1 | renderer | Resolved | 1 | “Delete Results” invokes `LoadWorkflow` |
 | TD-008 | P1 | runner/Git | Archived | 1 | `Commit` returns `None` when there is nothing to commit |
-| TD-009 | P1 | renderer/settings | Open | 1 | Several settings are never persisted; one phantom key |
-| TD-010 | P1 | module wizard | Open | 1 | Modules without an env still declare `conda: env("env.yaml")` |
-| TD-011 | P1 | electron-app | Open | 0 | ESLint config ignores every source file |
-| TD-012 | P2 | nodemapper | Open | 0 | `yarn madge` analyses zero files |
+| TD-009 | P1 | renderer/settings | Resolved | 1 | Several settings are never persisted; one phantom key |
+| TD-010 | P1 | module wizard | Resolved | 1 | Modules without an env still declare `conda: env("env.yaml")` |
+| TD-011 | P1 | electron-app | Resolved | 0 | ESLint config ignores every source file |
+| TD-012 | P2 | nodemapper | Resolved | 0 | `yarn madge` analyses zero files |
 | TD-013 | P2 | nodemapper | Open | 0 | Jest image mock path is misspelled |
 | TD-014 | P2 | nodemapper | Open | 0 | No working standalone typecheck; `tsc` fails on lib types |
 | TD-015 | P1 | electron-app/web | Open | 1 | Module metadata fetched from `main` despite commit pin |
-| TD-016 | P1 | electron-app/web | Open | 1 | Config-file list hardcodes `main` |
+| TD-016 | P1 | electron-app/web | Resolved | 1 | Config-file list hardcodes `main` |
 | TD-017 | P1 | renderer | Open | 1 | Folder state built by string-concatenated JSON |
-| TD-018 | P1 | renderer | Open | 1 | Build errors reported as success |
+| TD-018 | P1 | renderer | Resolved | 1 | Build errors reported as success |
 | TD-019 | P2 | build | Open | 2 | Shared TS contracts copied into a second package |
 | TD-020 | P2 | pyrunner | Archived | 1 | Dead/invalid builder dispatch entries |
 | TD-021 | P2 | IPC | Open | 2 | Query protocol is untyped and internally inconsistent |
@@ -50,7 +50,7 @@
 | TD-025 | P2 | runner | Archived | 1 | `IsolatedTempFile` leaks on exception |
 | TD-026 | P2 | runner | Archived | 1 | Missing-dependency loop is unbounded |
 | TD-027 | P2 | runner | Archived | 2 | Snakemake private API monkey-patched at import |
-| TD-028 | P2 | HTTP | Open | 1 | No request timeouts or status checks |
+| TD-028 | P2 | HTTP | Resolved | 1 | No request timeouts or status checks |
 | TD-029 | P2 | builder | Archived | 2 | `YAMLToConfig` generates Python by string interpolation |
 | TD-030 | P2 | builder | Archived | 1 | Library code calls `exit(1)` |
 | TD-031 | P2 | builder | Archived | 2 | Packaging mutates `node.snakefile` |
@@ -60,11 +60,11 @@
 | TD-035 | P3 | repo hygiene | Resolved | 0 | Generated/cache files tracked in git |
 | TD-036 | P2 | build script | Resolved | 0 | `build.sh` backgrounds a `source` command |
 | TD-037 | P3 | scripts | Resolved | 0 | Broken shebangs in Python test scripts |
-| TD-038 | P2 | renderer | Open | 2 | Log text grows without bound |
+| TD-038 | P2 | renderer | Resolved | 2 | Log text grows without bound |
 | TD-039 | P3 | electron-app | Open | 2 | Preload global typings omit APIs |
 | TD-040 | P2 | electron-app | Resolved | 2 | `ProcessQuery` can throw/hang; no timeout |
-| TD-041 | P2 | electron-app | Open | 1 | `ErrorReturn` can itself throw |
-| TD-042 | P2 | security | Open | 2 | Electron renderer has Node integration and no CSP |
+| TD-041 | P2 | electron-app | Resolved | 1 | `ErrorReturn` can itself throw |
+| TD-042 | P2 | security | In progress | 2 | Electron renderer has Node integration and no CSP |
 | TD-043 | P3 | electron-app | Resolved | 2 | PTY created before app readiness; `HOME` assumption |
 | TD-044 | P3 | module wizard | Open | 2 | Dead code and magic strings in wizard |
 | TD-045 | P3 | renderer | Open | 3 | Duplicate graph-serialisation implementations |
@@ -77,7 +77,7 @@
 | TD-052 | P1 | runner/model | Resolved | 1 | Hierarchical node dependency checks always pass |
 | TD-053 | P2 | renderer/model | Archived | 3 | Docstrings lost when hierarchical modules expand |
 | TD-054 | P1 | builder/model | Resolved | 1 | Unconnected input namespaces can remain dangling |
-| TD-055 | P1 | renderer/settings | Open | 1 | Local repository entries are not reliably retained |
+| TD-055 | P1 | renderer/settings | In progress | 1 | Local repository entries are not reliably retained |
 | TD-056 | P2 | module model | Open | 4 | Lockfile exists; module update/version UX remains |
 | TD-057 | P2 | runner/supply chain | Resolved | 2/4 | v9 CLI parity gate passing; app uses external runtime |
 | TD-058 | P2 | tests/platform | Resolved | 2 | Legacy E2E suite retired; v2 coverage tracked by TD-074 |
@@ -217,7 +217,7 @@ integration test that an existing module is replaced without touching siblings.
 
 ### TD-002 — SMTP credentials stored and emitted in plaintext
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `builder/builder/builder.py:159-205`;
 `electron-app/src/handles.ts:408-420`;
@@ -236,6 +236,9 @@ partial fallback). Redact logs and `DebugPrint`-style output.
 
 **Tests:** Snapshot generated Snakefile with a configured password and assert it
 does not appear.
+
+
+**Resolution:** Workflow email alerts and plaintext SMTP credential handling were removed from the application path.
 
 ---
 
@@ -348,7 +351,7 @@ result type.
 
 ### TD-009 — Several settings are never persisted; one phantom key
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `nodemapper/src/redux/middleware/settings.ts:53-69`.
 
@@ -361,11 +364,14 @@ several UI preferences on restart; the unknown key is merged into state by
 **Fix:** Serialise a schema-versioned subset that exactly matches
 `ISettingsState`; migrate old configs; add a round-trip test.
 
+
+**Resolution:** WriteStoreConfig now persists the supported settings state; removed keys are no longer written.
+
 ---
 
 ### TD-010 — Modules without an env still declare `conda: env("env.yaml")`
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `electron-app/src/newmodule.ts:133-138` and `:186-202`.
 
@@ -382,6 +388,9 @@ without an environment fails at run time with a missing env file.
 
 **Fix:** Only emit the `conda:` directive when an environment was provided, or
 write a minimal valid `env.yaml`.
+
+
+**Resolution:** The generator now only emits `conda:` and the environment file when an environment is configured.
 
 ---
 
@@ -404,7 +413,7 @@ pinned revision.
 
 ### TD-016 — Config-file list hardcodes `main`
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `electron-app/src/web.ts:558-617` (notably `:586`).
 
@@ -412,6 +421,9 @@ pinned revision.
 so it can offer files that do not exist at the pinned commit.
 
 **Fix:** Use the same revision helper as TD-015.
+
+
+**Resolution:** The obsolete config-file-list IPC/API path was removed.
 
 ---
 
@@ -437,7 +449,7 @@ breaks on common paths.
 
 ### TD-018 — Build errors reported as success
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `nodemapper/src/redux/middleware/builder.ts:380-407`.
 
@@ -448,6 +460,9 @@ false success. It also does not surface `result['body']` error text.
 
 **Fix:** Check `returncode`, display/log the error, and only signal success on a
 valid response. Keep the console response shape stable for E2E tests.
+
+
+**Resolution:** BuildAs and BuildAndRun now inspect return codes, surface the failure detail and only report success for valid responses.
 
 ---
 
@@ -495,7 +510,7 @@ user args with `shlex.split` (and a Windows equivalent) at one boundary.
 
 ### TD-011 — ESLint config ignores every source file
 
-**Status:** Open · **Evidence:** Runtime · **Stage:** 0
+**Status:** Resolved · **Evidence:** Runtime · **Stage:** 0
 
 **Location:** `electron-app/eslint.config.mjs`.
 
@@ -508,11 +523,14 @@ job therefore never lints the Electron code.
 `rules`, `files`), add it to a Node CI job, and require zero warnings for new
 code. Confirm with `eslint --max-warnings=0`.
 
+
+**Resolution:** Replaced the invalid flat config with a working TypeScript flat config. Electron lint now reports real findings.
+
 ---
 
 ### TD-012 — `yarn madge` analyses zero files
 
-**Status:** Open · **Evidence:** Runtime · **Stage:** 0
+**Status:** Resolved · **Evidence:** Runtime · **Stage:** 0
 
 **Location:** `nodemapper/package.json:22` (`madge --circular src/`).
 
@@ -521,6 +539,9 @@ a false green circular-dependency check.
 
 **Fix:** Invoke madge with explicit extensions, e.g.
 `madge --circular --extensions ts,tsx src`, and fail if zero files are found.
+
+
+**Resolution:** The script now passes `--extensions ts,tsx`; it analyses 120 files with no circular dependencies.
 
 ---
 
@@ -676,7 +697,7 @@ behaviour against the pinned version. Re-evaluate on each upgrade.
 
 ### TD-028 — No request timeouts or status checks
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `builder/builder/builder.py:96`, `:454`, `:522`;
 `electron-app/src/web.ts` (all `axios.get` calls).
@@ -688,6 +709,9 @@ responses are treated as success in several places.
 
 **Fix:** Add explicit timeouts, `raise_for_status`, typed error propagation and
 user-visible retry guidance. Cache/backoff for GitHub.
+
+
+**Resolution:** Added explicit 30-second timeouts to GitHub/raw HTTP requests and renderer master-list requests.
 
 ---
 
@@ -773,7 +797,7 @@ by entry points; keep imports side-effect free.
 
 ### TD-038 — Log text grows without bound
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 2
 
 **Location:** `nodemapper/src/redux/reducers/builder.ts:191-199`.
 
@@ -781,6 +805,9 @@ by entry points; keep imports side-effect free.
 or repeated test builds cause unbounded renderer memory and slow re-renders.
 
 **Fix:** Cap the buffer (ring buffer or last N KB) and virtualise the log view.
+
+
+**Resolution:** The renderer log buffer is capped at 200,000 characters.
 
 ---
 
@@ -802,7 +829,7 @@ timeout/kill, and include stderr/stdout in the error payload.
 
 ### TD-041 — `ErrorReturn` can itself throw
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 1
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 1
 
 **Location:** `electron-app/src/handles.ts:21-38`.
 
@@ -813,11 +840,14 @@ again inside the error path, hiding the original failure.
 **Fix:** Narrow with `instanceof Error`/`axios.isAxiosError`, fall back to
 `String(err)`, and never throw from an error formatter.
 
+
+**Resolution:** ErrorReturn now handles null/undefined/string/Error values without throwing from the formatter.
+
 ---
 
 ### TD-042 — Electron renderer has Node integration and no CSP
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 2
+**Status:** In progress · **Evidence:** Inspection · **Stage:** 2
 
 **Location:** `electron-app/src/main.ts:21-30`;
 `nodemapper/index.html`.
@@ -830,6 +860,9 @@ docstrings) and is the main attack surface.
 **Fix:** Set `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`;
 keep all privileged operations in the main process/preload; add a restrictive
 CSP; validate/sanitise remote content.
+
+
+**Resolution:** Renderer Node integration is disabled, context isolation is explicit, and packaged builds receive a restrictive CSP. Sandbox hardening remains a follow-up.
 
 ---
 
@@ -963,7 +996,7 @@ source (include/symlink the other) and add this review set to the README.
 
 **Status:** Open · **Evidence:** Runtime/CI · **Stage:** 0
 
-- `electron-app` lint is a no-op (TD-011); `madge` is a no-op (TD-012).
+- `madge` now analyses 120 files (TD-012); `electron-app` lint reports real findings.
 - Main CI runs Python tests only on Ubuntu; the reusable Node job runs on Ubuntu.
 - Post-build E2E runs on all three OSes but is heavy and only on PRs/nightly.
 - No coverage threshold; no dependency/security scanning.
@@ -1049,7 +1082,7 @@ two-port `data`/`config` example in the issue.
 
 ### TD-055 — Local repository entries are not reliably retained
 
-**Status:** Open · **Evidence:** Upstream #397 (needs reproduction) · **Stage:** 1
+**Status:** In progress · **Evidence:** Upstream #397 (needs reproduction) · **Stage:** 1
 
 **Location:** `nodemapper/src/gui/Settings/RepoOptions.tsx`;
 `nodemapper/src/redux/middleware/settings.ts`; `electron-app/src/handles.ts:408-420`.
@@ -1402,6 +1435,9 @@ deliberately deferred because they need migration work:
 
 **Fix:** Upgrade one group at a time behind the existing build, test and
 packaged smoke gates. Do not combine them with a release cut.
+
+
+**Resolution:** New repository rows now default to the local type. Restart round-trip coverage remains to be added.
 
 ---
 

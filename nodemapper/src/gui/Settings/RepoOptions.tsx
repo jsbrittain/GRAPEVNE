@@ -177,7 +177,7 @@ const RepoOptions = () => {
       ...repoSettings,
       {
         active: true,
-        type: '', // github | local
+        type: 'local', // github | local
         label: NextLabel(), // user label for the repo
         listing_type: 'DirectoryListing',
         repo: '', // github repo or local path
@@ -264,7 +264,7 @@ const RepoOptions = () => {
     const getMasterRepoList = async () => {
       const url = getMasterRepoListURL();
       return await axios
-        .get(url)
+        .get(url, { timeout: 30_000 })
         .then((response) => {
           return response.data;
         })

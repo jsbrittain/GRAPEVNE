@@ -15,9 +15,8 @@ import InterfaceOptions from './InterfaceOptions';
 import RepoOptions from './RepoOptions';
 import RuntimeOptions from './RuntimeOptions';
 import SnakemakeOptions from './SnakemakeOptions';
-import WorkflowAlerts from './WorkflowAlerts';
 
-type SettingsSection = 'general' | 'sources' | 'execution' | 'advanced';
+type SettingsSection = 'general' | 'sources' | 'execution';
 
 const Settings = () => {
   const dispatch = useAppDispatch();
@@ -59,7 +58,6 @@ const Settings = () => {
           <Tab id="settings-tab-general" label="General" value="general" />
           <Tab id="settings-tab-sources" label="Sources" value="sources" />
           <Tab id="settings-tab-execution" label="Execution" value="execution" />
-          <Tab id="settings-tab-advanced" label="Advanced" value="advanced" />
         </Tabs>
         <Box sx={{ flex: 1, overflowY: 'auto', px: { xs: 2, md: 3 }, py: 2 }}>
           <Box sx={{ maxWidth: 920, mx: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -96,11 +94,6 @@ const Settings = () => {
                   <EnvironmentOptions />
                 </SectionCard>
               </>
-            )}
-            {section === 'advanced' && (
-              <SectionCard>
-                <WorkflowAlerts />
-              </SectionCard>
             )}
           </Box>
         </Box>

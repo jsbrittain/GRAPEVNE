@@ -289,6 +289,8 @@ const builderReducer = createReducer(builderStateInit, (builder) => {
     })
 });
 
+const MAX_LOG_CHARS = 200_000;
+
 const addLogEvent = (state: IBuilderState, text: string) => {
   text = text.trim();
   if (text === '') return;
@@ -296,6 +298,9 @@ const addLogEvent = (state: IBuilderState, text: string) => {
   if (state.logtext === ' ') state.logtext = '';
   console.log('Log text: ', text);
   state.logtext += text;
+  if (state.logtext.length > MAX_LOG_CHARS) {
+    state.logtext = state.logtext.slice(-MAX_LOG_CHARS);
+  }
   if (state.logtext === '') state.logtext = ' ';
 };
 

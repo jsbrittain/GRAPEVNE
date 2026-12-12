@@ -80,6 +80,9 @@ test("expands a composite module", () => {
     assert.equal(gvne.namespace, "copy_run");
     assert.deepEqual(gvne.inputs, { in: "touch" });
     assert.deepEqual(gvne.outputs, { out: "copy_run" });
+    const snakefile = readFileSync(result.snakefile, "utf8");
+    assert.match(snakefile, /rules\.copy_run_all\.input/);
+    assert.doesNotMatch(snakefile, /pipeline_all/);
   } finally {
     rmSync(output, { recursive: true, force: true });
   }

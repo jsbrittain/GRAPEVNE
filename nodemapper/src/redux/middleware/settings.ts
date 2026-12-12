@@ -65,7 +65,6 @@ const WriteStoreConfig = async (state) => {
     node_spacing_y: state.node_spacing_y,
     snap_to_grid: state.snap_to_grid,
     hide_params_in_module_info: state.hide_params_in_module_info,
-    workflow_alerts: state.workflow_alerts,
   });
 };
 
@@ -90,8 +89,25 @@ export const ReadStoreConfig = async (dispatch: TPayloadRecord): Promise<void> =
       ? { ...repo, label: 'GRAPEVNE modules', repo: 'jsbrittain/grapevne-modules' }
       : repo,
   );
+  let changed = false;
   if (migrated.some((repo, index) => repo !== repositories[index])) {
     config.repositories = migrated;
+    changed = true;
+  }
+  for (const key of [
+    'workflow_alerts',
+    'vneyard_url',
+    'conda_backend',
+    'package_modules_in_workflow',
+  ]) {
+    if (key in config) {
+      delete config[key];
+      changed = true;
+    }
+  }
+  if (changed) {
+    // Purge removed/legacy fields from disk, including obsolete plaintext SMTP settings.
+    await settingsAPI.StoreWriteConfig(config);
   }
 
   const devRepo = window.envAPI?.devRepo;
@@ -112,5 +128,5 @@ export const ReadStoreConfig = async (dispatch: TPayloadRecord): Promise<void> =
       ];
     }
   }
-  dispatch(settingsUpdateSettings(local_config));
+  dispatch(settingsUpdateSettings(config));
 };

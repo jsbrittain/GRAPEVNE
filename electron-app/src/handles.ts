@@ -30,21 +30,22 @@ type Query = Record<string, unknown>;
 // Utility functions
 ///////////////////////////////////////////////////////////////////////////////
 
-const ErrorReturn = (query: string, err: Query) => {
+const ErrorReturn = (query: string, err: unknown) => {
   console.error(query, err);
+  const error = err as {
+    response?: { status?: number | string; statusText?: string };
+    message?: string;
+  } | null;
   let body = '';
-  if (err === undefined) body = 'undefined error';
-  else if (err.response !== undefined)
-    body = (err.response as Query).status + ': ' + (err.response as Query).statusText;
-  else if (err.message !== undefined) body = ': ' + err.message;
-  else body = ': ' + err;
+  if (err === undefined || err === null) body = 'undefined error';
+  else if (error?.response !== undefined) {
+    body = `${error.response.status ?? ''}: ${error.response.statusText ?? ''}`.trim();
+  } else if (error?.message !== undefined) body = `: ${error.message}`;
+  else body = `: ${String(err)}`;
 
-  // Request error
   return {
-    query: query,
-    body: {
-      msg: 'ERROR ' + body,
-    },
+    query,
+    body: { msg: 'ERROR ' + body },
     returncode: 1,
   };
 };
@@ -369,7 +370,7 @@ export async function builder_GetFile(event: Event, filename: string): Promise<s
   if (filename.startsWith('http')) {
     // Remote filename
     try {
-      const response = await axios.get(filename);
+      const response = await axios.get(filename, { timeout: 30_000 });
       return response.data;
     } catch (err) {
       console.error('Error getting remote file: ' + filename);
