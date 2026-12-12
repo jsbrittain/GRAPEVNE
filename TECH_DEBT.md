@@ -1019,6 +1019,8 @@ for unit tests, and update actions.
 **Resolution:** The duplicate legacy serialiser was removed with the v1 NodeMapEngine cleanup. Only the v2 scene serialiser remains.
 
 
+**Progress (2026-12-12):** Nodemapper and Electron now expose `typecheck` scripts, all components run high/critical dependency audits, package version/licence consistency is checked, and the packaged smoke suite passed on Ubuntu, macOS and Windows from `feat/p0-relaunch`. A lightweight unit-test OS matrix and coverage thresholds remain follow-ups.
+
 **Resolution:** The retired v1 post-build suite was deleted; remaining packaged smoke tests are cross-platform and run from the component directory.
 
 ---

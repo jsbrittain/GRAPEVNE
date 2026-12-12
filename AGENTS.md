@@ -213,6 +213,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `electron-app`: `yarn lint` | passed (0 errors, 27 warnings) |
 | `core`/`electron-app`/`nodemapper`: high/critical audit | clean |
 | `electron-app`: packaged build | passed (`./build.sh`) |
+| GitHub Actions: post-build checks | passed on Ubuntu, macOS and Windows (`feat/p0-relaunch`) |
 | `electron-app`: post-build smoke | passed (12 tests: local/remote/mixed builds, publish validation, runtime, composite scene, store persistence) |
 
 
