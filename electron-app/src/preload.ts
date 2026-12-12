@@ -49,8 +49,6 @@ contextBridge.exposeInMainWorld('builderAPI', {
   BuildAndRun: (query: Query) => ipcRenderer.invoke('builder/build-and-run', query),
   CleanBuildFolder: (query: Query) => ipcRenderer.invoke('builder/clean-build-folder', query),
   GetRemoteModules: (query: Query) => ipcRenderer.invoke('builder/get-remote-modules', query),
-  GetRemoteModuleConfig: (query: Query) =>
-    ipcRenderer.invoke('builder/get-remote-module-config', query),
   GetModuleScene: (query: Query) => ipcRenderer.invoke('builder/get-module-scene', query),
   SaveModuleScene: (query: Query) => ipcRenderer.invoke('builder/save-module-scene', query),
   ForkModule: (query: Query) => ipcRenderer.invoke('builder/fork-module', query),
@@ -60,7 +58,6 @@ contextBridge.exposeInMainWorld('builderAPI', {
     ipcRenderer.removeAllListeners('builder/log-event');
     ipcRenderer.on('builder/log-event', callback);
   },
-  GetFile: (filename: string) => ipcRenderer.invoke('builder/get-file', filename),
   CreateFolder: (folder: string) => ipcRenderer.invoke('builder/create-folder', folder),
 });
 

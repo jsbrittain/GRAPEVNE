@@ -104,3 +104,16 @@ test("rejects a scene node without a source", () => {
   );
   assert.throws(() => loadScene(scene), SchemaValidationError);
 });
+
+test("rejects a v1 scene", () => {
+  const root = mkdtempSync(join(tmpdir(), "gvne-scene-v1-"));
+  const scene = join(root, "scene.json");
+  writeFileSync(
+    scene,
+    JSON.stringify({
+      nodes: [{ name: "legacy" }],
+      edges: [],
+    }),
+  );
+  assert.throws(() => loadScene(scene), SchemaValidationError);
+});

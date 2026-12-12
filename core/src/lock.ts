@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 import { moduleForNode, readValues } from "./module-utils.js";
-import { resolveParameterLinks } from "./parameter-links.js";
+import { resolveWorkflowParameters } from "./workflow-parameters.js";
 import type { Repository, Scene } from "./model.js";
 import { moduleDirectory } from "./model.js";
 import { validateDocument } from "./schema.js";
@@ -64,7 +64,7 @@ export function writeLockfile(
   output = "grapevne.lock.json",
 ): LockResult {
   const commit = repo.commit ?? gitCommit(repo.root);
-  scene = resolveParameterLinks(scene, repo);
+  scene = resolveWorkflowParameters(scene, repo);
   const modules = scene.nodes.map((node) => {
     const module = moduleForNode(node, repo);
     const values = readValues(module, node, scene);

@@ -247,27 +247,10 @@ build/
 `gvne_helper.py` is a small dependency-free boundary helper. It never installs
 packages or accesses the network.
 
-### 6.4 Parameter links
-
-A config key prefixed with `:` denotes a link:
-
-```yaml
-params:
-  param2: value2
-  ":param2":
-    link: ["module1", "config", "params", "param1"]
-```
-
-`resolveParameterLinks` walks the path through the referenced module's config,
-substitutes the value, detects cycles, and strips the `:key` metadata before the
-workflow config is written. Links can chain. The builder resolves links by node
-name; renaming a node updates links that refer to it.
-
-### 6.5 Workflow parameters and bindings
+### 6.4 Workflow parameters and bindings
 
 A v2 scene may define workflow parameters under `parameters`. Module parameters
-can bind to one of these values using the same metadata mechanism as parameter
-links:
+can bind to one of these values using `:key` metadata:
 
 ```yaml
 input: results/in/data.csv
@@ -276,12 +259,11 @@ input: results/in/data.csv
 ```
 
 `parameters` entries carry a type, default, description and optional choices.
-`resolveParameterLinks` resolves both node-to-node links and workflow-parameter
-bindings, detects cycles and strips all `:key` metadata before the generated
-workflow config is written. Workflow parameters are edited from the builder
+`resolveWorkflowParameters` resolves workflow-parameter bindings and strips all
+`:key` metadata before the generated workflow config is written. Workflow parameters are edited from the builder
 header and exported with the scene.
 
-### 6.6 Builder workspace tabs
+### 6.5 Builder workspace tabs
 
 The builder keeps a root workflow tab and opens composite modules as additional
 scene tabs. Double-clicking a composite node (or using **Open module**) loads the
@@ -402,7 +384,7 @@ serialises the builder graph to a v2 scene, builds it through the core, writes
 lockfiles, runs it through the Snakemake CLI adapter, and saves/loads v2 scenes;
 Git settings use Node Git. Remote v2 discovery/fetch/cache uses
 `jsbrittain/grapevne-modules`. The PyInstaller/Python application sidecar has
-been removed; a v1 scene importer and further editor polish remain.
+been removed; v1 formats are unsupported (ADR-0009).
 
 ## 11. Glossary
 
@@ -417,5 +399,5 @@ been removed; a v1 scene importer and further editor polish remain.
 | **Connector** | Builder-only node that maps upstream outputs to downstream inputs. |
 | **Wrangling** | Sanitising/unique-ifying rule names. |
 | **Pyrunner** | Retired PyInstaller Python sidecar; no longer built or shipped. |
-| **Vneyard** | Legacy GitHub module repository (`kraemer-lab/vneyard`, v1). |
+| **Vneyard** | Retired v1 module repository; not supported. |
 | **GRAPEVNE modules** | Default v2 GitHub module repository (`jsbrittain/grapevne-modules`). |

@@ -23,7 +23,6 @@ import { IWorkflowParameter } from 'redux/types';
 import { getNodeById, setNodeName, setNodeWorkflow } from 'gui/Builder/components/Flow';
 import { ExportAsPNG, ExportAsSVG } from 'gui/Builder/components/Flow/Export';
 import { Node } from 'NodeMap/scene/Flow';
-import { ImportLegacyScene } from 'NodeMap/scene/SceneImport';
 import { Edge } from 'reactflow';
 
 import { Query } from 'api';
@@ -389,33 +388,34 @@ const GraphPayload = (
   nodes: Node[],
   edges: Edge[],
   workflow_parameters: Record<string, unknown>,
-) => {
+): { content: Record<string, unknown>; repoRoot: string } => {
   const app = BuilderEngine.Instance;
   const build_nodes = nodes.filter((node) => node.type !== 'group');
+  if (build_nodes.length === 0) throw new Error('Add at least one module before building.');
+  if (
+    build_nodes.some((node) => {
+      const entry = node.data.config as Record<string, unknown>;
+      return entry.source === undefined;
+    })
+  ) {
+    throw new Error('Only v2 modules with an explicit source can be built.');
+  }
   const repo_roots = [
     ...new Set(
       build_nodes
         .map((node) => {
           const entry = node.data.config as Record<string, unknown>;
-          return entry.source && entry.repo
-            ? (entry.repo as Record<string, unknown>).url
-            : undefined;
+          return (entry.repo as Record<string, unknown> | undefined)?.url;
         })
         .filter((value): value is string => typeof value === 'string'),
     ),
   ];
-  const is_v2 =
-    build_nodes.length > 0 &&
-    build_nodes.every((node) => {
-      const entry = node.data.config as Record<string, unknown>;
-      return entry.source !== undefined;
-    }) &&
-    repo_roots.length === 1;
+  if (repo_roots.length !== 1) {
+    throw new Error('A workflow must use modules from exactly one repository.');
+  }
   return {
-    content: is_v2
-      ? app.GetSceneJSON(nodes, edges, workflow_parameters)
-      : app.GetModuleListJSON(nodes, edges),
-    repoRoot: is_v2 ? repo_roots[0] : undefined,
+    content: app.GetSceneJSON(nodes, edges, workflow_parameters),
+    repoRoot: repo_roots[0],
   };
 };
 
@@ -436,7 +436,16 @@ const BuildAs = async ({
   dispatchString(builderUpdateStatusText('Building workflow...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
-  const payload = GraphPayload(nodes, edges, workflow_parameters);
+  let payload: { content: Record<string, unknown>; repoRoot: string };
+  try {
+    payload = GraphPayload(nodes, edges, workflow_parameters);
+  } catch (error) {
+    const detail = String(error);
+    dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
+    dispatchString(builderLogEvent(`Build failed: ${detail}`));
+    dispatchBool(builderBuildInProgress(false));
+    return;
+  }
   const query: Query = {
     query: query_name,
     data: {
@@ -505,7 +514,16 @@ const BuildAndRun = async ({
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
   const app = BuilderEngine.Instance;
-  const payload = GraphPayload(nodes, edges, workflow_parameters);
+  let payload: { content: Record<string, unknown>; repoRoot: string };
+  try {
+    payload = GraphPayload(nodes, edges, workflow_parameters);
+  } catch (error) {
+    const detail = String(error);
+    dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
+    dispatchString(builderLogEvent(`Build failed: ${detail}`));
+    dispatchBool(builderBuildInProgress(false));
+    return;
+  }
   const query: Query = {
     query: 'builder/build-and-run',
     data: {
@@ -563,7 +581,16 @@ const BuildAndRunToModule = async ({
 }: IBuildAndRunToModule) => {
   dispatchString(builderUpdateStatusText('Building workflow and launching a test run...'));
   dispatchBool(builderBuildInProgress(true));
-  const payload = GraphPayload(nodes, edges, workflow_parameters);
+  let payload: { content: Record<string, unknown>; repoRoot: string };
+  try {
+    payload = GraphPayload(nodes, edges, workflow_parameters);
+  } catch (error) {
+    const detail = String(error);
+    dispatchString(builderUpdateStatusText(`Build failed: ${detail}`));
+    dispatchString(builderLogEvent(`Build failed: ${detail}`));
+    dispatchBool(builderBuildInProgress(false));
+    return;
+  }
   const query: Query = {
     query: 'builder/build-and-run',
     data: {
@@ -614,7 +641,7 @@ const BuildAndForceRunToModule = async ({
     environment_variables,
     nodes,
     edges,
-      workflow_parameters,
+    workflow_parameters,
   });
 };
 
@@ -1209,15 +1236,8 @@ const LoadScene = ({
         dispatchString(builderUpdateStatusText('Scene loaded.'));
         return;
       }
-      const imported = ImportLegacyScene(scene, modules);
-      dispatchNodeList(builderSetNodes(imported.nodes));
-      dispatchEdgeList(builderSetEdges(scene.edges));
       dispatchString(
-        builderUpdateStatusText(
-          imported.matched === imported.total
-            ? 'Legacy scene imported.'
-            : `Legacy scene imported (${imported.matched}/${imported.total} modules matched).`,
-        ),
+        builderUpdateStatusText('Unsupported scene format. Only v2 scenes can be loaded.'),
       );
     };
     reader.readAsText(file);
@@ -1257,7 +1277,6 @@ const SaveScene = ({ dispatch, nodes, edges, parameters }: ISaveScene) => {
   document.body.removeChild(element);
   dispatch(builderUpdateStatusText('Scene saved.'));
 };
-
 
 const IsolateSelectedNodes = (nodes: Node[], selected_nodes: Node[]): Node[] => {
   // Selection is empty

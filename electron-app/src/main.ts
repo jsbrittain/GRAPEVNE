@@ -193,7 +193,6 @@ app.whenReady().then(() => {
   ipcMain.handle('builder/get-module-scene', handles.builder_GetModuleScene);
   ipcMain.handle('builder/save-module-scene', handles.builder_SaveModuleScene);
   ipcMain.handle('builder/fork-module', handles.builder_ForkModule);
-  ipcMain.handle('builder/get-remote-module-config', handles.builder_GetRemoteModuleConfig);
   ipcMain.handle('builder/build-as-module', (event: Event, data: Query) =>
     handles.builder_BuildAsModule(event, data, stderr_callback),
   );
@@ -207,9 +206,6 @@ app.whenReady().then(() => {
     handles.builder_CleanBuildFolder(event, data, status_callback),
   );
   ipcMain.handle('builder/open-results-folder', handles.builder_OpenResultsFolder);
-  ipcMain.handle('builder/get-file', (event: Event, filename: string) =>
-    handles.builder_GetFile(event, filename),
-  );
   ipcMain.handle('builder/create-folder', (event: Event, folder: string) =>
     handles.builder_CreateFolder(event, folder),
   );

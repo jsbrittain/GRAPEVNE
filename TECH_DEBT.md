@@ -67,10 +67,10 @@
 | TD-042 | P2 | security | In progress | 2 | Electron renderer has Node integration and no CSP |
 | TD-043 | P3 | electron-app | Resolved | 2 | PTY created before app readiness; `HOME` assumption |
 | TD-044 | P3 | module wizard | Open | 2 | Dead code and magic strings in wizard |
-| TD-045 | P3 | renderer | Open | 3 | Duplicate graph-serialisation implementations |
+| TD-045 | P3 | renderer | Resolved | 3 | Duplicate graph-serialisation implementations |
 | TD-046 | P2 | tests | Resolved | 2 | No Python type/coverage gates; thin TS tests |
 | TD-047 | P2 | supply chain | Resolved | 1 | Miniforge downloaded from unpinned `latest` URLs |
-| TD-048 | P3 | tests | Open | 0 | Tests are CWD/network sensitive and partly commented out |
+| TD-048 | P3 | tests | Resolved | 0 | Tests are CWD/network sensitive and partly commented out |
 | TD-049 | P3 | docs | Open | 0 | Documentation duplication/drift |
 | TD-050 | P2 | CI | Open | 0 | Quality gates are green by accident; platform gaps |
 | TD-051 | P2 | builder/web | Archived | 1 | Config path assumed instead of read from Snakefile |
@@ -967,7 +967,7 @@ and test the zip path.
 
 ### TD-045 — Duplicate graph-serialisation implementations
 
-**Status:** Open · **Evidence:** Inspection · **Stage:** 3
+**Status:** Resolved · **Evidence:** Inspection · **Stage:** 3
 
 `NodeMapEngine.GetModuleListJSON` and `getModuleListJSONFromNodes` duplicate
 connector construction with subtly different conditions
@@ -976,7 +976,7 @@ serialiser; add tests for groups, multiple ports and partial selections.
 
 ### TD-048 — Tests are CWD/network sensitive and partly commented out
 
-**Status:** Open · **Evidence:** Runtime/Inspection · **Stage:** 0
+**Status:** Resolved · **Evidence:** Runtime/Inspection · **Stage:** 0
 
 Python tests require the component directory as CWD; remote-packaging tests
 mock the network but the suite still assumes specific fixture layout.
@@ -1004,6 +1004,12 @@ source (include/symlink the other) and add this review set to the README.
 
 Fix as part of Stage 0/2: make gates fail closed, add a lightweight OS matrix
 for unit tests, and update actions.
+
+
+**Resolution:** The duplicate legacy serialiser was removed with the v1 NodeMapEngine cleanup. Only the v2 scene serialiser remains.
+
+
+**Resolution:** The retired v1 post-build suite was deleted; remaining packaged smoke tests are cross-platform and run from the component directory.
 
 ---
 
@@ -1141,7 +1147,7 @@ the packaged post-build smoke test exercises that runtime (ADR-0008).
 
 **Status:** Resolved · **Evidence:** Upstream #356, TD-050 · **Stage:** 2
 
-**Location:** `electron-app/postbuild_tests/modules.test.ts`.
+**Location:** retired `electron-app/postbuild_tests/modules.test.ts` (deleted).
 
 **Problem:** The legacy multi-module connection tests were skipped on Windows
 because the generated connector element was missing, leaving stray ports.

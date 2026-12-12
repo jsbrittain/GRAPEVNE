@@ -45,7 +45,6 @@ Runtime dependencies that are **not** tracked in this repository:
   needs network access to conda-forge/bioconda.
 - GitHub's raw-content and REST APIs, plus the default v2 module repository
   [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules).
-  The legacy `kraemer-lab/vneyard` repository remains a v1 fallback.
 
 ### Upstream and backlog status (2026-12-10)
 
@@ -77,7 +76,7 @@ application core (schema/build/validate/repo/Git) moves to TypeScript/Node, with
 the Electron/React app as one client. **Python is limited to the Snakemake/conda
 execution runtime** and is invoked via the CLI; PyInstaller and the Python
 application sidecar are removed (ADR-0007). **Schema/scene v2 is the only
-supported format**; v1 is import-only. **Module repositories may be redesigned**
+supported format**; v1 is unsupported (ADR-0009). **Module repositories may be redesigned**
 for v2; the old layout is not a permanent contract.
 
 The former `grapevne` PyPI dependency and the legacy Python builder/runner have
@@ -200,14 +199,14 @@ cd electron-app && ./run_postbuild_tests.sh
 | `core`: `yarn typecheck` | passed |
 | `core`: `yarn test` | 25 passed |
 | `snakemake`: v9 CI | lint + flat/composite runs passed |
-| `nodemapper`: `yarn lint` | 0 errors, 45 warnings |
-| `nodemapper`: `yarn test` | 10 passed (6 suites) |
+| `nodemapper`: `yarn lint` | 0 errors, 44 warnings |
+| `nodemapper`: `yarn test` | 9 passed (5 suites) |
 | `nodemapper`: `yarn build` | webpack compiled successfully |
 | `nodemapper`: `tsc --noEmit` | **fails** on `node_modules` typings (no `skipLibCheck`) |
-| `nodemapper`: `yarn madge` | 120 files, no circular dependencies |
-| `electron-app`: `yarn test` | 13 passed |
+| `nodemapper`: `yarn madge` | 118 files, no circular dependencies |
+| `electron-app`: `yarn test` | 6 passed |
 | `electron-app`: `yarn build` | passed |
-| `electron-app`: `yarn lint` | passed (0 errors, 37 warnings) |
+| `electron-app`: `yarn lint` | passed (0 errors, 27 warnings) |
 | `electron-app`: packaged build | passed (`./build.sh`) |
 | `electron-app`: post-build smoke | passed (list/build/run/runtime/composite-scene/scene round-trip) |
 
@@ -227,10 +226,10 @@ cd electron-app && ./run_postbuild_tests.sh
 | v2 contract/schema | `schema/` |
 | TypeScript core model/validation | `core/src/` |
 | Scene → Snakefile/config build | `core/src/build.ts`, `core/src/expand.ts` |
-| Ports/namespaces/link resolution | `core/src/model.ts`, `core/src/module-utils.ts`, `nodemapper/src/NodeMap` |
+| Ports/namespaces resolution | `core/src/model.ts`, `core/src/module-utils.ts`, `nodemapper/src/NodeMap` |
 | Remote module fetch/cache | `core/src/remote.ts`, `electron-app/src/web.ts` |
 | Snakemake invocation / DAG / lint / targets | `core/src/execute.ts`, `electron-app/src/coreBridge.ts` |
-| Parameter-link/workflow-parameter resolution | `core/src/parameter-links.ts` |
+| Workflow-parameter resolution | `core/src/workflow-parameters.ts` |
 | Workflow parameter editor | `nodemapper/src/gui/Builder/components/WorkflowParametersDialog.tsx` |
 | Existing-module editing | `electron-app/src/newmodule.ts`, `nodemapper/src/gui/ModuleEditor` |
 | Remote composite fork | `electron-app/src/coreBridge.ts`, `nodemapper/src/redux/middleware/builder.ts` |
@@ -260,9 +259,9 @@ identical (`TD-019`).
 - **Commits/PRs**: Conventional-ish commit subjects are used; feature branches
   are merged via PR into `main`. Keep version bumps in a dedicated PR.
 - **Compatibility**: no active user base means breaking changes are acceptable,
-  but they must be recorded in `MIGRATION_PATH.md`/`TECH_DEBT.md` and come with a
-  one-way legacy importer where file formats change. **v2 is the only supported
-  write format.** Do not add new indefinite dual-format or dual-runtime paths.
+  but they must be recorded in `MIGRATION_PATH.md`/`TECH_DEBT.md`. **v2 is the only
+  supported format.** There is no v1 importer and no dual-format or dual-runtime
+  path.
 - **Python boundary**: do not add Python application logic. The application core
   is TypeScript/Node; Python is limited to the external Snakemake/conda
   execution runtime. The legacy builder/runner packages have been removed.
@@ -371,7 +370,7 @@ upstream later.
 
 - Default module repository: `jsbrittain/grapevne-modules` (set in
   `nodemapper/src/redux/reducers/settings.ts`). It uses the v2 repository layout.
-  The legacy `kraemer-lab/vneyard` repository is not supported.
+  The legacy `kraemer-lab/vneyard` repository and v1 formats are unsupported.
 - Default Snakemake args: `--cores 1 --use-conda` (same file).
 - Remote v2 modules are cached under `~/.cache/grapevne/repos` (override with
   `GRAPEVNE_CACHE_DIR`); branch/tag refs resolve to a commit before download.

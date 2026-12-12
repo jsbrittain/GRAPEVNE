@@ -1,4 +1,3 @@
-import axios from 'axios';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -122,14 +121,6 @@ export async function builder_GetRemoteModules(event: Event, query: Query) {
   }
 }
 
-export async function builder_GetRemoteModuleConfig(event: Event, query: Query) {
-  const config = await web.GetModuleConfig(
-    ((query['data'] as Query)['content'] as Query)['repo'],
-    ((query['data'] as Query)['content'] as Query)['snakefile'],
-  );
-  return config;
-}
-
 export async function builder_GetModuleScene(event: Event, query: Query) {
   try {
     const data = query['data'] as Query;
@@ -174,7 +165,7 @@ export async function builder_ForkModule(event: Event, query: Query) {
 const UnsupportedBuild = (query: Query): Record<string, unknown> => ({
   query: query['query'],
   body: {},
-  data: { stderr: 'Only v2 scenes are supported; convert legacy modules and scenes first.' },
+  data: { stderr: 'Only v2 scenes are supported.' },
   returncode: 1,
 });
 
@@ -277,7 +268,7 @@ export async function builder_BuildAndRun(
   stdout_callback('Building workflow...');
   const data = await TryBuildV2Run(query);
   if (!data) {
-    stderr_callback('Only v2 scenes are supported; convert legacy modules and scenes first.');
+    stderr_callback('Only v2 scenes are supported.');
     return UnsupportedBuild(query);
   }
   if (data['returncode'] !== 0) {
@@ -365,24 +356,6 @@ export async function builder_OpenResultsFolder(event: Event, workdir: string) {
   shell.showItemInFolder(workdir);
   return { query: 'builder/open-results-folder', body: 'OK', returncode: 0 };
 }
-
-export async function builder_GetFile(event: Event, filename: string): Promise<string> {
-  if (filename.startsWith('http')) {
-    // Remote filename
-    try {
-      const response = await axios.get(filename, { timeout: 30_000 });
-      return response.data;
-    } catch (err) {
-      console.error('Error getting remote file: ' + filename);
-      return '';
-    }
-  } else {
-    // Local file
-    return fs.readFileSync(filename as string, { encoding: 'utf8' });
-  }
-}
-
-
 
 export async function builder_CreateFolder(event: Event, folder: string) {
   fs.mkdirSync(folder, { recursive: true });

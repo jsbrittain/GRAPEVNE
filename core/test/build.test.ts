@@ -11,7 +11,7 @@ import {
   buildScene,
   loadRepository,
   loadScene,
-  resolveParameterLinks,
+  resolveWorkflowParameters,
   SchemaValidationError,
 } from "../src/index.js";
 
@@ -88,30 +88,6 @@ test("expands a composite module", () => {
   }
 });
 
-test("resolves parameter links and strips link metadata", () => {
-  const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
-  try {
-    const scene = loadScene(SCENE);
-    scene.nodes[1].config = {
-      input: "ignored",
-      ":input": { link: ["Touch", "output"] },
-    };
-    const resolved = resolveParameterLinks(scene, loadRepository(REPO));
-    const values = resolved.nodes[1].config as Record<string, unknown>;
-    assert.equal(values.input, "results/out/touched.txt");
-    assert.equal(values[":input"], undefined);
-
-    const result = buildScene(scene, loadRepository(REPO), output);
-    const config = parseYaml(readFileSync(result.config, "utf8")) as Record<string, unknown>;
-    const copyRun = config.copy_run as Record<string, unknown>;
-    const inner = copyRun.config as Record<string, unknown>;
-    assert.equal(inner.input, "results/out/touched.txt");
-    assert.equal(inner[":input"], undefined);
-  } finally {
-    rmSync(output, { recursive: true, force: true });
-  }
-});
-
 test("resolves workflow parameter bindings", () => {
   const output = mkdtempSync(join(tmpdir(), "gvne-build-"));
   try {
@@ -140,7 +116,7 @@ test("resolves inherited workflow parameters in composite scenes", () => {
     input: "ignored",
     ":input": { param: "root_input" },
   };
-  const resolved = resolveParameterLinks(scene, repo, {
+  const resolved = resolveWorkflowParameters(scene, repo, {
     root_input: { type: "string", default: "results/root/input.csv" },
   });
   const values = resolved.nodes[0].config as Record<string, unknown>;

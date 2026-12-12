@@ -37,13 +37,13 @@ The Node-first redesign is being developed and tested on the
 see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
 
 - `schema/` contains the v2 contract.
-- `core/` is the initial TypeScript/Node core (schema/model/repository validation,
+- `core/` is the TypeScript/Node v2 core (schema/model/repository validation,
   flat/composite build, lockfile, Node Git, Snakemake CLI adapter and `gvne` CLI).
-- Electron now discovers local and remote v2 repositories, builds and runs v2
-  scenes through the core, fetches/caches remote modules, and saves/loads v2
-  scenes. The default repository is
-  [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules);
-  finish-up v2-native module editing is next.
+- Electron discovers local and remote v2 repositories, builds and runs v2 scenes
+  through the core, fetches/caches remote modules, edits and forks composite
+  modules, and saves/loads v2 scenes. The default repository is
+  [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules).
+- v1 formats and the v1 importer have been removed (ADR-0009).
 - Python is kept only as the external Snakemake/conda execution runtime.
   PyInstaller and the Python application sidecar have been removed (ADR-0007).
 - The app bundles a pinned micromamba binary and creates a pinned Snakemake v9
