@@ -32,15 +32,6 @@ end-before: <!-- guides-toctree-end -->
 ---
 ```
 
-```{toctree}
----
-caption: Use-cases
-maxdepth: 1
----
-use-cases/vocpl
-use-cases/dengue
-use-cases/epiline
-```
 
 ```{toctree}
 ---

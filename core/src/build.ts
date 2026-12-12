@@ -9,7 +9,7 @@ import { expandScene } from "./expand.js";
 import type { ModuleMeta, Repository, Scene } from "./model.js";
 import { moduleDirectory } from "./model.js";
 import { moduleForNode, readValues } from "./module-utils.js";
-import { resolveParameterLinks } from "./parameter-links.js";
+import { resolveWorkflowParameters } from "./workflow-parameters.js";
 
 function helperPath(): string {
   const packaged = fileURLToPath(new URL("../runtime/gvne_helper.py", import.meta.url));
@@ -93,7 +93,7 @@ function copyModule(module: ModuleMeta, destination: string): void {
 }
 
 export function buildScene(scene: Scene, repo: Repository, output: string): BuildResult {
-  scene = resolveParameterLinks(scene, repo);
+  scene = resolveWorkflowParameters(scene, repo);
   scene = expandScene(scene, repo);
   const outputDir = resolve(output);
   const rules = ruleNames(scene, repo);

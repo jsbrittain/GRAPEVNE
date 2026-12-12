@@ -11,6 +11,11 @@
 > [`rfc/`](rfc/README.md) for the contract/repository/core design records.
 > Accepted decisions are recorded in [`adr/`](adr/README.md).
 >
+> **Amendment 2026-12-12:** [ADR-0009](adr/0009-drop-v1-compatibility.md)
+> removes v1 compatibility and the planned v1 importer. v2 is the only supported
+> format. References to v1 import/migration below are historical unless
+> explicitly retained for the `legacy-pre-reset` artefact.
+
 > **Amendment 2026-12-10:** [ADR-0007](adr/0007-node-first-core-python-execution-runtime.md)
 > and [RFC-0004](rfc/0004-node-core-snakemake-cli.md) supersede the
 > Python-application-core aspects of this plan. The target application core is
@@ -24,7 +29,7 @@
 | Date | Decision | Status |
 | --- | --- | --- |
 | 2026-12-10 | Initial core-first reset: headless core, UI as one client. Superseded by the Node-first decision below. | Superseded by ADR-0007 |
-| 2026-12-10 | **Schema/scene v2 is the only supported format.** v1 is import-only via a best-effort one-way migration tool; no dual writer or indefinite dual runtime. | Approved |
+| 2026-12-10 | **Schema/scene v2 is the only supported format.** v1 is import-only via a best-effort one-way migration tool; no dual writer or indefinite dual runtime. | Superseded by ADR-0009 |
 | 2026-12-10 | **Module repositories may be redesigned** for v2. Existing repos can be migrated or replaced; the old layout is not a permanent contract. | Approved |
 | 2026-12-10 | Treat `grapevne` as an optional/dormant dependency; own the contract locally and remove runtime installation. | Approved |
 | 2026-12-10 | Develop and test on `origin` (`jsbrittain/GRAPEVNE`); keep `upstream` read-only and merge upstream only after the complete reset is accepted. | Approved |
@@ -37,7 +42,7 @@ Snakemake CLI adapter and `gvne` CLI) exist. Local and remote v2 discovery,
 core build, Node Snakemake build-and-run, remote fetch/cache and v2 scene
 lockfiles and save/load are wired into Electron. The default repository is
 `jsbrittain/grapevne-modules`. The PyInstaller/Python application sidecar has
-been removed; a v1 scene importer and editor/E2E polish remain.
+been removed; v1 formats and the importer were removed (ADR-0009).
 Each decision is also recorded in [`adr/`](adr/README.md) (ADR-0001–0007).
 
 **Migration status:** the v2-only application path is in place, including local

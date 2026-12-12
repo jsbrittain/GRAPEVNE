@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import React, { useCallback, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 
@@ -36,17 +35,13 @@ import GroupContextMenu from './../GroupContextMenu';
 import NodeContextMenu from './../NodeContextMenu';
 import SelectionContextMenu from './../SelectionContextMenu';
 
-import { Query } from 'api';
 import { Edge, Node } from 'NodeMap/scene/Flow'; // Custom Node definition
 import { edgeTypes, nodeTypes } from './ModuleTypes';
-import { getNodeName } from './Utils';
 
 import 'reactflow/dist/style.css';
 import './flow.css';
 
 import * as styles from './flow.module.css';
-
-const builderAPI = window.builderAPI;
 
 const proOptions = {
   hideAttribution: true,
@@ -178,55 +173,9 @@ const Flow = () => {
     }
   };
 
-  const RemoveLinkParameters = (removed_nodes: Node[]) => {
-    const removed_nodes_names = removed_nodes.map(getNodeName);
-    const StripLinks = (config: Record<string, unknown>) => {
-      if (config === null || config === undefined) {
-        return config;
-      }
-      const keys = Object.keys(config);
-      for (const key of keys) {
-        if (key.startsWith(':')) {
-          const metadata = config[key] as Record<string, unknown>;
-          const link = metadata['link'] as string[];
-          if (link === undefined || link === null) {
-            continue;
-          }
-          if (removed_nodes_names.includes(link[0])) {
-            delete metadata['link'];
-            if (Object.keys(metadata).length === 0) {
-              delete config[key];
-            }
-          }
-        } else if (typeof config[key] === 'object') {
-          config[key] = StripLinks(config[key] as Record<string, unknown>);
-        }
-      }
-      return config;
-    };
-
-    const remaining_nodes = nodes
-      .filter((node) => {
-        return !removed_nodes.map((n) => n.id).includes(node.id);
-      })
-      .map((node) => {
-        const newnode = JSON.parse(JSON.stringify(node));
-        const node_config = newnode.data.config.config.config ?? null;
-        if (!node_config) {
-          return node_config;
-        }
-        // Recursively remove links to removed nodes
-        const new_node_config = StripLinks(node_config);
-        newnode.data.config.config.config = new_node_config;
-        return newnode;
-      });
-    dispatch(builderSetNodes(remaining_nodes));
-  };
-
   const onNodesDelete = (removed_nodes: Node[]) => {
     if (readOnly) return;
     // Strip any active links to the removed nodes
-    RemoveLinkParameters(removed_nodes);
     // Close module parameters pane (if open)
     dispatch(builderNodeDeselected());
     console.log('Removed nodes: ', removed_nodes);
@@ -254,87 +203,23 @@ const Flow = () => {
       x: event.clientX,
       y: event.clientY,
     });
-    const color = BuilderEngine.GetModuleTypeColor(data.type as string);
-    // Isolate configuration
-    const module_name = data.name as string;
-    const workflow = data.config as Query;
-    const workflow_config = (workflow.config as Query)?.config as Query;
-    // Check if module was provided with a configuration
-    document.body.style.cursor = 'wait';
-    if (_.isEmpty(workflow_config) && !data.source) {
-      // Module was not provided with a configuration - attempt to load now
-      dispatch(builderUpdateStatusText(`Loading module ${module_name}...`));
-      // Get repository details from module
-      const repo = {};
-      const module_config = workflow.config as Query;
-      if (typeof module_config['snakefile'] === 'string') {
-        repo['type'] = 'local';
-        repo['repo'] = module_config['snakefile'];
-      } else {
-        // Assumes github directory listing (not compatible with branch listing)
-        repo['type'] = 'github';
-        repo['repo'] = (module_config['snakefile'] as Query)['args'][0];
-      }
-      const query: Record<string, unknown> = {
-        query: 'builder/get-remote-module-config',
-        data: {
-          format: 'Snakefile',
-          content: {
-            repo: repo,
-            snakefile: module_config['snakefile'],
-          },
-        },
-      };
-      let snakefile = null;
-      if (typeof module_config['snakefile'] === 'string') {
-        snakefile = module_config['snakefile'] as string;
-      } else {
-        snakefile = module_config['snakefile'] as Query;
-      }
-      const getConfig = async (query) => {
-        return await builderAPI.GetRemoteModuleConfig(query);
-      };
-      getConfig(query)
-        .then((config) => {
-          // Extract docstring
-          const docstring = config['docstring'];
-          delete config['docstring'];
-          module_config.config = config;
-          (data.config as Query).docstring = docstring;
-          // Add node to graph
-          const newnode = {
-            id: app.getUniqueNodeID(nodes),
-            type: 'standard',
-            data: {
-              color: color,
-              config: {
-                ...data,
-                name: app.EnsureUniqueName(module_name, nodes),
-              },
-            },
-            position: point,
-          } as Node;
-          // Add node to graph
-          dispatch(builderAddNode(newnode));
-          dispatch(builderUpdateStatusText(`Module loaded.`));
-        })
-        .catch((error) => {
-          console.error(error);
-          dispatch(builderUpdateStatusText(`FAILED to load module ${module_name}.`));
-        });
-    } else {
-      // Module already contains a valid configuration
-      const newnode = {
-        id: app.getUniqueNodeID(nodes),
-        type: 'standard',
-        data: {
-          color,
-          config: { ...data, name: app.EnsureUniqueName(module_name, nodes) },
-        },
-        position: point,
-      } as Node;
-      dispatch(builderAddNode(newnode));
+    if (!data.source) {
+      dispatch(builderUpdateStatusText('Only v2 modules with an explicit source can be added.'));
+      return;
     }
+    const color = BuilderEngine.GetModuleTypeColor(data.type as string);
+    const module_name = data.name as string;
+    const newnode = {
+      id: app.getUniqueNodeID(nodes),
+      type: 'standard',
+      data: {
+        color,
+        config: { ...data, name: app.EnsureUniqueName(module_name, nodes) },
+      },
+      position: point,
+    } as Node;
+    dispatch(builderAddNode(newnode));
+    dispatch(builderUpdateStatusText('Module loaded.'));
     document.body.style.cursor = 'default';
   };
 

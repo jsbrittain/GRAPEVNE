@@ -2,7 +2,7 @@ import React from 'react';
 
 import { builderUpdateNodeInfoKey } from 'redux/actions';
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
-import { getNodeById, getNodeByName } from './../Flow';
+import { getNodeById } from './../Flow';
 import {
   EditBoxBoolean,
   EditBoxFile,
@@ -54,9 +54,7 @@ const schemaRequired = (
 };
 
 const protectedNames = [
-  'input_namespace',
   'ports',
-  'output_namespace',
   'namespace',
   'snakefile',
   'docstring',
@@ -75,54 +73,6 @@ export const lookupKey = (json, keylist: string[], key: string) => {
   }
   if (json[key] === undefined) return undefined;
   return json[key];
-};
-
-const lookupKeyGlobal = (
-  nodes,
-  json,
-  node_name: string,
-  keylist: string[],
-  key: string,
-  lookup_count = 0,
-) => {
-  // Stop infinite recursion
-  if (lookup_count > 100) {
-    return undefined;
-  }
-
-  // If key is the empty string, return the last key in the keylist
-  if (key === '') {
-    if (keylist.length === 0) {
-      return undefined;
-    }
-    key = keylist[keylist.length - 1];
-    keylist = keylist.slice(0, keylist.length - 1);
-  }
-
-  // First, determine which module to look up the key in
-  const node = getNodeByName(node_name, nodes);
-  if (node === undefined) {
-    return undefined;
-  }
-
-  // Obtain the module's config
-  const config = node?.data?.config?.config?.config ?? null;
-  if (config === null) {
-    return undefined;
-  }
-  const value = lookupKey(config, keylist, key);
-  const metadata = lookupKey(config, keylist, ':' + key);
-
-  // If the key is linked to another parameter, follow the link
-  if (metadata !== undefined && metadata['link'] !== undefined) {
-    let link_from = metadata['link'];
-    const link_node = link_from[0];
-    link_from = link_from.slice(1, link_from.length);
-    return lookupKeyGlobal(nodes, json, link_node, link_from, '', lookup_count + 1);
-  } else {
-    // Otherwise, return the simple value
-    return value;
-  }
 };
 
 export const checkParameter_IsModuleRoot = (value) => {
@@ -222,7 +172,6 @@ export const HighlightJSON = ({
       metadata !== undefined && typeof metadata['param'] === 'string'
         ? (metadata['param'] as string)
         : undefined;
-    const hasLink = metadata !== undefined && metadata['link'] !== undefined;
     if (metadata !== undefined) {
       // Determine the type of the parameter
       if (typeof metadata['type'] === 'string') {
@@ -255,17 +204,6 @@ export const HighlightJSON = ({
           parameter?.default === undefined
             ? `(workflow parameter ${workflowParam} has no default)`
             : String(parameter.default);
-        isParameterConnected = true;
-      }
-
-      // Check whether the parameter is linked to another parameter
-      if (metadata['link'] !== undefined) {
-        let link_from = metadata['link'];
-        const link_node = link_from[0];
-        link_from = link_from.slice(1, link_from.length);
-        parameterValue = lookupKeyGlobal(nodes, json, link_node, link_from, '');
-        if (parameterValue === undefined) parameterValue = '(linked value is undefined)';
-        if (parameterValue === '') parameterValue = '(linked value is empty)';
         isParameterConnected = true;
       }
     }
@@ -418,7 +356,7 @@ export const HighlightJSON = ({
               )}
             </Box>
             <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-              {!isProtectedValue && !hasLink && (
+              {!isProtectedValue && (
                 <WorkflowParamBinding keys={[...keylist, key]} bound={workflowParam} />
               )}
             </Box>

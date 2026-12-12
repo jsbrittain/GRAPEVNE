@@ -1,6 +1,6 @@
 # ADR-0002 — Contract/scene v2 is the only supported format
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0009 (v1 importer removed)
 - **Date:** 2026-12-10
 - **Supersedes:** none
 - **References:** [`../rfc/0001-contract-v2.md`](../rfc/0001-contract-v2.md),

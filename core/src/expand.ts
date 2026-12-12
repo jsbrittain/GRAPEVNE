@@ -4,7 +4,7 @@ import { SchemaValidationError } from "./errors.js";
 import type { Repository, Scene, SceneNode } from "./model.js";
 import { loadScene, moduleDirectory } from "./model.js";
 import { moduleForNode } from "./module-utils.js";
-import { resolveParameterLinks } from "./parameter-links.js";
+import { resolveWorkflowParameters } from "./workflow-parameters.js";
 
 interface Rewrite {
   node: string;
@@ -46,7 +46,7 @@ export function expandScene(
 
     const embeddedPath = join(moduleDirectory(module), module.scene);
     const embedded = expandScene(
-      resolveParameterLinks(loadScene(embeddedPath), repo, {
+      resolveWorkflowParameters(loadScene(embeddedPath), repo, {
         ...inheritedParameters,
         ...(scene.parameters ?? {}),
       }),

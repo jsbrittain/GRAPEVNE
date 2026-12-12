@@ -19,13 +19,11 @@ export type BuilderAPI = {
   BuildAndRun: (query: Query) => Promise<Query>;
   CleanBuildFolder: (query: Query) => Promise<Query>;
   GetRemoteModules: (query: Query) => Promise<Query>;
-  GetRemoteModuleConfig: (query: Query) => Promise<Query>;
   GetModuleScene: (query: Query) => Promise<Query>;
   SaveModuleScene: (query: Query) => Promise<Query>;
   ForkModule: (query: Query) => Promise<Query>;
   OpenResultsFolder: (workdir: string) => Promise<Query>;
   logEvent: (callback: (event: Event, data: string) => void) => void;
-  GetFile: (filename: string) => Promise<string>;
   CreateFolder: (folder: string) => Promise<Query>;
 };
 

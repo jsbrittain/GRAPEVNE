@@ -300,7 +300,7 @@ export function loadRepository(root: string): Repository {
   const manifestPath = join(repoRoot, "grapevne.repo.yaml");
   if (!statSyncExists(manifestPath)) {
     throw new NotFoundError(
-      `grapevne.repo.yaml not found in ${repoRoot}; legacy repositories must be converted`,
+      `grapevne.repo.yaml not found in ${repoRoot}; a v2 repository is required`,
     );
   }
   const document = readYaml(manifestPath);
