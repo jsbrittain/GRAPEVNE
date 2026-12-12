@@ -10,31 +10,6 @@ export interface IRepo {
   repo: string;
 }
 
-export interface IWorkflowAlertEmail {
-  smtp_server: string;
-  smtp_port: number;
-  sender: string;
-  username: string;
-  password: string;
-}
-
-export interface IWorkflowAlertMessage {
-  subject: string;
-  body: string;
-  recipients: string;
-}
-
-export interface IWorkflowAlert {
-  enabled: boolean;
-  message: IWorkflowAlertMessage;
-}
-
-export interface IWorkflowAlerts {
-  onsuccess: IWorkflowAlert;
-  onerror: IWorkflowAlert;
-  email_settings: IWorkflowAlertEmail;
-}
-
 export interface ISettingsState {
   // Settings
   repositories: IRepo[];
@@ -44,7 +19,6 @@ export interface ISettingsState {
   display_module_settings: boolean;
   hide_params_in_module_info: boolean;
   dark_mode: boolean;
-  workflow_alerts: IWorkflowAlerts;
   layout_direction: string;
   edge_type: string;
   node_spacing_x: number;
@@ -71,31 +45,6 @@ const settingsStateInit: ISettingsState = {
   display_module_settings: false,
   hide_params_in_module_info: true,
   dark_mode: false,
-  workflow_alerts: {
-    email_settings: {
-      smtp_server: 'smtp.gmail.com',
-      smtp_port: 587,
-      sender: '',
-      username: '',
-      password: '',
-    },
-    onsuccess: {
-      enabled: false,
-      message: {
-        subject: 'Workflow completed successfully',
-        body: 'Workflow completed successfully',
-        recipients: '',
-      },
-    },
-    onerror: {
-      enabled: false,
-      message: {
-        subject: 'Workflow failure',
-        body: 'Workflow failure',
-        recipients: '',
-      },
-    },
-  },
   layout_direction: 'LR',
   edge_type: 'bezier',
   node_spacing_x: 150,
@@ -139,58 +88,6 @@ const settingsReducer = createReducer(settingsStateInit, (settings) => {
     })
     .addCase(actions.settingsToggleDarkMode, (state, action) => {
       state.dark_mode = !state.dark_mode;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsToggleWorkflowAlertOnSuccessEnabled, (state, action) => {
-      state.workflow_alerts.onsuccess.enabled = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsToggleWorkflowAlertOnErrorEnabled, (state, action) => {
-      state.workflow_alerts.onerror.enabled = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsEmailSMTPServer, (state, action) => {
-      state.workflow_alerts.email_settings.smtp_server = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsEmailSMTPPort, (state, action) => {
-      state.workflow_alerts.email_settings.smtp_port = parseInt(action.payload);
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsEmailSender, (state, action) => {
-      state.workflow_alerts.email_settings.sender = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsEmailUsername, (state, action) => {
-      state.workflow_alerts.email_settings.username = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsEmailPassword, (state, action) => {
-      state.workflow_alerts.email_settings.password = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsOnSuccessSubject, (state, action) => {
-      state.workflow_alerts.onsuccess.message.subject = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsOnSuccessBody, (state, action) => {
-      state.workflow_alerts.onsuccess.message.body = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsOnSuccessRecipients, (state, action) => {
-      state.workflow_alerts.onsuccess.message.recipients = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsOnErrorSubject, (state, action) => {
-      state.workflow_alerts.onerror.message.subject = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsOnErrorBody, (state, action) => {
-      state.workflow_alerts.onerror.message.body = action.payload;
-      console.info('[Reducer] ' + action.type);
-    })
-    .addCase(actions.settingsSetWorkflowAlertsOnErrorRecipients, (state, action) => {
-      state.workflow_alerts.onerror.message.recipients = action.payload;
       console.info('[Reducer] ' + action.type);
     })
     .addCase(actions.settingsSetLayoutDirection, (state, action) => {

@@ -1141,6 +1141,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@eslint/js@npm:^9.39.0":
+  version: 9.39.5
+  resolution: "@eslint/js@npm:9.39.5"
+  checksum: 10c0/49894e98ba313a7d3bfb1b20d55c0f9826be45a7db876fd84e533ac7f101b1d95b51cd22c6a6db3a45066b9c0d068c31b4a22fa0db8a6cc8744a25540efdb824
+  languageName: node
+  linkType: hard
+
 "@eslint/object-schema@npm:^2.1.7":
   version: 2.1.7
   resolution: "@eslint/object-schema@npm:2.1.7"
@@ -3212,6 +3219,7 @@ __metadata:
     "@electron-forge/maker-squirrel": "npm:^7.11.2"
     "@electron-forge/maker-zip": "npm:^7.11.2"
     "@electron-forge/publisher-github": "npm:^7.11.2"
+    "@eslint/js": "npm:^9.39.0"
     "@types/decompress": "npm:^4.2.7"
     "@types/jest": "npm:^30.0.0"
     "@types/js-yaml": "npm:^4.0.9"
@@ -3231,6 +3239,7 @@ __metadata:
     eslint: "npm:^9.39.0"
     eslint-plugin-react: "npm:^7.37.5"
     fork-ts-checker-webpack-plugin: "npm:^9.1.0"
+    globals: "npm:^14.0.0"
     jest: "npm:^30.5.2"
     jest-environment-jsdom: "npm:^30.2.0"
     js-yaml: "npm:^4.1.0"

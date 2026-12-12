@@ -68,12 +68,23 @@ const createWindow = () => {
     height: 768,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      nodeIntegration: true,
+      nodeIntegration: false,
+      contextIsolation: true,
     },
     show: false,
     icon: 'images/icon.png',
   });
   if (app.isPackaged) {
+    win.webContents.session.webRequest.onHeadersReceived((details, callback) => {
+      callback({
+        responseHeaders: {
+          ...details.responseHeaders,
+          'Content-Security-Policy': [
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://codeload.github.com; object-src 'none'; base-uri 'self'; form-action 'none'",
+          ],
+        },
+      });
+    });
     win.loadFile('index.html'); //prod
   } else {
     win.loadURL('http://localhost:5001'); //dev
@@ -83,14 +94,14 @@ const createWindow = () => {
   const downloadpath = app.commandLine.getSwitchValue('downloadpath');
   if (downloadpath) {
     const ses = win.webContents.session;
-    // eslint-disable-next-line no-unused-vars
-    ses.on('will-download', (event, item) => {
+    ses.on('will-download', (_event, item) => {
       // Set the save path, which bypasses the save dialog
       item.setSavePath(path.join(downloadpath, item.getFilename()));
     });
   }
   const fullscreen = app.commandLine.hasSwitch('fullscreen');
-  fullscreen ? win.maximize() : win.show();
+  if (fullscreen) win.maximize();
+  else win.show();
 
   return win;
 };

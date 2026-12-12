@@ -14,7 +14,7 @@ import BuilderEngine from './BuilderEngine';
 import { useCallback } from 'react';
 import { useReactFlow } from 'reactflow';
 import { useAppSelector } from 'redux/store/hooks';
-import { getNodeById } from './Flow';
+import { getNodeById } from './Flow/Utils';
 
 interface NodeContextMenuProps {
   id: string;

@@ -4,6 +4,7 @@ import yaml from 'js-yaml';
 import path from 'path';
 
 const url_github = 'https://api.github.com/repos';
+const HTTP_TIMEOUT_MS = 30_000;
 let manifest: Record<string, unknown> = {};
 const manifest_path = 'manifest.json';
 
@@ -356,7 +357,7 @@ const GetLocalModules = (root_folder: string): Array<Record<string, unknown>> =>
 
 const GetRawGithubFile = async (url: string): Promise<string | null> => {
   try {
-    const response = await axios.get(url, { responseType: 'text' });
+    const response = await axios.get(url, { responseType: 'text', timeout: HTTP_TIMEOUT_MS });
     return typeof response.data === 'string' ? response.data : null;
   } catch {
     return null;
@@ -552,7 +553,7 @@ const api_get = async (url: string, url_base: string): Promise<Record<string, st
   }
   // API request (risks hitting github rate limit)
   try {
-    const response = await axios.get(url);
+    const response = await axios.get(url, { timeout: HTTP_TIMEOUT_MS });
     return await response.data;
   } catch (e) {
     console.log('Could not retrieve requested url: ', url);
@@ -737,7 +738,9 @@ const getConfigFilenameFromSnakefile_Remote = async (
     '/' +
     (snakefile.kwargs as Record<string, string>)['path'];
   const snakefile_url = 'https://raw.githubusercontent.com/' + snakefile_rel;
-  const data = await axios.get(snakefile_url).then((response) => response.data);
+  const data = await axios
+    .get(snakefile_url, { timeout: HTTP_TIMEOUT_MS })
+    .then((response) => response.data);
   const lines = data.split(/\r?\n/);
   const configLine = lines.find((line: string) => line.startsWith('configfile:'));
   if (configLine) {

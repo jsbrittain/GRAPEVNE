@@ -11,7 +11,7 @@
     "lint": "eslint src/**/*.{ts,tsx}",
     "format": "prettier --write src/",
     "test": "jest src/",
-    "madge": "madge --circular src/",
+    "madge": "madge --circular --extensions ts,tsx src/",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

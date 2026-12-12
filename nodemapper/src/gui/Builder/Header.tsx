@@ -4,6 +4,7 @@ import Toolbar from 'components/layout/Toolbar';
 import React, { forwardRef } from 'react';
 import { MenuBuildModule } from './components/MenuBuildModule';
 import WorkflowParametersDialog from './components/WorkflowParametersDialog';
+import { HeaderDialogPromptProps } from './header-types';
 
 import { useAppDispatch, useAppSelector } from 'redux/store/hooks';
 
@@ -164,14 +165,6 @@ const MenuBuildAndRunDropdown = forwardRef(
     );
   },
 );
-
-export interface HeaderDialogPromptProps extends React.ComponentProps<typeof DialogPrompt> {
-  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  setTitle: React.Dispatch<React.SetStateAction<string>>;
-  setContent: React.Dispatch<React.SetStateAction<string>>;
-  setValue: React.Dispatch<React.SetStateAction<string>>;
-  setOnConfirm: React.Dispatch<React.SetStateAction<() => void>>;
-}
 
 const Header = () => {
   const [promptDialogTitle, setPromptDialogTitle] = React.useState('');

@@ -302,9 +302,9 @@ required fields are marked.
 | Boundary | Current posture | Risk |
 | --- | --- | --- |
 | Remote module code | Any GitHub repo can be configured; Snakefiles/scripts are downloaded and executed as part of workflows | Expected for the product, but there is no provenance/signature or warning. |
-| Electron renderer | `nodeIntegration: true`; no explicit `contextIsolation`/`sandbox`; no CSP in `index.html` | Renderer compromise would have Node privileges. See `TD-042`. |
+| Electron renderer | `nodeIntegration: false`; context isolation enabled; packaged builds receive a restrictive CSP; sandbox hardening remains a follow-up | Renderer no longer has direct Node privileges. See `TD-042`. |
 | Generated workflow | Values from settings are interpolated into Python source | Quote/newline injection and malformed Snakefiles. See `TD-002`/`TD-003`. |
-| Secrets | SMTP credentials stored in plaintext `electron-store` and optionally emitted into the Snakefile | Secret leakage into zips/logs. See `TD-002`. |
+| Secrets | Workflow email-alert credentials were removed with the alerts feature; environment variables are still stored in user settings | Avoid putting secrets in workflow environment variables. |
 | Process execution | `shell=True` with concatenated arguments in `system` mode and terminal wrappers | Command injection / breakage on spaces and metacharacters. See `TD-023`. |
 | Filesystem | Build path comes from the UI and is recursively deleted before writing | Accidental data loss. See `TD-001`. |
 | HTTP | `requests`/axios calls have no explicit timeouts; GitHub unauthenticated | Hangs and rate limiting. See `TD-028`. |
