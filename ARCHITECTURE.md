@@ -400,7 +400,9 @@ serialises the builder graph to a v2 scene, builds it through the core, writes
 lockfiles, runs it through the Snakemake CLI adapter, and saves/loads v2 scenes;
 Git settings use Node Git. Remote v2 discovery/fetch/cache uses
 `jsbrittain/grapevne-modules`. The PyInstaller/Python application sidecar has
-been removed; v1 formats are unsupported (ADR-0009).
+been removed; v1 formats are unsupported (ADR-0009). The default repository now
+contains native-v2 HelloWorld, TutorialBuilder and Dengue DTA/HyPhy content,
+including module target rules and runnable export bundles.
 
 ## 11. Glossary
 
