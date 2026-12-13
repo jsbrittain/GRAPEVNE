@@ -16,7 +16,7 @@ const remoteSource = (module: string) => ({
   repo: 'jsbrittain/grapevne-modules',
   manifest_version: 2,
   path: `modules/Tutorial/${module}`,
-  ref: { kind: 'commit', value: '8a8ad1a92b775fa452ce3b0d918c794d1e9e323b' },
+  ref: { kind: 'commit', value: '32b1cbb9a9b83a73cb5703147d74a832972a8fdc' },
 });
 
 const localSource = (module: string) => ({

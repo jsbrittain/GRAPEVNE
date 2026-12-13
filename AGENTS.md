@@ -201,7 +201,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | Check | Result |
 | --- | --- |
 | `core`: `yarn typecheck` | passed |
-| `core`: `yarn test` | 31 passed |
+| `core`: `yarn test` | 33 passed |
 | `snakemake`: v9 CI | lint + flat/composite runs passed |
 | `nodemapper`: `yarn lint` | 0 errors, 44 warnings |
 | `nodemapper`: `yarn test` | 11 passed (7 suites) |
@@ -215,7 +215,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `core`/`electron-app`/`nodemapper`: high/critical audit | clean |
 | `electron-app`: packaged build | passed (`./build.sh`) |
 | GitHub Actions: post-build checks | passed on Ubuntu, macOS and Windows (`feat/p0-relaunch`) |
-| `electron-app`: post-build smoke | passed (12 tests: local/remote/mixed builds, publish validation, runtime, composite scene, store persistence) |
+| `electron-app`: post-build smoke | passed (13 tests: runnable archive, local/remote/mixed builds, publish validation, runtime, composite scene, store persistence) |
 
 
 ### Test-layout gotchas

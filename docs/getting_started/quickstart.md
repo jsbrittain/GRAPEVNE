@@ -18,8 +18,8 @@ the generated results folder. Build and run output is shown in the **Log** and
 
 ## Next steps
 
-- [TutorialBuilder workflow](guides/walkthroughs/tutorial.md)
-- [Dengue pipeline](guides/walkthroughs/dengue.md)
+- [TutorialBuilder workflow](../guides/walkthroughs/tutorial.md)
+- [Dengue pipeline](../guides/walkthroughs/dengue.md)
 - [Build and distribute a workflow](build_a_workflow.md)
 - [Run an exported workflow](run_workflow.md)
 
