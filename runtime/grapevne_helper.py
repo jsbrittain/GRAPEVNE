@@ -2,18 +2,6 @@
 
 This file is copied into generated workflows. It deliberately has no external
 dependencies and does not install anything at runtime.
-
-Usage in a module Snakefile:
-
-    configfile: "config/config.yaml"
-    from grapevne_helper import Grapevne
-
-    gv = Grapevne(config)
-
-    rule example:
-        input: gv.input("in", "data.csv")
-        output: gv.output("out", "result.csv")
-        params: threshold = gv.param("threshold")
 """
 
 from __future__ import annotations
@@ -30,10 +18,15 @@ class Grapevne:
         self.inputs = meta.get("inputs", {}) or {}
         self.outputs = meta.get("outputs", {}) or {}
         self.namespace = meta.get("namespace", "out")
+        self.directory = meta.get("directory", "")
 
     @staticmethod
     def _path(namespace, *parts):
         return os.path.join("results", namespace, *parts)
+
+    @staticmethod
+    def _join(base, *parts):
+        return os.path.join(base, *parts)
 
     def input(self, port="in", *parts):
         """Return a resolved input path, or None for an unconnected optional port."""
@@ -58,6 +51,35 @@ class Grapevne:
         if default is not _MISSING:
             return default
         raise KeyError(f"Missing module parameter: {key}")
+
+    def params(self, *keys):
+        """Return a nested module parameter, e.g. params("Triggers", "Done")."""
+        value = self.config
+        for key in keys:
+            if not isinstance(value, dict) or key not in value:
+                raise KeyError(f"Missing module parameter: {'.'.join(map(str, keys))}")
+            value = value[key]
+        return value
+
+    def resource(self, *parts):
+        """Return a path inside the module resources directory."""
+        return self._join(self.directory, "resources", *parts)
+
+    def env(self, *parts):
+        """Return a module-relative path inside the workflow envs directory."""
+        return self._join("envs", *parts)
+
+    def log(self, *parts):
+        """Return a module-local log path."""
+        return self._join("logs", self.namespace, *parts)
+
+    def benchmark(self, *parts):
+        """Return a module-local benchmark path."""
+        return self._join("benchmarks", self.namespace, *parts)
+
+    def script(self, *parts):
+        """Return a path inside the module workflow scripts directory."""
+        return self._join(self.directory, "workflow", "scripts", *parts)
 
 
 __all__ = ["Grapevne"]

@@ -34,6 +34,7 @@ export interface ModuleMeta {
   paramsSchema?: string;
   paramsDefaults?: string;
   entrypoint: string;
+  target?: string;
   environment?: string;
   scene?: string;
   resources: string[];
@@ -76,6 +77,7 @@ export interface SceneParameter {
 
 export interface Scene {
   schemaVersion: number;
+  title?: string;
   lockfile?: string;
   parameters?: Record<string, SceneParameter>;
   nodes: SceneNode[];
@@ -204,6 +206,7 @@ export function loadModule(moduleDir: string): ModuleMeta {
     paramsSchema: typeof params.schema === "string" ? params.schema : undefined,
     paramsDefaults: typeof params.defaults === "string" ? params.defaults : undefined,
     entrypoint: asString(document.entrypoint, "entrypoint"),
+    target: typeof document.target === "string" ? document.target : undefined,
     environment: typeof document.environment === "string" ? document.environment : undefined,
     scene: typeof document.scene === "string" ? document.scene : undefined,
     resources: stringList(document.resources),
@@ -286,6 +289,12 @@ export function loadScene(path: string): Scene {
 
   return {
     schemaVersion: document.schema_version as number,
+    title:
+      typeof document["x-title"] === "string"
+        ? document["x-title"]
+        : typeof document.title === "string"
+          ? document.title
+          : undefined,
     lockfile: typeof document.lockfile === "string" ? document.lockfile : undefined,
     parameters,
     nodes,

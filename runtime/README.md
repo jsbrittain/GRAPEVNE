@@ -20,6 +20,3 @@ rule copy_run:
     shell:
         "cp {input} {output}"
 ```
-
-`gvne_helper.py` is a compatibility shim for modules written before the helper
-was renamed. New modules should import `grapevne_helper.Grapevne`.

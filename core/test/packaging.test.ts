@@ -16,7 +16,6 @@ test("built package finds schemas and copies the runtime helper", () => {
     buildScene(scene, new RepositoryIndex([repo]), output);
     const helper = join(output, "workflow", "grapevne_helper.py");
     assert.equal(existsSync(helper), true);
-    assert.equal(existsSync(join(output, "workflow", "gvne_helper.py")), true);
     const config = readFileSync(join(output, "config", "config.yaml"), "utf8");
     assert.match(config, /gvne:/);
   } finally {

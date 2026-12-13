@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 
 import { buildScene } from "./build.js";
+import { writeWorkflowBundle } from "./bundle.js";
 import { GrapevneError, SchemaValidationError, UnsupportedFeature } from "./errors.js";
 import {
   dagSnakefile,
@@ -311,6 +312,7 @@ async function run(argv: string[]): Promise<number> {
       localRoots: options.repo ?? [],
     });
     const result = buildScene(scene, repositories, options.output ?? "build");
+    writeWorkflowBundle(result.output, scene);
     print(result, !!options.json);
     return 0;
   }

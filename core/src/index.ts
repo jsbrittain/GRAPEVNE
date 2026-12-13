@@ -1,5 +1,6 @@
 export type { BuildResult } from "./build.js";
 export { buildScene } from "./build.js";
+export { workflowName, writeWorkflowBundle } from "./bundle.js";
 export * from "./git.js";
 export * from "./execute.js";
 export { expandScene } from "./expand.js";

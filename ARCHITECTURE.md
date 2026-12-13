@@ -245,17 +245,22 @@ selection/parent state) so scenes round-trip without changing semantics.
 ```text
 build/
 ├── config/config.yaml
+├── README.md
+├── environment.yaml
+├── run.sh / run.ps1 / run.cmd
+├── grapevne.json
+├── grapevne.lock.json
+├── scene.json
 └── workflow/
     ├── Snakefile
     ├── grapevne_helper.py
-    ├── gvne_helper.py              # compatibility shim
     └── modules/                    # copied module sources
         └── <rule>/
 ```
 
 `grapevne_helper.py` is a small dependency-free boundary helper. It never installs
-packages or accesses the network. `gvne_helper.py` is a thin compatibility shim
-for modules that still use the pre-rename import.
+packages or accesses the network. Export archives include run scripts and a
+pinned Snakemake environment file; the runtime itself is external.
 
 ### 6.4 Workflow parameters and bindings
 

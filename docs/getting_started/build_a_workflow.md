@@ -11,6 +11,12 @@ Open **Build & Run** and choose:
 - **Publish workflow** — creates a distributable workflow archive that must use
   online modules only. Local sources are rejected before the build starts.
 
+Both commands download a runnable archive containing the generated workflow,
+module sources, `grapevne_helper.py`, `README.md`, `environment.yaml`,
+`run.sh`, `run.ps1`, `run.cmd`, `scene.json` and `grapevne.lock.json`. The
+archive does not contain Snakemake or conda; see
+[Run an exported workflow](run_workflow.md).
+
 The default arguments are `--cores 1 --use-conda`. They can be changed in
 **Settings → Execution**.
 

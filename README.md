@@ -11,11 +11,9 @@ built around the [Snakemake](https://snakemake.github.io/) workflow manager.
 
 ## Quick start
 
-Download GRAPEVNE from [github releases](https://github.com/kraemer-lab/GRAPEVNE/releases) and launch the application. Click `Load Modules` to see what's available by default, then drag-and-drop to get started!
+Download GRAPEVNE from [github releases](https://github.com/jsbrittain/GRAPEVNE/releases) and launch the application. The default repository is [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules). Open **Workflow**, drag the **Hello** module onto the canvas and choose **Build & Run → Test build**.
 
-![image](./docs/images/helloworld.gif)
-
-Check out our [tutorial workflows](https://grapevne.readthedocs.io/en/latest/getting_started/quickstart.html) and extended features in our [documentation](https://GRAPEVNE.readthedocs.io).
+See the [quick start](https://grapevne.readthedocs.io/en/latest/getting_started/quickstart.html) for the Hello World walkthrough, the TutorialBuilder workflow and the Dengue pipeline case study.
 
 ## Repository documentation
 

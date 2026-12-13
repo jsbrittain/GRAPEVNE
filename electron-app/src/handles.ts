@@ -196,12 +196,13 @@ const TryBuildV2 = async (query: Query): Promise<Record<string, unknown> | null>
       };
     }
 
-    const { folder, zip } = await BuildV2SceneZip(content, localRoots, publish);
+    const { folder, zip, name } = await BuildV2SceneZip(content, localRoots, publish);
+    const filename = `gvne-${name}.zip`;
     const zipfile = path.join(os.tmpdir(), `gvne-build-${Date.now()}.zip`);
     fs.writeFileSync(zipfile, zip);
     return {
       query: query['query'],
-      body: { folder, workdir: folder, zipfile },
+      body: { folder, workdir: folder, zipfile, filename },
       returncode: 0,
     };
   } catch (err) {

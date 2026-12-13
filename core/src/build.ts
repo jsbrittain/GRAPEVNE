@@ -18,7 +18,7 @@ function helperPath(name: string): string {
   return fileURLToPath(new URL(`../../runtime/${name}`, import.meta.url));
 }
 
-const HELPER_NAMES = ["grapevne_helper.py", "gvne_helper.py"] as const;
+const HELPER_NAME = "grapevne_helper.py";
 
 const IGNORED_NAMES = new Set([
   ".snakemake",
@@ -160,6 +160,7 @@ export function buildScene(
           inputs: Object.fromEntries(ports.map((port) => [port.ref, port.namespace])),
           outputs: { [output.ref]: rule },
           namespace: rule,
+          directory: posix.join("workflow", "modules", rule),
         },
       },
     };
@@ -169,9 +170,7 @@ export function buildScene(
   const configDir = join(outputDir, "config");
   mkdirSync(workflowDir, { recursive: true });
   mkdirSync(configDir, { recursive: true });
-  for (const helper of HELPER_NAMES) {
-    copyFileSync(helperPath(helper), join(workflowDir, helper));
-  }
+  copyFileSync(helperPath(HELPER_NAME), join(workflowDir, HELPER_NAME));
 
   const lines = ['configfile: "config/config.yaml"', ""];
   for (const node of scene.nodes) {
@@ -189,14 +188,19 @@ export function buildScene(
   }
 
   const edge_sources = new Set(scene.edges.map((edge) => String(edge.source)));
-  const leaf_rules = scene.nodes
-    .filter((node) => !edge_sources.has(node.id))
-    .map((node) => rules.get(node.id))
-    .filter((rule): rule is string => Boolean(rule));
-  const targets = leaf_rules.length ? leaf_rules : [...rules.values()];
+  const leaf_nodes = scene.nodes.filter((node) => !edge_sources.has(node.id));
+  const targets = leaf_nodes.length
+    ? leaf_nodes.map((node) => {
+        const rule = rules.get(node.id);
+        if (!rule) throw new SchemaValidationError(`No rule name for node: ${node.id}`);
+        const module = moduleForNode(node, repositories);
+        const target = module.target ?? "all";
+        return `rules.${rule}_${target}.${target === "all" ? "input" : "output"}`;
+      })
+    : [...rules.values()].map((rule) => `rules.${rule}_all.input`);
   lines.push("rule all:", "    default_target: True", "    input:");
   for (const target of targets) {
-    lines.push(`        rules.${target}_all.input,`);
+    lines.push(`        ${target},`);
   }
   lines.push("");
 

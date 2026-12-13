@@ -14,6 +14,7 @@ import {
   RepositoryIndex,
   resolveWorkflowParameters,
   SchemaValidationError,
+  writeWorkflowBundle,
 } from "../src/index.js";
 
 const FIXTURES = fileURLToPath(new URL("../../examples/v2-repo/", import.meta.url));
@@ -63,7 +64,6 @@ test("builds a flat v2 scene", () => {
         "class Grapevne",
       ),
     );
-    assert.equal(existsSync(join(output, "workflow/gvne_helper.py")), true);
   } finally {
     rmSync(output, { recursive: true, force: true });
   }
@@ -194,5 +194,48 @@ test("rejects an unconnected required port", () => {
     );
   } finally {
     rmSync(output, { recursive: true, force: true });
+  }
+});
+
+test("writes a runnable export bundle", () => {
+  const output = mkdtempSync(join(tmpdir(), "gvne-bundle-"));
+  try {
+    writeWorkflowBundle(output, loadScene(SCENE));
+    for (const file of [
+      "README.md",
+      "run.sh",
+      "run.ps1",
+      "run.cmd",
+      "environment.yaml",
+      "grapevne.json",
+    ]) {
+      assert.equal(existsSync(join(output, file)), true, file);
+    }
+    assert.match(readFileSync(join(output, "run.sh"), "utf8"), /snakemake --snakefile/);
+    assert.match(readFileSync(join(output, "environment.yaml"), "utf8"), /snakemake=9\.27\.2/);
+  } finally {
+    rmSync(output, { recursive: true, force: true });
+  }
+});
+
+test("uses a module target rule other than all", () => {
+  const root = mkdtempSync(join(tmpdir(), "gvne-target-"));
+  try {
+    cpSync(REPO, root, { recursive: true });
+    const moduleFile = join(root, "modules/Tutorial/copy_run/module.yaml");
+    const moduleYaml = readFileSync(moduleFile, "utf8").replace(
+      "entrypoint: workflow/Snakefile",
+      "target: copy_run\nentrypoint: workflow/Snakefile",
+    );
+    writeFileSync(moduleFile, moduleYaml, "utf8");
+    const result = buildScene(
+      loadScene(SCENE),
+      new RepositoryIndex([loadRepository(root)]),
+      join(root, "build"),
+    );
+    const snakefile = readFileSync(result.snakefile, "utf8");
+    assert.match(snakefile, /rules\.copy_run_copy_run\.output/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

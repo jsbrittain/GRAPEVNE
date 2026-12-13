@@ -65,7 +65,10 @@ rule copy_run:
         "cp {input} {output}"
 ```
 
-The helper has no third-party dependencies and performs no network access.
+The helper also provides `gv.params()` for nested values, and
+`gv.resource()`, `gv.env()`, `gv.log()`, `gv.benchmark()` and `gv.script()` for
+module-relative files. It has no third-party dependencies and performs no
+network access.
 
 For a worked before/after conversion, see
 [Convert a Snakemake workflow](convert-snakemake.md).
