@@ -216,6 +216,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `electron-app`: packaged build | passed (`./build.sh`) |
 | GitHub Actions: post-build checks | passed on Ubuntu, macOS and Windows (`main`) |
 | `jsbrittain/grapevne-modules`: validate | passed; Hello/Tutorial/Dengue scenes build and dry-run |
+| Dengue DTA public run | passed: 105 steps, 48 minutes, public GenBank + synthetic GISAID fixture |
 | `electron-app`: post-build smoke | passed (13 tests: runnable archive, local/remote/mixed builds, publish validation, runtime, composite scene, store persistence) |
 
 

@@ -1483,9 +1483,11 @@ that the v2 reset was feature-complete.
 `jsbrittain/grapevne-modules`, together with DTA, public-data DTA and HyPhy
 scenes. The port includes module targets, module-relative resource/script
 helpers, checkpoint namespacing, modernised conda environments and date-safe
-metadata cleaning. The DTA public scene and HyPhy scene build and dry-run;
-TutorialBuilder and HelloWorld run end-to-end; exported archives include runnable
-scripts and environment metadata.
+metadata cleaning. The DTA public scene completed a full 105-step run (48 minutes on one core,
+public GenBank data plus the synthetic GISAID-format fixture), producing Auspice
+JSON, transmission-lineage tables and movement plots. HelloWorld and
+TutorialBuilder run end-to-end; exported archives include runnable scripts and
+environment metadata.
 
 **Remaining:** complete a real GISAID DTA run when data is available, complete an
 overnight HyPhy acceptance run, and refresh the remaining UI screenshots.

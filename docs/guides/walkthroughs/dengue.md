@@ -46,9 +46,12 @@ For the public-data scene:
 3. The pipeline downloads public GenBank data and runs the synthetic GISAID
    fixture through the merge path.
 
-The DTA workflow can take 30–60 minutes or more depending on the dataset and
-available compute. Run it with a single core unless the module dependencies have
-been revalidated for parallelism.
+The public-data DTA workflow completed a full 105-step run in about 48 minutes
+on one core during the v2 port. It produced Auspice JSON files, transmission
+lineage tables and movement plots. The original GISAID DTA workflow can take a
+similar time or longer depending on the dataset and available compute. Run it
+with a single core unless the module dependencies have been revalidated for
+parallelism.
 
 ## HyPhy
 
