@@ -40,7 +40,9 @@ see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
 - Electron discovers local and remote v2 repositories, builds and runs v2 scenes
   through the core, fetches/caches remote modules, edits and forks composite
   modules, and saves/loads v2 scenes. The default repository is
-  [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules).
+  [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules),
+  which includes HelloWorld, TutorialBuilder, Dengue DTA and Dengue HyPhy v2
+  workflows.
 - v1 formats and the v1 importer have been removed (ADR-0009).
 - Python is kept only as the external Snakemake/conda execution runtime.
   PyInstaller and the Python application sidecar have been removed (ADR-0007).

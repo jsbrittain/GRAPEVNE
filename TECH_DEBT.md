@@ -1471,6 +1471,25 @@ packaged smoke gates. Do not combine them with a release cut.
 
 ---
 
+### TD-076 — Dengue v1 workflow port to v2
+
+**Status:** In progress · **Evidence:** Native v2 port · **Stage:** 4
+
+**Problem:** The real-world Dengue workflow in `kraemer-lab/vneyard` used the
+retired v1 helper, repository layout and scene format. It could not demonstrate
+that the v2 reset was feature-complete.
+
+**Progress (2026-12-13):** 44 Dengue/Utility modules were ported to native v2 in
+`jsbrittain/grapevne-modules`, together with DTA, public-data DTA and HyPhy
+scenes. The port includes module targets, module-relative resource/script
+helpers, checkpoint namespacing, modernised conda environments and date-safe
+metadata cleaning. The DTA public scene and HyPhy scene build and dry-run;
+TutorialBuilder and HelloWorld run end-to-end; exported archives include runnable
+scripts and environment metadata.
+
+**Remaining:** complete a real GISAID DTA run when data is available, complete an
+overnight HyPhy acceptance run, and refresh the remaining UI screenshots.
+
 ## Appendix: open backlog snapshot (2026-12-10)
 
 ### Upstream issues (`kraemer-lab/GRAPEVNE`)
