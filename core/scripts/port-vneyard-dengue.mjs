@@ -355,6 +355,10 @@ const normalizeConfig = (config, modulePath) => {
   for (const [key, definition] of Object.entries(schema.properties ?? {})) {
     const value = config[key];
     if (value === undefined) continue;
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/.test(value)) {
+      config[key] = value.slice(0, 10);
+      continue;
+    }
     if (definition.type === "number" && typeof value === "string" && value.trim() && !Number.isNaN(Number(value))) {
       config[key] = Number(value);
     } else if (
