@@ -1,3 +1,8 @@
+// One-off migration helper for the v1 Dengue workflow.
+// The committed v2 content includes subsequent manual fixes: modernised conda
+// environments, GISAID-style fixture headers, date-safe R metadata cleaning and
+// module-specific review. Re-run and review the generated diff before use.
+
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
