@@ -245,17 +245,22 @@ selection/parent state) so scenes round-trip without changing semantics.
 ```text
 build/
 ├── config/config.yaml
+├── README.md
+├── environment.yaml
+├── run.sh / run.ps1 / run.cmd
+├── grapevne.json
+├── grapevne.lock.json
+├── scene.json
 └── workflow/
     ├── Snakefile
     ├── grapevne_helper.py
-    ├── gvne_helper.py              # compatibility shim
     └── modules/                    # copied module sources
         └── <rule>/
 ```
 
 `grapevne_helper.py` is a small dependency-free boundary helper. It never installs
-packages or accesses the network. `gvne_helper.py` is a thin compatibility shim
-for modules that still use the pre-rename import.
+packages or accesses the network. Export archives include run scripts and a
+pinned Snakemake environment file; the runtime itself is external.
 
 ### 6.4 Workflow parameters and bindings
 
@@ -331,7 +336,7 @@ flowchart LR
 | Layer | Location | Coverage / characteristics |
 | --- | --- | --- |
 | Electron unit | `electron-app/src/*.test.ts` | 12 tests: docstring/config parsing, new-module generation. |
-| Renderer unit | `nodemapper/src/**/*.test.tsx` | 6 tests: app render, dropdown, scene serialisation/import, node validation. |
+| Renderer unit | `nodemapper/src/**/*.test.tsx` | 11 tests: app render, dropdown, scene serialisation/import, node validation, settings persistence, folder state. |
 | End-to-end | `electron-app/postbuild_tests/smoke.test.ts` | Packaged Selenium test: remote list, build, multi-module run, scene round-trip. |
 | Lint/quality | Ruff, ESLint, Prettier, madge | Ruff is real; electron-app ESLint is a no-op; madge is a no-op. |
 | CI | `.github/workflows/` | Component jobs on PRs; post-build checks on PRs; nightly multi-OS builds; publish on `v*` tags. |
@@ -390,7 +395,7 @@ for the target layout, compatibility rules and phased path.
 **Implementation status (2026-12-10):** the v2 JSON Schemas and the initial
 TypeScript/Node `core/` are in place: schema/model/repository validation, flat
 and composite scene build, lockfile, Node Git, Snakemake CLI adapter and `gvne`
-CLI (31 tests). The Electron main process now discovers local and remote v2 repositories,
+CLI (33 tests). The Electron main process now discovers local and remote v2 repositories,
 serialises the builder graph to a v2 scene, builds it through the core, writes
 lockfiles, runs it through the Snakemake CLI adapter, and saves/loads v2 scenes;
 Git settings use Node Git. Remote v2 discovery/fetch/cache uses

@@ -14,5 +14,6 @@ maxdepth: 1
 ---
 guides/user-interface
 guides/modules
+guides/walkthroughs
 ```
 <!-- guides-toctree-end -->

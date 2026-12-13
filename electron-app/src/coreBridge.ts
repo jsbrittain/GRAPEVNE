@@ -236,7 +236,7 @@ export const BuildV2SceneZip = async (
   scene: SceneDocument,
   localRoots: string[],
   publish = false,
-): Promise<{ folder: string; zip: Buffer }> => {
+): Promise<{ folder: string; zip: Buffer; name: string }> => {
   const core = await Core();
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gvne-build-'));
   const repositories = await core.resolveRepositoryIndex(scene as never, {
@@ -250,7 +250,8 @@ export const BuildV2SceneZip = async (
     `${JSON.stringify(scene, null, 2)}\n`,
     'utf8',
   );
+  const name = core.writeWorkflowBundle(folder, scene as never) as string;
   const zip = new JSZip();
   AddFolderToZip(zip, folder);
-  return { folder, zip: await zip.generateAsync({ type: 'nodebuffer' }) };
+  return { folder, zip: await zip.generateAsync({ type: 'nodebuffer' }), name };
 };

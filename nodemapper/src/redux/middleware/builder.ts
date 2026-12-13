@@ -501,7 +501,9 @@ const BuildAs = async ({
       return;
     }
     if (result['zip']) {
-      const filename = 'build.zip';
+      const filename = String(
+        (result['body'] as Record<string, unknown> | undefined)?.['filename'] ?? 'workflow.zip',
+      );
       const element = document.createElement('a');
       element.setAttribute(
         'href',

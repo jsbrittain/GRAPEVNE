@@ -1,3 +1,4 @@
+import JSZip from 'jszip';
 import { By, until } from 'selenium-webdriver';
 
 import * as fs from 'fs';
@@ -15,7 +16,7 @@ const remoteSource = (module: string) => ({
   repo: 'jsbrittain/grapevne-modules',
   manifest_version: 2,
   path: `modules/Tutorial/${module}`,
-  ref: { kind: 'commit', value: '8a8ad1a92b775fa452ce3b0d918c794d1e9e323b' },
+  ref: { kind: 'commit', value: '32b1cbb9a9b83a73cb5703147d74a832972a8fdc' },
 });
 
 const localSource = (module: string) => ({
@@ -147,6 +148,64 @@ describe('v2 smoke', () => {
         query,
       )) as { returncode: number };
       expect(result.returncode).toEqual(0);
+    },
+    ONE_MINUTE,
+  );
+
+  test(
+    'returns a runnable workflow archive',
+    async () => {
+      const scene = {
+        schema_version: 2,
+        'x-title': 'Smoke workflow',
+        nodes: [
+          {
+            id: 'touch',
+            type: 'source',
+            name: 'Touch',
+            source: remoteSource('touch'),
+            config: {},
+          },
+        ],
+        edges: [],
+        groups: [],
+      };
+      const result = (await driver.executeScript(
+        'return window.builderAPI.BuildAsWorkflow(arguments[0]).then((r) => ({ returncode: r.returncode, zip: r.zip, body: r.body }));',
+        {
+          query: 'builder/build-as-workflow',
+          data: {
+            format: 'Snakefile',
+            content: scene,
+            localRepositories: [],
+            targets: ['touch'],
+            args: '',
+            backend: 'builtin',
+            conda_backend: 'builtin',
+            environment_variables: '',
+            package_modules: true,
+            workflow_alerts: {},
+          },
+        },
+      )) as { returncode: number; zip?: string; body?: { filename?: string } };
+      expect(result.returncode).toEqual(0);
+      expect(result.body?.filename).toEqual('gvne-smoke-workflow.zip');
+      const archive = await JSZip.loadAsync(Buffer.from(String(result.zip), 'base64'));
+      for (const file of [
+        'README.md',
+        'run.sh',
+        'run.ps1',
+        'run.cmd',
+        'environment.yaml',
+        'grapevne.json',
+        'scene.json',
+        'grapevne.lock.json',
+        'workflow/Snakefile',
+        'workflow/grapevne_helper.py',
+      ]) {
+        expect(archive.file(file)).toBeTruthy();
+      }
+      expect(archive.file('workflow/gvne_helper.py')).toBeNull();
     },
     ONE_MINUTE,
   );

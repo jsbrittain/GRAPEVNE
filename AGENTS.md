@@ -155,8 +155,9 @@ PyInstaller binary.
 
 **Workflow export.** The core serialises the scene into `config/config.yaml` and
 `workflow/Snakefile`, copies module sources into `workflow/modules/...`, injects
-`grapevne_helper.py`, and writes `grapevne.lock.json`. Electron zips the result for
-download.
+`grapevne_helper.py`, and writes `grapevne.lock.json`. Export archives also
+include a README, `environment.yaml`, `run.sh`, `run.ps1`, `run.cmd`,
+`grapevne.json` and `scene.json`. Electron zips the result for download.
 
 ## 4. Build, run and test
 
@@ -200,7 +201,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | Check | Result |
 | --- | --- |
 | `core`: `yarn typecheck` | passed |
-| `core`: `yarn test` | 31 passed |
+| `core`: `yarn test` | 33 passed |
 | `snakemake`: v9 CI | lint + flat/composite runs passed |
 | `nodemapper`: `yarn lint` | 0 errors, 44 warnings |
 | `nodemapper`: `yarn test` | 11 passed (7 suites) |
@@ -214,7 +215,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `core`/`electron-app`/`nodemapper`: high/critical audit | clean |
 | `electron-app`: packaged build | passed (`./build.sh`) |
 | GitHub Actions: post-build checks | passed on Ubuntu, macOS and Windows (`feat/p0-relaunch`) |
-| `electron-app`: post-build smoke | passed (12 tests: local/remote/mixed builds, publish validation, runtime, composite scene, store persistence) |
+| `electron-app`: post-build smoke | passed (13 tests: runnable archive, local/remote/mixed builds, publish validation, runtime, composite scene, store persistence) |
 
 
 ### Test-layout gotchas
@@ -286,8 +287,7 @@ identical (`TD-019`).
    repositories.
 2. **The runtime helper is dependency-free.** `runtime/grapevne_helper.py` must not
    install packages or access the network; it is copied into generated
-   workflows. `runtime/gvne_helper.py` is a compatibility shim for older modules
-   and must stay a thin re-export.
+   workflows.
 3. **No Python application path.** The Electron app no longer bundles PyInstaller,
    `pyrunner`, `builder` or `runner`. Python is only the external
    Snakemake/conda execution runtime.

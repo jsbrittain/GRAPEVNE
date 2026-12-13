@@ -10,6 +10,7 @@ touch:
       outputs:
         out: touch
       namespace: touch
+      directory: workflow/modules/touch
 copy_run:
   name: Copy run
   type: module
@@ -24,3 +25,4 @@ copy_run:
       outputs:
         out: copy_run
       namespace: copy_run
+      directory: workflow/modules/copy_run
