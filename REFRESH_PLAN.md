@@ -51,20 +51,20 @@ redesign repositories for v2, and replace the Python sidecar with a Node core.
 - Dependency upgrades are isolated PRs, never mixed with behaviour changes.
 - Keep the Python/TypeScript boundary stable until Stage 2 defines the contract;
   avoid a big-bang rewrite.
-- Every change must be shippable on its own (`origin/main` stays releasable).
+- Every change must be shippable on its own (the development fork's `main` stays releasable).
 
-## Repository and CI policy (2026-12-10)
+## Repository and CI policy
 
-- **`origin` (`jsbrittain/GRAPEVNE`) is the development and testing fork.**
-  Feature branches, PRs, CI, post-build tests and release candidates run there.
-- **`upstream` (`kraemer-lab/GRAPEVNE`) is read-only/frozen.** Do not push,
-  open PRs, or merge upstream until the complete reset is accepted.
-- Use `origin/main` as the single integration branch. Feature branches are
-  created on `origin` and merge back into `origin/main`; nothing merges upstream.
+- **Active development happens on a separate development fork.** Feature
+  branches, PRs, CI, post-build tests and release candidates run there.
+- **Canonical upstream (`kraemer-lab/GRAPEVNE`) is read-only/frozen.** Do not
+  push, open PRs, or merge upstream until the complete reset is accepted.
+- Use the development fork's `main` as the single integration branch. Feature
+  branches merge back into that `main`; nothing merges upstream.
 - Upstream bot/security PRs are not merged during the reset; cherry-pick only
   what the reset needs.
 - At cutover (Stage 5), sync upstream, resolve on a clean branch, run the full
-  multi-OS suite, then open upstream PR(s) from the accepted origin state.
+  multi-OS suite, then open upstream PR(s) from the accepted state.
 
 ---
 
@@ -97,8 +97,8 @@ redesign repositories for v2, and replace the Python sidecar with a Node core.
 - [ ] **S0.11** Triage the upstream backlog: label/milestone issues, close or
   port stale PR #19 (`TD-069`), and split the bot PRs into cherry-pick/rebase/
   close (`TD-068`). Do not merge upstream PRs during the reset; cherry-pick
-  needed security fixes into origin (`node-forge`, `js-yaml`, `axios`,
-  `lodash`, `webpack`, `tar`/`tar-fs`).
+  needed security fixes into the development fork (`node-forge`, `js-yaml`,
+  `axios`, `lodash`, `webpack`, `tar`/`tar-fs`).
 - [ ] **S0.12** Decide whether the V1 Launch EPIC (#291) is still the milestone;
   if so, adopt its unchecked P0 items (#16, #103, #164, #308) as release
   blockers (TD-051–TD-054).
@@ -115,7 +115,7 @@ redesign repositories for v2, and replace the Python sidecar with a Node core.
 - [ ] **S0.16** Inventory the `grapevne` API surface actually used (`defs`,
   helper, runtime install) and choose vendor/fork/adapter (`TD-070`). Add a
   regression check that generated workflows do not install packages at runtime.
-- [ ] **S0.17** Verify Actions/CI and post-build tests run on `origin`;
+- [ ] **S0.17** Verify Actions/CI and post-build tests run on the development fork;
   configure required secrets (signing optional) and confirm the baseline jobs.
 - [ ] **S0.18** Tag `c5ba14b` as `legacy-pre-reset` (or equivalent) and record
   it in the migration plan before merging any reset work.
@@ -128,7 +128,7 @@ redesign repositories for v2, and replace the Python sidecar with a Node core.
 - Versions and licences are consistent; the release tag policy is documented.
 - The direction/support policy (`TD-071`) and `grapevne` strategy (`TD-070`) are
   recorded, and generated workflows no longer install packages at runtime.
-- CI/post-build tests run on `origin`; `legacy-pre-reset` is tagged.
+- CI/post-build tests run on the development fork; `legacy-pre-reset` is tagged.
 
 **Effort:** ~3–5 engineer-days. **Risk:** Low (tooling only), except the version
 decision.
@@ -171,7 +171,7 @@ decision.
 9. **Upstream launch blockers (`TD-051`–`TD-054`, `TD-061`).**
    - Parse the real config path; preserve target identity through expansion;
      fix dangling namespaces; retain submodule docstrings; map hierarchical leaf
-     targets. These are the unchecked P0 items in EPIC #291 plus origin #13.
+     targets. These are the unchecked P0 items in EPIC #291 plus development fork #13.
 10. **De-risk `grapevne` (`TD-070`).**
     - Vendor the minimal `defs`/helper API or replace it with the local schema
       core; remove the runtime `pip install`; keep an optional adapter for a
@@ -240,7 +240,7 @@ compatibility shims.
 Snakemake execution runtime.
 
 **Prerequisite (TD-073):** the v2 module repository
-(`jsbrittain/grapevne-modules`), remote fetch/cache and v2 discovery are in
+(`kraemer-lab/grapevne-modules`), remote fetch/cache and v2 discovery are in
 place. Finish v2-native module editing before switching off the legacy Python
 paths.
 
@@ -339,7 +339,7 @@ legacy tag until the TypeScript core/Snakemake CLI parity tests pass.
 
 ## Relationship to the broader migration
 
-Stages 0–4 above are maintenance and hardening on `origin`. Stage 5 is the
+Stages 0–4 above are maintenance and hardening on the development fork. Stage 5 is the
 upstream cutover, performed only after the complete reset is accepted. The larger changes implied by
 the open upstream backlog (#421 JSON Schema, #399 Snakemake 7/8/9, #388 module
 versioning, #111/#255 monitoring, #290 foreign WMS) are specified in
@@ -367,19 +367,19 @@ schema/protocol changes; those need the compatibility work first.
 
 **Objective:** Merge the accepted reset into upstream from a clean state.
 
-- [ ] **S5.1** Freeze `origin` at the release candidate and run the complete
+- [ ] **S5.1** Freeze the development fork at the release candidate and run the complete
   multi-OS suite (unit, post-build, container, v2 repository).
 - [ ] **S5.2** Confirm release notes/changelog, support policy and migration
   guide for v2.
-- [ ] **S5.3** Sync `upstream/main`; rebase/merge on a clean cutover branch;
+- [ ] **S5.3** Sync upstream `main`; rebase/merge on a clean cutover branch;
   resolve conflicts and re-run the full suite.
-- [ ] **S5.4** Open upstream PR(s) from the accepted origin state. Prefer one
+- [ ] **S5.4** Open upstream PR(s) from the accepted development-fork state. Prefer one
   curated reset PR or a small ordered series; do not replay the fork history.
-- [ ] **S5.5** After upstream merge, sync `origin/main`, update badges/URLs and
+- [ ] **S5.5** After upstream merge, sync the development fork's `main`, update badges/URLs and
   keep `legacy-pre-reset` plus old tags available.
 
 **Exit:** upstream `main` contains the accepted reset; all gates pass from the
-same commit; `origin/main` is synced with upstream.
+same commit; the development fork's `main` is synced with upstream.
 
 **Effort:** ~1–2 engineer-weeks (review/CI dependent). **Risk:** Medium–High;
 do not merge partial reset work upstream.
@@ -431,7 +431,7 @@ do not merge partial reset work upstream.
 | Snakemake upgrade breaks private-API workaround | High | High | Pin exactly; adapter module; upgrade in isolation; E2E container test. |
 | Platform-specific regressions (Windows paths/terminals) | High | Medium | Windows CI for unit tests; post-build E2E; avoid shell strings. |
 | Maintainer time is limited | High | Medium | Stages are independently shippable; start with Stage 0/1, defer Stage 3. |
-| Upstream becomes inactive and bot/security PRs accumulate | High | High | Do not merge upstream during the reset; cherry-pick needed security fixes into origin; revisit upstream PRs at cutover or maintain a documented fork policy. |
+| Upstream becomes inactive and bot/security PRs accumulate | High | High | Do not merge upstream during the reset; cherry-pick needed security fixes into the development fork; revisit upstream PRs at cutover or maintain a documented fork policy. |
 | Upstream advances during the reset, causing a painful cutover | Medium | Medium | Keep upstream read-only/frozen; sync at Stage 5 on a clean cutover branch; do not merge partial work. |
 | `grapevne` stays dormant or is revived with a different API | High | High | Own the contract locally; remove runtime install; keep an optional adapter (TD-070). |
 | Product direction changes (no active users) | Medium | High | Approve the direction/support policy in Stage 0; keep the core headless and UI-independent (TD-071). |
@@ -454,5 +454,5 @@ do not merge partial reset work upstream.
   application code; generated workflows do not install packages at runtime.
 - `AGENTS.md`, `ARCHITECTURE.md`, `TECH_DEBT.md`, `REFRESH_PLAN.md`,
   `MIGRATION_PATH.md`, `rfc/` and `adr/` reflect the shipped code and direction.
-- The accepted reset is merged upstream from a clean cutover branch; `origin` is
+- The accepted reset is merged upstream from a clean cutover branch; the development fork is
   synced and `legacy-pre-reset` remains available.

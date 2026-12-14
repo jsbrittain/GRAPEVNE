@@ -36,7 +36,7 @@ const settingsStateInit: ISettingsState = {
       type: 'github', // local | github
       label: 'GRAPEVNE modules',
       listing_type: 'DirectoryListing',
-      repo: 'jsbrittain/grapevne-modules',
+      repo: 'kraemer-lab/grapevne-modules',
     },
   ],
   snakemake_backend: 'builtin', // builtin | system

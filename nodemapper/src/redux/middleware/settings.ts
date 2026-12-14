@@ -101,7 +101,7 @@ export const ReadStoreConfig = async (dispatch: TPayloadRecord): Promise<void> =
   // One-way migration: replace the legacy v1 default with the v2 repository.
   const migrated = repositories.map((repo) =>
     repo.repo === 'kraemer-lab/vneyard'
-      ? { ...repo, label: 'GRAPEVNE modules', repo: 'jsbrittain/grapevne-modules' }
+      ? { ...repo, label: 'GRAPEVNE modules', repo: 'kraemer-lab/grapevne-modules' }
       : repo,
   );
   let changed = false;

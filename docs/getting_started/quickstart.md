@@ -2,7 +2,7 @@
 
 1. Download and launch GRAPEVNE.
 2. Open **Workflow** from the left navigation.
-3. Wait for the default repository, [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules),
+3. Wait for the default repository, [`kraemer-lab/grapevne-modules`](https://github.com/kraemer-lab/grapevne-modules),
    to load.
 4. Drag the **Hello** module onto the canvas.
 5. Select the module and review its configuration.
@@ -28,7 +28,7 @@ the generated results folder. Build and run output is shown in the **Log** and
 ### The module list does not appear
 
 Open **Settings → Sources** and check that the default repository is active and
-has the URL `jsbrittain/grapevne-modules`.
+has the URL `kraemer-lab/grapevne-modules`.
 
 ### The Hello module does not run
 

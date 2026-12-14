@@ -2,7 +2,7 @@
 
 Small reference repository for the v2 module format and the TypeScript core.
 It is intentionally dependency-free and contains no large data. The published
-reference repository is <https://github.com/jsbrittain/grapevne-modules>.
+reference repository is <https://github.com/kraemer-lab/grapevne-modules>.
 
 ```text
 examples/v2-repo/

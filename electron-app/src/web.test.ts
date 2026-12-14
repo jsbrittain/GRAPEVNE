@@ -22,7 +22,7 @@ test('GetLocalModules ignores a non-v2 repository', () => {
 });
 
 test('GetRemoteModulesGithubV2 loads a v2 repository', async () => {
-  const base = 'https://raw.githubusercontent.com/jsbrittain/grapevne-modules/main';
+  const base = 'https://raw.githubusercontent.com/kraemer-lab/grapevne-modules/main';
   const responses: Record<string, string> = {
     [`${base}/grapevne.repo.yaml`]: `schema_version: 2
 name: grapevne-modules
@@ -56,14 +56,14 @@ output: results/out/data.csv
   }) as never);
 
   try {
-    const modules = await GetRemoteModulesGithubV2('jsbrittain/grapevne-modules');
+    const modules = await GetRemoteModulesGithubV2('kraemer-lab/grapevne-modules');
     expect(modules).toHaveLength(1);
     expect(modules?.[0]).toMatchObject({
       name: 'copy_run',
       type: 'module',
       source: {
         type: 'github',
-        repo: 'jsbrittain/grapevne-modules',
+        repo: 'kraemer-lab/grapevne-modules',
         path: 'modules/Tutorial/copy_run',
       },
       config: {

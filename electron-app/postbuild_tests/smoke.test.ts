@@ -13,10 +13,10 @@ const ONE_MINUTE = 60 * 1000;
 
 const remoteSource = (module: string) => ({
   type: 'github',
-  repo: 'jsbrittain/grapevne-modules',
+  repo: 'kraemer-lab/grapevne-modules',
   manifest_version: 2,
   path: `modules/Tutorial/${module}`,
-  ref: { kind: 'commit', value: 'a07950a1996c012dd1ea16927cf10b51da7f9a8e' },
+  ref: { kind: 'commit', value: '750a28facc66c485b125cbbc8bff711cbb845133' },
 });
 
 const localSource = (module: string) => ({

@@ -44,21 +44,21 @@ Runtime dependencies that are **not** tracked in this repository:
   The micromamba release and Snakemake version are pinned. First run therefore
   needs network access to conda-forge/bioconda.
 - GitHub's raw-content and REST APIs, plus the default v2 module repository
-  [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules).
+  [`kraemer-lab/grapevne-modules`](https://github.com/kraemer-lab/grapevne-modules).
 
-### Upstream and backlog status (2026-12-10)
+### Upstream and development status
 
-- Upstream: `kraemer-lab/GRAPEVNE`; origin: `jsbrittain/GRAPEVNE` (fork).
-- Both `main` branches are at `c5ba14b` (2026-01-15). Upstream `main` has not
-  moved since then; recent repository activity is dominated by bot PRs (the
-  pre-commit PR was last updated 2026-11-23).
-- **Development and testing happen on `origin`.** `upstream` is read-only and
-  frozen until the complete reset is accepted; do not open or merge upstream
-  PRs during the refresh.
+- Canonical upstream: `kraemer-lab/GRAPEVNE`. Active reset development happens
+  on a separate development fork; fork URLs are intentionally not hardcoded in
+  application code, docs or release artifacts.
+- Upstream `main` is at `c5ba14b` (2026-01-15). The development fork carries the
+  v2 reset and is ahead of upstream until the cutover PR is accepted.
+- **Development and testing happen on the development fork.** Upstream is
+  read-only and frozen until the complete reset is accepted.
 - Upstream has **22 open issues and 15 open PRs**, mostly unlabelled and
   unreviewed. The V1 Launch EPIC (`#291`) is still open with unchecked P0 items
   (#16, #103, #164, #308).
-- Origin has two open issues (#6, #13) and no open pull requests.
+- The development fork has two open issues (#6, #13) and no open pull requests.
 - The release tag is still `v0.3.1` while package metadata is now `0.5.0-dev.0`.
 - See `TECH_DEBT.md` §“Upstream backlog alignment” for the item-by-item map,
   and `MIGRATION_PATH.md` for the architectural response.
@@ -215,7 +215,7 @@ cd electron-app && ./run_postbuild_tests.sh
 | `core`/`electron-app`/`nodemapper`: high/critical audit | clean |
 | `electron-app`: packaged build | passed (`./build.sh`) |
 | GitHub Actions: post-build checks | passed on Ubuntu, macOS and Windows (`main`) |
-| `jsbrittain/grapevne-modules`: validate | passed; Hello/Tutorial/Dengue scenes build and dry-run |
+| `kraemer-lab/grapevne-modules`: validate | passed; Hello/Tutorial/Dengue scenes build and dry-run |
 | Dengue DTA public run | passed: 105 steps, 48 minutes, public GenBank + synthetic GISAID fixture |
 | `electron-app`: post-build smoke | passed (13 tests: runnable archive, local/remote/mixed builds, publish validation, runtime, composite scene, store persistence) |
 
@@ -329,24 +329,24 @@ identical (`TD-019`).
 6. Do not commit `dist/`, `out/`, `node_modules/`, `.venv/`, coverage output or
    `.yarn/install-state.gz`.
 
-### Git and branch policy (2026-12-10)
+### Git and branch policy
 
-- **`upstream` (`kraemer-lab/GRAPEVNE`) is read-only/frozen.** Do not push or
-  open/merge upstream PRs until the complete reset is accepted.
-- **`origin` (`jsbrittain/GRAPEVNE`) is the development and testing fork.**
-  Feature branches live there and merge into `origin/main`; nothing touches
-  `upstream`.
-- Use `origin/main` as the single integration branch. Do not use a long-lived
-  `next` branch unless the team explicitly agrees; feature branches merge to
-  `origin/main`.
+- **Canonical upstream (`kraemer-lab/GRAPEVNE`) is read-only/frozen.** Do not
+  push or open/merge upstream PRs until the complete reset is accepted.
+- **Active development happens on a separate development fork.** Feature
+  branches live there and merge into its `main`; nothing is pushed upstream
+  during the reset.
+- Use the development fork's `main` as the single integration branch. Do not use
+  a long-lived `next` branch unless the team explicitly agrees.
 - Before the first reset merge, tag `c5ba14b` as `legacy-pre-reset` (or similar)
   and keep the old release artifacts/tags recoverable.
 - Upstream bot PRs are not merged during the reset. Cherry-pick a security fix
   only if the reset needs it.
-- At cutover: freeze origin, sync `upstream/main`, resolve on a clean cutover
-  branch, run the full multi-OS suite, then open the upstream PR(s) from the
-  accepted origin state. Do not replay the whole fork history.
-- Release/publish tags during the reset are cut from `origin`, not upstream.
+- At cutover: freeze the development fork, sync upstream, resolve on a clean
+  cutover branch, run the full multi-OS suite, then open the upstream PR(s) from
+  the accepted state. Do not replay the whole fork history.
+- Release/publish tags during the reset are cut from the development fork, not
+  upstream.
 
 ## 9. Release process (current)
 
@@ -365,8 +365,8 @@ identical (`TD-019`).
    post-build tests, signs/notarises macOS and creates a **draft** GitHub
    release. Publish it manually after smoke-testing the artifacts.
 
-During the reset, cut release/publish tags from `origin`; do not create upstream
-releases. The upstream release/cutover happens only after the full reset is
+During the reset, cut release/publish tags from the development fork; do not
+create upstream releases. The upstream release/cutover happens only after the full reset is
 accepted and merged upstream.
 
 The latest tag is `v0.3.1`; package metadata is `0.5.0-dev.0`, so the
@@ -378,7 +378,7 @@ upstream later.
 
 ## 10. Useful facts
 
-- Default module repository: `jsbrittain/grapevne-modules` (set in
+- Default module repository: `kraemer-lab/grapevne-modules` (set in
   `nodemapper/src/redux/reducers/settings.ts`). It uses the v2 repository layout
   and now includes HelloWorld, TutorialBuilder, Dengue DTA and Dengue HyPhy
   content. The legacy `kraemer-lab/vneyard` repository and v1 formats are
@@ -403,8 +403,8 @@ upstream later.
 2. Run the core, nodemapper and electron-app checks from §4.
 3. Build the app (`./build.sh`) and run the quickstart workflow from the user
    docs against the packaged build.
-4. Work from `origin`, not upstream; read §8 “Git and branch policy” before
-   opening a PR.
+4. Work from the development fork, not upstream; read §8 “Git and branch
+   policy” before opening a PR.
 5. Pick up `REFRESH_PLAN.md` Stage 0 tasks before attempting feature work.
 6. Read `MIGRATION_PATH.md` before proposing any change to the config schema,
    IPC protocol, execution backend or module versioning.

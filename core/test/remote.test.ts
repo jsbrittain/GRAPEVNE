@@ -47,7 +47,7 @@ test("fetchRemoteRepository extracts, caches and builds a remote repository", as
   try {
     let calls = 0;
     const repo = await fetchRemoteRepository(
-      "jsbrittain/grapevne-modules",
+      "kraemer-lab/grapevne-modules",
       { kind: "branch", value: "main" },
       {
         cacheDir: cache,
@@ -71,7 +71,7 @@ test("fetchRemoteRepository extracts, caches and builds a remote repository", as
     );
 
     const cached = await fetchRemoteRepository(
-      "jsbrittain/grapevne-modules",
+      "kraemer-lab/grapevne-modules",
       { kind: "branch", value: "main" },
       {
         cacheDir: cache,
@@ -88,7 +88,7 @@ test("fetchRemoteRepository extracts, caches and builds a remote repository", as
     for (const node of scene.nodes) {
       node.source = {
         type: "github",
-        repo: "jsbrittain/grapevne-modules",
+        repo: "kraemer-lab/grapevne-modules",
         manifest_version: 2,
         path: node.source.path,
         ref: { kind: "commit", value: commit },

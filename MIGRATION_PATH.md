@@ -32,7 +32,7 @@
 | 2026-12-10 | **Schema/scene v2 is the only supported format.** v1 is import-only via a best-effort one-way migration tool; no dual writer or indefinite dual runtime. | Superseded by ADR-0009 |
 | 2026-12-10 | **Module repositories may be redesigned** for v2. Existing repos can be migrated or replaced; the old layout is not a permanent contract. | Approved |
 | 2026-12-10 | Treat `grapevne` as an optional/dormant dependency; own the contract locally and remove runtime installation. | Approved |
-| 2026-12-10 | Develop and test on `origin` (`jsbrittain/GRAPEVNE`); keep `upstream` read-only and merge upstream only after the complete reset is accepted. | Approved |
+| 2026-12-10 | Develop and test on a development fork; keep canonical upstream read-only and merge upstream only after the complete reset is accepted. | Approved |
 | 2026-12-10 | First reset release is **0.5.0 (pre-release)**. Target **Snakemake v9** with **v8 as fallback**; v7 unsupported. v9 is default only after the parity gate. | Approved |
 | 2026-12-10 | **Node-first application core**: TypeScript/Node owns build/validate/repo/Git; Python is limited to the Snakemake/conda execution runtime and invoked via CLI. Remove PyInstaller/pyrunner. | Approved (ADR-0007) |
 
@@ -41,7 +41,7 @@ Implementation has started: the v2 schemas and the initial TypeScript/Node core
 Snakemake CLI adapter and `gvne` CLI) exist. Local and remote v2 discovery,
 core build, Node Snakemake build-and-run, remote fetch/cache and v2 scene
 lockfiles and save/load are wired into Electron. The default repository is
-`jsbrittain/grapevne-modules`. The PyInstaller/Python application sidecar has
+`kraemer-lab/grapevne-modules`. The PyInstaller/Python application sidecar has
 been removed; v1 formats and the importer were removed (ADR-0009).
 Each decision is also recorded in [`adr/`](adr/README.md) (ADR-0001–0007).
 
@@ -52,19 +52,19 @@ packaged E2E coverage (TD-074).
 
 ### 0.1 Repository workflow
 
-- **`upstream` (`kraemer-lab/GRAPEVNE`) is frozen/reference-only.** Do not push,
-  open PRs, or merge upstream during the reset. Upstream bot PRs are not merged;
-  cherry-pick a security fix only if it is needed for the reset.
-- **`origin` (`jsbrittain/GRAPEVNE`) is the development and testing fork.**
-  GitHub Actions, post-build tests and release candidates run there.
-- **Integration branch:** use `origin/main` as the single integration branch.
-  Feature branches are created on `origin` and merge back into `origin/main`;
-  nothing merges to upstream.
+- **Canonical upstream (`kraemer-lab/GRAPEVNE`) is frozen/reference-only.** Do
+  not push, open PRs, or merge upstream during the reset. Upstream bot PRs are
+  not merged; cherry-pick a security fix only if it is needed for the reset.
+- **Active development happens on a separate development fork.** GitHub Actions,
+  post-build tests and release candidates run there.
+- **Integration branch:** use the development fork's `main` as the single
+  integration branch. Feature branches are created on the fork and merge back
+  into its `main`; nothing merges upstream.
 - **Legacy baseline:** tag `c5ba14b` as `legacy-pre-reset` (or similar) before
   the first reset merge so the old application and fixtures remain recoverable.
 - **Upstream cutover:** only after the final gate, sync upstream, resolve, run
   the full multi-OS suite, then open a single upstream PR (or a small curated
-  series) from the accepted origin state.
+  series) from the accepted development-fork state.
 
 ## 1. Why a broader change is needed
 
@@ -77,7 +77,7 @@ open upstream items all point at the same structural limits:
 | Snakemake 7/8/9 support | #399 (history: #146, #189) | The runner uses Snakemake 8 private APIs and unpinned plugins; there is no version adapter or capability contract. |
 | Module versioning and reproducibility | #388 | Commit pinning is ad hoc; there is no lockfile, update flow or cache. |
 | Dangling/optional ports | #308 | Ports and namespaces carry both graph connectivity and semantic metadata, with no explicit optionality. |
-| Hierarchical validation/targets | #103, jsbrittain#13 | Expansion mutates the model and loses identity (target node, docstrings, original names). |
+| Hierarchical validation/targets | #103, fork#13 | Expansion mutates the model and loses identity (target node, docstrings, original names). |
 | Monitoring and dashboards | #111, #255 | Execution is a stdout stream; there are no structured run events or history. |
 | Extensibility | #290, #306, #213, #278 | Execution is hard-wired to Snakemake; UI and config models are closed to new parameter types and file browsing. |
 | Local reproducibility/robustness | #397, #16 | Repository/config state is path- and name-based, with implicit defaults rather than explicit contracts. |
@@ -620,25 +620,25 @@ Only after the above are stable:
 
 ### Phase 6 — Upstream cutover (only after acceptance)
 
-Do this only when the complete redesign/refresh is accepted on `origin`:
+Do this only when the complete redesign/refresh is accepted on the development fork:
 
-1. Freeze `origin` at the release candidate; run the full multi-OS unit,
+1. Freeze the development fork at the release candidate; run the full multi-OS unit,
    post-build, container and v2-repository suite.
 2. Confirm the support policy (v2 only, declared platforms, Snakemake versions)
    and the release notes/changelog.
-3. Sync `upstream/main`; rebase or merge into a clean cutover branch; resolve
+3. Sync upstream `main`; rebase or merge into a clean cutover branch; resolve
    conflicts and re-run the suite.
-4. Open the upstream PR(s) from the accepted origin state. Prefer one curated
+4. Open the upstream PR(s) from the accepted development-fork state. Prefer one curated
    reset PR or a small ordered series; do not replay the entire fork history.
 5. After upstream merge, update badges/URLs and keep `legacy-pre-reset` plus the
    original tags available for recovery.
 
-**Compatibility/rollback:** origin remains the working fork if upstream review
-stalls. If the cutover is rejected, keep developing on origin; do not partially
-merge upstream.
+**Compatibility/rollback:** the development fork remains the working branch if
+upstream review stalls. If the cutover is rejected, keep developing on the fork;
+do not partially merge upstream.
 
 **Exit (Gate E):** upstream `main` contains the accepted reset, all gates pass
-from the same commit, and `origin/main` is synced with upstream.
+from the same commit, and the development fork's `main` is synced with upstream.
 
 ## 6. Data and compatibility migration details
 
@@ -708,7 +708,7 @@ handshake; the core runs in the Electron main process or a Node worker.
   "modules": [
     {
       "name": "Copy run",
-      "repo": "jsbrittain/grapevne-modules",
+      "repo": "kraemer-lab/grapevne-modules",
       "manifest_version": 2,
       "path": "modules/Tutorial/copy_run",
       "ref": "main",
@@ -773,7 +773,7 @@ env-less module.
 | Snakemake 9 changes CLI output/behaviour | Adapter boundary, pin together, non-blocking CI lane, keep v8 fallback. |
 | `grapevne` stays dormant or is revived with a different API | Own the contract locally; vendor the minimal API; keep an optional adapter; remove runtime install. |
 | Product direction changes (adjacent product/UI pivot) | Node-first core keeps the build/validation engine reusable; UI is a client. |
-| Upstream `main` advances while origin performs the reset | Keep upstream read-only and sync at cutover; do not merge partial work; keep the cutover branch rebased. |
+| Upstream `main` advances while the development fork performs the reset | Keep upstream read-only and sync at cutover; do not merge partial work; keep the cutover branch rebased. |
 | Snakemake process leaks/orphans | Spawn with a supervisor, timeouts, kill-on-exit, cancellation; test process cleanup. |
 | Lockfile makes the UI rigid | Allow “re-resolve” and explicit update; show drift; never silently upgrade. |
 | Scope creep toward a server product | Keep local-only; document non-goals; gate Phase 5. |
@@ -788,7 +788,7 @@ env-less module.
 | #308 dangling namespaces | 1 | Make ports/optionality explicit in the schema. |
 | #397 local repositories | 1 | Fix state independently; lockfile later. |
 | #103 hierarchical validation | 1/2 | Requires preserving target identity through expansion. |
-| jsbrittain#13 hierarchical leaf | 1/2 | Same identity mapping; execution adapter consumes resolved targets. |
+| fork#13 hierarchical leaf | 1/2 | Same identity mapping; execution adapter consumes resolved targets. |
 | #164 docstrings on expansion | 1/3 | Preserve per-submodule metadata; UI later. |
 | #399 Snakemake 7/8/9 | 2 | Drop v7; target v9 default, v8 fallback; adapter and plugin lock. |
 | #388 module versioning | 1/4 | v2 repository manifest, lockfile/cache/update flow. |
@@ -838,5 +838,5 @@ execution seams.
 - Remote modules have explicit provenance and a consent/security story.
 - The dashboard, file browser, foreign-WMS and any adjacent UI work can be built
   without touching the core contract again.
-- The reset is accepted on `origin`, then merged upstream from a clean cutover
+- The reset is accepted on the development fork, then merged upstream from a clean cutover
   branch after the full suite passes; the legacy baseline remains tagged.

@@ -44,7 +44,7 @@ service. Everything runs locally; GitHub is used only for module distribution.
 - The Node-first layout keeps the platform open to a **new or adjacent
   direction** (CLI, CI, notebook, other UI shell) without committing to one
   desktop shell.
-- **Development and testing run on `origin` (`jsbrittain/GRAPEVNE`).** Upstream
+- **Development and testing run on a development fork.** Canonical upstream
   `kraemer-lab/GRAPEVNE` is read-only/frozen; it is merged only after the
   complete reset is accepted (see `AGENTS.md` §8 and `MIGRATION_PATH.md` §0.1).
 
@@ -208,7 +208,7 @@ stage/unstage, commit and clone. Pull/push refuse dirty trees.
       "name": "Touch",
       "source": {
         "type": "github",
-        "repo": "jsbrittain/grapevne-modules",
+        "repo": "kraemer-lab/grapevne-modules",
         "manifest_version": 2,
         "path": "modules/Tutorial/touch",
         "ref": { "kind": "branch", "value": "main" }
@@ -399,7 +399,7 @@ CLI (33 tests). The Electron main process now discovers local and remote v2 repo
 serialises the builder graph to a v2 scene, builds it through the core, writes
 lockfiles, runs it through the Snakemake CLI adapter, and saves/loads v2 scenes;
 Git settings use Node Git. Remote v2 discovery/fetch/cache uses
-`jsbrittain/grapevne-modules`. The PyInstaller/Python application sidecar has
+`kraemer-lab/grapevne-modules`. The PyInstaller/Python application sidecar has
 been removed; v1 formats are unsupported (ADR-0009). The default repository now
 contains native-v2 HelloWorld, TutorialBuilder and Dengue DTA/HyPhy content,
 including module target rules and runnable export bundles.
@@ -418,4 +418,4 @@ including module target rules and runnable export bundles.
 | **Wrangling** | Sanitising/unique-ifying rule names. |
 | **Pyrunner** | Retired PyInstaller Python sidecar; no longer built or shipped. |
 | **Vneyard** | Retired v1 module repository; not supported. |
-| **GRAPEVNE modules** | Default v2 GitHub module repository (`jsbrittain/grapevne-modules`). |
+| **GRAPEVNE modules** | Default v2 GitHub module repository (`kraemer-lab/grapevne-modules`). |

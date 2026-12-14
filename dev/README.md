@@ -32,7 +32,7 @@ Launch `electron-app` with that environment variable set; the app appends it to
 the repository list on startup. You can also add it manually under Settings →
 Repositories as a local repository. Local and remote v2 repositories use the TypeScript
 core for discovery, build, remote fetch/cache and run. The default remote
-repository is `jsbrittain/grapevne-modules`; v1 remote repositories still use
+repository is `kraemer-lab/grapevne-modules`; v1 remote repositories still use
 the legacy Python fallback during the reset.
 
 `GRAPEVNE_DEV_REPO` is read in the Electron preload script, so set it before

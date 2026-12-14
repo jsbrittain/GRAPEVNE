@@ -384,7 +384,7 @@ const convertScene = (input, output, sceneTitle) => {
       name: node.data?.config?.name ?? node.data?.label ?? node.id,
       source: {
         type: "github",
-        repo: "jsbrittain/grapevne-modules",
+        repo: "kraemer-lab/grapevne-modules",
         manifest_version: 2,
         path: oldToNew(path),
         ref: { kind: "branch", value: "main" },

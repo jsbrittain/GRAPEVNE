@@ -11,7 +11,7 @@ built around the [Snakemake](https://snakemake.github.io/) workflow manager.
 
 ## Quick start
 
-Download GRAPEVNE from [github releases](https://github.com/jsbrittain/GRAPEVNE/releases) and launch the application. The default repository is [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules). Open **Workflow**, drag the **Hello** module onto the canvas and choose **Build & Run → Test build**.
+Download GRAPEVNE from [github releases](https://github.com/kraemer-lab/GRAPEVNE/releases) and launch the application. The default repository is [`kraemer-lab/grapevne-modules`](https://github.com/kraemer-lab/grapevne-modules). Open **Workflow**, drag the **Hello** module onto the canvas and choose **Build & Run → Test build**.
 
 See the [quick start](https://grapevne.readthedocs.io/en/latest/getting_started/quickstart.html) for the Hello World walkthrough, the TutorialBuilder workflow and the Dengue pipeline case study.
 
@@ -29,8 +29,8 @@ Maintainers and coding agents should start with:
 
 ## Project status
 
-The Node-first redesign is being developed and tested on the
-`jsbrittain/GRAPEVNE` fork, targeting a **0.5.0 pre-release**. Upstream
+The Node-first redesign is being developed and tested on a development fork,
+targeting a **0.5.0 pre-release**. Canonical upstream
 `kraemer-lab/GRAPEVNE` remains read-only until the complete reset is accepted;
 see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
 
@@ -40,7 +40,7 @@ see [MIGRATION_PATH.md](MIGRATION_PATH.md) and [AGENTS.md](AGENTS.md) §8.
 - Electron discovers local and remote v2 repositories, builds and runs v2 scenes
   through the core, fetches/caches remote modules, edits and forks composite
   modules, and saves/loads v2 scenes. The default repository is
-  [`jsbrittain/grapevne-modules`](https://github.com/jsbrittain/grapevne-modules),
+  [`kraemer-lab/grapevne-modules`](https://github.com/kraemer-lab/grapevne-modules),
   which includes HelloWorld, TutorialBuilder, Dengue DTA and Dengue HyPhy v2
   workflows.
 - v1 formats and the v1 importer have been removed (ADR-0009).

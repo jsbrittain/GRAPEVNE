@@ -1,4 +1,4 @@
-# ADR-0004 — Develop on origin; upstream frozen until cutover
+# ADR-0004 — Develop on a fork; canonical repository frozen until cutover
 
 - **Status:** Accepted
 - **Date:** 2026-12-10
@@ -9,25 +9,24 @@
 
 ## Context
 
-`origin` is the maintainer fork (`jsbrittain/GRAPEVNE`); `upstream` is
-`kraemer-lab/GRAPEVNE`. Upstream `main` has not moved since the Electron 37
-merge, while the reset will make large, breaking changes. Merging partial work
-upstream would expose a half-finished design and complicate review.
+`origin` is a maintainer development fork; `upstream` is the canonical
+`kraemer-lab/GRAPEVNE` repository. Upstream `main` has not moved since the
+Electron 37 merge, while the reset will make large, breaking changes. Merging
+partial work upstream would expose a half-finished design and complicate review.
 
 ## Decision
 
-- **Develop and test on `origin`.** Feature branches, CI, post-build tests and
+- **Develop and test on the fork.** Feature branches, CI, post-build tests and
   release candidates run there.
-- **`upstream` is read-only/frozen.** Do not push, open PRs, or merge upstream
-  during the reset.
-- Use `origin/main` as the single integration branch. Feature branches are
-  created on `origin` and merge back into `origin/main`; nothing touches
-  upstream.
+- **Canonical upstream is read-only/frozen.** Do not push, open PRs, or merge
+  upstream during the reset.
+- Use the fork's `main` as the single integration branch. Feature branches are
+  created on the fork and merge back into its `main`; nothing touches upstream.
 - Tag `c5ba14b` as `legacy-pre-reset` before the first reset merge.
 - Do not merge upstream bot PRs; cherry-pick only security fixes needed for the
   reset.
 - At cutover: sync upstream on a clean branch, run the full multi-OS suite, then
-  open upstream PR(s) from the accepted origin state.
+  open upstream PR(s) from the accepted development-fork state.
 
 ## Consequences
 
@@ -41,10 +40,11 @@ upstream would expose a half-finished design and complicate review.
 
 - Upstream issues/PRs remain untouched and may drift.
 - The cutover may require conflict resolution.
-- Release badges/URLs point at upstream until cutover.
+- Release badges/URLs point at canonical upstream from the start; fork URLs are
+  not hardcoded in shipped content.
 
 ## Follow-up
 
 - Tag `legacy-pre-reset`.
-- Verify origin CI and post-build workflows.
+- Verify development-fork CI and post-build workflows.
 - Keep a cutover checklist in `REFRESH_PLAN.md` Stage 5.

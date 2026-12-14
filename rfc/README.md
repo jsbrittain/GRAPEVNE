@@ -27,7 +27,7 @@ Related records:
 
 ## Process
 
-1. Update the RFC in a docs-only PR on `origin`.
+1. Update the RFC in a docs-only PR on the development fork.
 2. Resolve open questions in review.
 3. Mark `Accepted` only when the acceptance criteria and open questions are
    closed.

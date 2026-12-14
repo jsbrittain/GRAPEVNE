@@ -113,16 +113,16 @@
   upstream commits to `main` since the Electron 37 merge; recent repository
   activity is dominated by bot PR updates (pre-commit PR last updated
   2026-11-23).
-- Origin: `jsbrittain/GRAPEVNE` (fork). `main` is also `c5ba14b`; it has two
-  open issues and one open PR.
+- Development fork: carries the v2 reset and has two open issues and no open PRs.
 - Upstream open backlog: **22 issues + 15 pull requests** (37 open items).
   Only the V1 EPIC (#291) carries a priority label; most issues are unlabelled
   and unmilestoned.
-- Upstream release state: last tag `v0.3.1`, origin package metadata `0.5.0-dev.0`. No
-  release tag yet; the 0.5.0 tag is deliberately deferred.
-- **Development/testing policy:** use `origin`; upstream is read-only/frozen and
-  is merged only after the complete reset is accepted. Do not merge upstream bot
-  PRs during the reset (see `AGENTS.md` §8 and `MIGRATION_PATH.md` §0.1).
+- Upstream release state: last tag `v0.3.1`, development-fork package metadata
+  `0.5.0-dev.0`. No release tag yet; the 0.5.0 tag is deliberately deferred.
+- **Development/testing policy:** use a development fork; canonical upstream is
+  read-only/frozen and is merged only after the complete reset is accepted. Do
+  not merge upstream bot PRs during the reset (see `AGENTS.md` §8 and
+  `MIGRATION_PATH.md` §0.1).
 
 **Issue/PR → register map**
 
@@ -139,7 +139,7 @@
 | #356 Windows multi-module tests | **TD-058** (also TD-050) | E2E multi-module tests skip on Windows. |
 | #265 intermittent PR failures | **TD-059** | Historical CI flakiness. |
 | #157 app rename on macOS | **TD-060** | Reported on 0.2.1; retest on current packaging. |
-| jsbrittain#13 hierarchical leaf target | **TD-061** (also TD-004) | `NotImplementedError` when a submodule is the leaf. |
+| fork#13 hierarchical leaf target | **TD-061** (also TD-004) | `NotImplementedError` when a submodule is the leaf. |
 | #421 JSON Schema support | **TD-062** | Architectural: schema-driven config, validation and UI widgets. |
 | #213 / #278 extendable inputs, editable key-values | **TD-063** | UI/config model extensions. |
 | #290 foreign workflow systems | **TD-064** | Nextflow/foreign-WMS handover. |
@@ -147,7 +147,7 @@
 | #306 embedded file browser | **TD-066** | UI feature. |
 | #277 CLAs/DCO, #257 DPG, #97 survey, #254/#6 pipelines | **TD-067** | Governance/docs/research backlog; not code bugs. |
 | PRs #411–#433 (Dependabot/pre-commit) | **TD-068** | Unmerged dependency/security updates; several conflict; #412 has failing checks. |
-| jsbrittain#19 Node22win | **TD-069** | Conflicting and stale; much of the branch is already superseded by #416/macos15. Triage and close. |
+| fork#19 Node22win | **TD-069** | Conflicting and stale; much of the branch is already superseded by #416/macos15. Triage and close. |
 | `grapevne` PyPI (external, no repo issue) | **TD-070** | Treated as dormant; runtime `pip install` and `defs` imports are local risks. |
 | Maintainer direction / no active users | **TD-071** | **Decided:** Node-first reset; v2 only; module repos may be redesigned; v1 import-only. |
 
@@ -171,8 +171,8 @@
 ```bash
 gh issue list -R kraemer-lab/GRAPEVNE --state open --limit 200
 gh pr    list -R kraemer-lab/GRAPEVNE --state open --limit 200
-gh issue list -R jsbrittain/GRAPEVNE   --state open --limit 200
-gh pr    list -R jsbrittain/GRAPEVNE   --state open --limit 200
+gh issue list -R kraemer-lab/GRAPEVNE   --state open --limit 200
+gh pr    list -R kraemer-lab/GRAPEVNE   --state open --limit 200
 gh api repos/kraemer-lab/GRAPEVNE/commits/main
 ```
 
@@ -1207,7 +1207,7 @@ installation layout.
 
 ### TD-061 — Hierarchical leaf target mapping raises `NotImplementedError`
 
-**Status:** Archived · **Evidence:** Upstream jsbrittain#13, TD-004 · **Stage:** 1
+**Status:** Archived · **Evidence:** Upstream fork#13, TD-004 · **Stage:** 1
 
 **Location:** `electron-app/src/pyrunner/pyrunner.py:83-110`;
 `builder/builder/builder.py:879-897` (`LookupRuleName`).
@@ -1312,7 +1312,7 @@ pollution), `webpack` (HttpUriPlugin information bypass), `tar`/`tar-fs`
 (sanitisation). Others are routine or obsolete (`#418` proposes Electron 35
 while main uses 37).
 
-**Fix:** Triage into “cherry-pick into origin”, “rebase”, “supersede/close”.
+**Fix:** Triage into “cherry-pick into the development fork”, “rebase”, “supersede/close”.
 Do not merge upstream during the reset. Enable dependency checks so bot PRs run
 CI. Do not cherry-pick `.yarn/install-state.gz` changes (TD-035). Add a
 lockfile/audit job.
@@ -1370,8 +1370,8 @@ performed.
   unsupported.** v9 becomes default only after the parity gate.
 - Target release is **0.5.0 (pre-release)**, not an indefinite in-place
   compatibility line and not `1.0.0`.
-- Development/testing run on `origin`; `upstream` is frozen and merged only
-  after the complete reset is accepted.
+- Development/testing run on the development fork; canonical upstream is frozen
+  and merged only after the complete reset is accepted.
 - Old releases remain available; no commitment to run pre-0.4 artifacts beyond
   the converter.
 
@@ -1480,7 +1480,7 @@ retired v1 helper, repository layout and scene format. It could not demonstrate
 that the v2 reset was feature-complete.
 
 **Progress (2026-12-13):** 44 Dengue/Utility modules were ported to native v2 in
-`jsbrittain/grapevne-modules`, together with DTA, public-data DTA and HyPhy
+`kraemer-lab/grapevne-modules`, together with DTA, public-data DTA and HyPhy
 scenes. The port includes module targets, module-relative resource/script
 helpers, checkpoint namespacing, modernised conda environments and date-safe
 metadata cleaning. The DTA public scene completed a full 105-step run (48 minutes on one core,
@@ -1541,7 +1541,7 @@ overnight HyPhy acceptance run, and refresh the remaining UI screenshots.
 | 412 | [pre-commit.ci] pre-commit autoupdate | 2025-08-11 | pre-commit-ci-update-config |
 | 411 | Bump tmp from 0.2.3 to 0.2.4 in /electron-app | 2025-08-06 | dependabot/npm_and_yarn/electron-app/tmp-0.2.4 |
 
-### Origin issues/PR (`jsbrittain/GRAPEVNE`)
+### Development fork issues/PR
 
 | # | Type | Title | Register |
 | --- | --- | --- | --- |
