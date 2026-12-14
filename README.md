@@ -24,6 +24,7 @@ Maintainers and coding agents should start with:
 - [TECH_DEBT.md](TECH_DEBT.md) — defect and technical-debt register (`TD-xxx`).
 - [REFRESH_PLAN.md](REFRESH_PLAN.md) — staged plan for updating and maintaining the repository.
 - [MIGRATION_PATH.md](MIGRATION_PATH.md) — broader architectural changes and compatibility-aware migration path.
+- [CHANGELOG.md](CHANGELOG.md) — release notes for the v2 reset.
 - [rfc/](rfc/README.md) — contract v2, module repository v2 and core/CLI design records.
 - [adr/](adr/README.md) — accepted architecture decisions.
 

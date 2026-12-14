@@ -10,6 +10,9 @@ import { main } from "../src/cli.js";
 const FIXTURES = fileURLToPath(new URL("../../examples/v2-repo/", import.meta.url));
 const REPO = FIXTURES;
 const SCENE = join(FIXTURES, "scenes/flat.json");
+const PACKAGE = JSON.parse(
+  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+) as { version: string };
 
 async function capture(fn: () => Promise<number>): Promise<{ code: number; output: string }> {
   const original = console.log;
@@ -27,7 +30,7 @@ test("version --json", async () => {
   assert.equal(code, 0);
   const data = JSON.parse(output) as Record<string, unknown>;
   assert.equal(data.schema_version, 2);
-  assert.equal(data.gvne, "0.5.0-dev.0");
+  assert.equal(data.gvne, PACKAGE.version);
 });
 
 test("validate a repository and scene", async () => {

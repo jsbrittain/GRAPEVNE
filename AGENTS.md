@@ -59,7 +59,8 @@ Runtime dependencies that are **not** tracked in this repository:
   unreviewed. The V1 Launch EPIC (`#291`) is still open with unchecked P0 items
   (#16, #103, #164, #308).
 - The development fork has two open issues (#6, #13) and no open pull requests.
-- The release tag is still `v0.3.1` while package metadata is now `0.5.0-dev.0`.
+- The release tag is still `v0.3.1` while package metadata is now `0.5.0`; the
+  `v0.5.0` tag is pending the upstream cutover.
 - See `TECH_DEBT.md` §“Upstream backlog alignment” for the item-by-item map,
   and `MIGRATION_PATH.md` for the architectural response.
 
@@ -369,9 +370,9 @@ During the reset, cut release/publish tags from the development fork; do not
 create upstream releases. The upstream release/cutover happens only after the full reset is
 accepted and merged upstream.
 
-The latest tag is `v0.3.1`; package metadata is `0.5.0-dev.0`, so the
-repository is far past the last release with no matching tag. The `0.5.0` tag is
-deliberately deferred until the relaunch gate passes.
+The latest tag is `v0.3.1`; package metadata is `0.5.0`, so the repository is
+past the last release with no matching tag. The `v0.5.0` tag is deliberately
+deferred until the relaunch gate and upstream cutover pass.
 Upstream `main` is also static as of this review; if the fork must carry fixes,
 record the divergence in the release notes and keep patches small enough to
 upstream later.

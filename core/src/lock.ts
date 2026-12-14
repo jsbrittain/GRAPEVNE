@@ -11,6 +11,17 @@ import type { RepositoryIndex } from "./repository-index.js";
 import { moduleDirectory } from "./model.js";
 import { validateDocument } from "./schema.js";
 
+const TOOL_VERSION = (() => {
+  try {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
+      version?: string;
+    };
+    return pkg.version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+})();
+
 function hashDirectory(directory: string): string {
   const hash = createHash("sha256");
   const files: string[] = [];
@@ -84,7 +95,7 @@ export function writeLockfile(
 
   const data = {
     lockfile_version: 1,
-    tool_version: "0.5.0-dev.0",
+    tool_version: TOOL_VERSION,
     schema_version: 2,
     modules,
   };

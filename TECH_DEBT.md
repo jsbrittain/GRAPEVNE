@@ -118,7 +118,7 @@
   Only the V1 EPIC (#291) carries a priority label; most issues are unlabelled
   and unmilestoned.
 - Upstream release state: last tag `v0.3.1`, development-fork package metadata
-  `0.5.0-dev.0`. No release tag yet; the 0.5.0 tag is deliberately deferred.
+  `0.5.0`. No release tag yet; the `v0.5.0` tag is deliberately deferred.
 - **Development/testing policy:** use a development fork; canonical upstream is
   read-only/frozen and is merged only after the complete reset is accepted. Do
   not merge upstream bot PRs during the reset (see `AGENTS.md` §8 and
@@ -655,7 +655,7 @@ before the next release.
 
 ---
 
-**Resolution:** All three package manifests are now `0.5.0-dev.0` and MIT licensed. `scripts/check-versions.mjs` enforces version and licence consistency in CI; the release tag is still deliberately deferred.
+**Resolution:** All three package manifests are now `0.5.0` and MIT licensed. `scripts/check-versions.mjs` enforces version and licence consistency in CI; the `v0.5.0` tag remains deliberately deferred until the upstream cutover.
 
 ### TD-025 — `IsolatedTempFile` leaks on exception
 
